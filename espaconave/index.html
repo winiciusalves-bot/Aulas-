@@ -505,11 +505,14 @@ function chatInicio(){
 function pintarMapa(){
   const ok=completo(); const feitas=Object.keys(AULAS).filter(n=>feitaAula(+n)).length;
   const prox=Object.keys(AULAS).map(Number).find(n=>liberada(n)&&!seguiu(n));
+  const espera=Object.keys(AULAS).map(Number).find(n=>esperaData(n));
   const pct=n=>Math.round(notaAula(n)*100);
   $('msg-mapa').textContent=!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
     :prox&&precisaReforco(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Falta pouco: faça a missão de reforço, que é curta, e a próxima aula abre.`
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
-    :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`:`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
+    :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
+    :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
+    :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
   const M=$('mapa'); M.textContent='';
   PLANETAS.forEach(p=>{
     const b=document.createElement('button'); b.className='planeta';
@@ -517,14 +520,15 @@ function pintarMapa(){
     const alvo=prontas.find(n=>liberada(n)&&!seguiu(n));
     const todas=p.aulas.length&&p.aulas.every(n=>feitaAula(n));
     const feitasP=prontas.filter(n=>feitaAula(n));
+    const espP=prontas.find(n=>esperaData(n));
     let txt;
     if(alvo){ const sv=(S.dados.aulas||{})[alvo], rf=(S.dados.reforcos||{})[alvo]; b.classList.add('aberto'); b.onclick=()=>abrirAula(alvo);
       txt=precisaReforco(alvo)?`Aula ${alvo} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
         :precisaRefazer(alvo)?`Aula ${alvo} · ${pct(alvo)}% · toque para refazer com outros exemplos`
         :`Aula ${alvo} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
     else if(feitasP.length){ b.classList.add('feito'); const ult=feitasP[feitasP.length-1]; b.onclick=()=>abrirAula(ult);
-      txt=todas?'✓ Planeta concluído · toque para rever':`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
-    else{ b.disabled=true; txt=!ok&&p.aulas[0]===1?'Termine o robô':prontas.length?`Abre depois da aula ${prontas[0]-1}`:'Em breve'; }
+      txt=todas?'✓ Planeta concluído · toque para rever':espP?`✓ ${feitasP.length} de ${p.aulas.length} aulas · a aula ${espP} abre ${quando(abreEm(espP))}`:`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
+    else{ b.disabled=true; txt=!ok&&p.aulas[0]===1?'Termine o robô':espP?`Abre ${quando(abreEm(espP))}`:prontas.length?`Abre depois da aula ${prontas[0]-1}`:'Em breve'; }
     const ic=document.createElement('i'); ic.style.background=p.c; if(p.foto){ic.style.backgroundImage=`url(${p.foto})`;ic.style.backgroundSize='cover';}
     const n=document.createElement('b'); n.textContent=p.n;
     const d=document.createElement('small'); d.style.display='block'; d.textContent=p.d;
@@ -532,16 +536,26 @@ function pintarMapa(){
     const st=document.createElement('small'); st.textContent=txt;
     b.append(ic,n,d,q,st); M.appendChild(b);
   });
-  if(S.livre&&ok){ // modo livre do professor: abre qualquer aula ou missão de reforço, sem depender da nota
-    const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula ou missão de reforço.'));
+  const exN=Object.keys(AULAS).map(Number).filter(n=>EXTRAS[n]&&feitaAula(n));
+  if(ok&&!S.livre&&exN.length){ // missões extras das aulas já feitas: para quando sobra tempo (não mudam a nota)
+    const ex=S.dados.extras||{}, est=exN.filter(n=>ex[n]&&ex[n].concluida).length;
+    const box=el('div','card'); box.id='extras'; box.style.gridColumn='1/-1';
+    const h=el('h3','',`⭐ Missões extras · ${est} de ${exN.length} ${exN.length>1?'estrelas':'estrela'}`); h.style.margin='0 0 6px';
+    box.append(h,el('p','mut','Para quando sobra tempo: desafios no computador, no celular e no papel. Não mudam a nota.'));
+    exN.forEach(n=>{ const sv=ex[n], b=el('button','btn sec',`${sv&&sv.concluida?'⭐':'☆'} Extras da aula ${n}${sv&&sv.passo>0&&!sv.concluida?' · continuar':''}`); b.style.margin='4px'; b.onclick=()=>abrirExtra(n); box.appendChild(b); });
+    if(espera) M.prepend(box); else M.appendChild(box); // esperando o dia da próxima aula: as extras vêm primeiro
+  }
+  if(S.livre&&ok){ // modo livre do professor: abre qualquer aula, missão de reforço ou missões extras, sem depender da nota nem do calendário
+    const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula, missão de reforço ou missões extras. Aqui o calendário não vale.'));
     Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',`Aula ${n}`); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
-      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); } });
+      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); }
+      if(EXTRAS[n]){ const x=el('button','btn sec',`Extras da aula ${n}`); x.style.margin='4px'; x.onclick=()=>abrirExtra(n); box.appendChild(x); } });
     M.appendChild(box);
   }
 }
 
 /* ---------- Conteúdo das aulas ----------
-   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, aberta, auto).
+   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto). lab = mão na massa no computador ou no celular.
    g:'A' ou g:'B' = só aquele grupo. B:{...} = troca campos para o Grupo B.
    c = conceito medido (aparece no painel do professor). */
 const AULAS={
@@ -666,6 +680,54 @@ const AULAS={
   B:{h:'Desafio no papel: leia uma ficha técnica',txt:['Peça ao professor a ficha técnica de um computador ou celular de verdade.','Para cada linha (processador, memória RAM, armazenamento, placa de vídeo, tela e bateria), escreva o que aquela peça faz.','Diga se essa máquina serve bem para três pessoas: quem estuda, quem joga e quem edita vídeo.','Por fim, escolha uma única peça para trocar e deixar a máquina mais rápida, e justifique para o professor.']}},
  {s:'Fechamento',t:'aberta',q:'Explique para um amigo a diferença entre a memória RAM e o HD ou SSD. Use a mesa e a estante no seu exemplo.',c:'explicação final',min:20},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+4:{titulo:'Programas, sistema e arquivos',curto:'Programas, sistema e arquivos',ap:'💻 Computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🗂️',h:'Hoje: programas, sistema e arquivos',txt:['Nas aulas passadas você conheceu as peças do computador, de fora e de dentro. Peça é hardware: dá para tocar.','Hoje é a vez do que não dá para tocar: os programas, o sistema que comanda tudo e os arquivos onde ficam os seus desenhos, fotos e trabalhos.','No fim da aula você vai criar uma pasta só sua e guardar nela um desenho do seu robô.'],robo:'O seu robô também precisa de programa. Sem ele, as peças ficam paradas.',
+  B:{txt:['Nas aulas 2 e 3 você estudou o hardware: as peças de fora e de dentro. Hoje é a vez do software.','Você vai ver o sistema operacional, que é o gerente do computador, como os arquivos se organizam em pastas, o que a extensão de um arquivo diz, como instalar programas com segurança e como ver o que está funcionando agora.','No fim da aula você vai organizar uma pasta de verdade e investigar os processos do seu computador.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: quando você salva um desenho no computador, para onde você acha que ele vai? Escreva do seu jeito. Aqui não existe resposta errada.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: qual é a diferença entre um aplicativo e um arquivo? Dê um exemplo de cada. Escreva do seu jeito.'}},
+ {s:'Início',t:'q',q:'Revisão: qual peça é a estante do computador, que guarda os arquivos mesmo desligado?',o:['A memória RAM','O HD ou o SSD','A placa de vídeo'],a:1,e:'O HD ou o SSD guarda os arquivos mesmo sem energia. Hoje você vai ver como eles ficam organizados lá dentro.',c:'revisão das peças de dentro'},
+ {s:'Início',t:'q',q:'Revisão: hardware é o que dá para tocar. Qual destes é hardware?',o:['Um jogo','O teclado','Um aplicativo de mensagens'],a:1,e:'O teclado é peça, então é hardware. O jogo e o aplicativo são programas: software.',c:'hardware e software'},
+ {s:'Explicação',t:'info',ic:'💿',h:'Hardware e software',txt:['Hardware é tudo o que dá para tocar: a tela, o teclado, o processador, a memória.','Software são os programas: as instruções que dizem ao hardware o que fazer. Jogos, aplicativos e o navegador de internet são software.','Um precisa do outro. Sem software, o hardware não sabe o que fazer. Sem hardware, o software não tem onde funcionar.'],robo:'Os motores e os sensores do robô são hardware. O programa que decide virar quando ele vê a parede é software.',
+  B:{txt:['Hardware é a parte física: as peças. Software é a parte lógica: os programas, que são listas de instruções para o processador.','Existem dois grandes grupos de software. O sistema operacional, que controla a máquina, e os aplicativos, que fazem tarefas para você: navegador, jogos, editor de texto.','O mesmo hardware faz coisas muito diferentes só trocando o software. É isso que torna o computador uma máquina tão versátil.']}},
+ {s:'Explicação',t:'info',ic:'👔',h:'O sistema operacional: o gerente',txt:['O sistema operacional é o programa mais importante do computador. Ele é o primeiro a ligar e o último a desligar.','Ele é o gerente: decide qual programa usa o processador, guarda e encontra os arquivos, mostra as janelas na tela e cuida do teclado, do mouse e do som.','Os mais conhecidos são o Windows e o Linux, nos computadores, e o Android e o iOS, nos celulares.'],robo:'O robô também tem um programa que liga primeiro e organiza o resto. Nos robôs simples, ele é bem pequeno.',
+  B:{txt:['O sistema operacional (SO) é o software que gerencia o hardware e serve de base para os aplicativos.','Ele reparte o tempo do processador entre os programas, separa um pedaço da RAM para cada um, organiza os arquivos no armazenamento e controla as peças de fora, como teclado, tela e impressora.','Exemplos: Windows, macOS e Linux nos computadores; Android e iOS nos celulares. Um aplicativo feito para Android não funciona no iPhone: é preciso uma versão própria, porque o gerente é outro.']}},
+ {s:'Explicação',t:'q',q:'Qual destes é um sistema operacional?',o:['Android','Um jogo de corrida','O teclado'],a:0,e:'O Android é o sistema operacional de muitos celulares. O jogo é um aplicativo e o teclado é hardware.',c:'sistema operacional'},
+ {s:'Explicação',t:'q',q:'Quem decide qual programa usa o processador e onde cada arquivo é guardado?',o:['O mouse','O sistema operacional','A caixa de som'],a:1,e:'O sistema operacional é o gerente: reparte o processador entre os programas e organiza os arquivos.',c:'sistema operacional'},
+ {s:'Explicação',t:'info',ic:'📄',h:'Arquivo: tudo o que fica guardado',txt:['Cada coisa que fica guardada no computador é um arquivo: uma foto, uma música, um desenho, um trabalho da escola.','Todo arquivo tem um nome, como "desenho-do-gato". O nome ajuda você a achar o arquivo depois.','Os arquivos ficam na estante, o HD ou o SSD. Por isso continuam lá quando o computador desliga.'],robo:'O programa do robô também é um arquivo, guardado na memória da placa.',
+  B:{txt:['Arquivo é um conjunto de dados guardado no armazenamento com um nome. Fotos, músicas, vídeos, textos e até os próprios programas são arquivos.','O nome completo tem duas partes separadas por um ponto: o nome e a extensão. Em "ferias.mp4", "ferias" é o nome e "mp4" é a extensão, que diz o tipo do arquivo.','O sistema operacional guarda junto com cada arquivo o tamanho, a data em que ele foi criado e a data da última alteração.']}},
+ {s:'Explicação',t:'info',ic:'📁',h:'Pasta: a gaveta dos arquivos',txt:['Uma pasta é como uma gaveta: junta arquivos que combinam. Por exemplo, uma pasta "Fotos da praia" com todas as fotos daquele passeio.','Dentro de uma pasta pode ter outra pasta. A pasta "Escola" pode ter as pastas "Matemática" e "Ciências".','No celular, as fotos ficam em álbuns, que funcionam de um jeito parecido.'],
+  B:{txt:['A pasta (ou diretório) agrupa arquivos e outras pastas. Uma pasta dentro da outra forma uma árvore.','O caminho mostra onde o arquivo mora, de pasta em pasta. No Explorador de Arquivos do Windows ele aparece assim: Este Computador > Documentos > Escola > redacao.docx.','Duas coisas economizam muito tempo na hora de procurar: nomes claros e uma árvore de pastas bem pensada. E atenção: na mesma pasta não podem existir dois arquivos com o mesmo nome completo.']}},
+ {s:'Explicação',t:'q',q:'Você quer guardar juntas todas as fotos do aniversário. O melhor é...',o:['Criar uma pasta "Aniversário" e colocar as fotos nela','Deixar as fotos espalhadas pela área de trabalho','Mudar o nome de todas as fotos para "foto"'],a:0,e:'A pasta junta os arquivos que combinam, como uma gaveta. E na mesma pasta duas fotos não podem ter o mesmo nome.',c:'arquivo e pasta'},
+ {s:'Explicação',t:'info',ic:'🏷️',h:'Tipos de arquivo',txt:['Cada tipo de arquivo tem um ícone diferente e abre num programa diferente.','Foto e desenho abrem num visualizador de imagens. Música abre num tocador. Texto abre num editor de texto.','Antes de abrir um arquivo, olhe o ícone e o nome. Eles contam que tipo de arquivo é.'],
+  B:{h:'Extensões: o sobrenome do arquivo',txt:['A extensão, as letras depois do ponto, diz o tipo do arquivo e qual programa abre ele.','Imagem: .jpg e .png. Som: .mp3. Vídeo: .mp4. Texto: .txt e .docx. Documento pronto para ler ou imprimir: .pdf. Programa do Windows: .exe.','O Windows costuma esconder as extensões. Um golpe comum é mandar um programa com nome de foto, como "foto.jpg.exe": a extensão que vale é a última. Mostrar as extensões ajuda a perceber o disfarce.']}},
+ {s:'Explicação',g:'A',t:'q',q:'Um arquivo com o ícone de uma notinha musical provavelmente é...',o:['Uma música','Uma foto','Um trabalho de texto'],a:0,e:'A notinha musical indica som. Fotos costumam ter ícone de imagem, e textos, ícone de folha.',c:'tipo de arquivo'},
+ {s:'Explicação',g:'B',t:'q',q:'O arquivo se chama "ferias.mp4". O que ele é?',o:['Um vídeo','Uma música','Um programa'],a:0,e:'A extensão .mp4 é de vídeo. Música costuma ser .mp3 e programa do Windows, .exe.',c:'extensão de arquivo'},
+ {s:'Explicação',g:'B',t:'q',q:'Um colega mandou "jogo-gratis.exe" por mensagem, dizendo que é um jogo novo. O que fazer?',o:['Abrir logo para testar','Não abrir e mostrar a um adulto: .exe é programa e pode ser vírus','Mudar para .jpg e abrir'],a:1,e:'Um .exe funciona como programa e pode fazer qualquer coisa no computador. Programa só se instala da loja oficial ou do site oficial, com um adulto.',c:'extensão de arquivo'},
+ {s:'Explicação',t:'info',ic:'💾',h:'Salvar, fechar e desligar',txt:['Enquanto você desenha, o desenho está na mesa de trabalho, a memória RAM. Salvar copia o desenho para a estante, o HD ou o SSD.','Antes de fechar um programa, salve. Muitos programas perguntam "Deseja salvar?" quando você fecha: leia antes de clicar.','Para desligar, clique em Iniciar, depois no botão de energia e em Desligar. Assim o sistema fecha tudo direito. Tirar da tomada com o computador ligado pode estragar arquivos.'],
+  B:{txt:['Salvar grava no armazenamento o que estava só na RAM. "Salvar como" cria um arquivo novo, com outro nome ou em outra pasta, e deixa o original como estava.','Muitos programas salvam sozinhos de tempos em tempos, mas não conte com isso: salve sempre que terminar uma parte importante.','Desligar pelo sistema (Iniciar, botão de energia, Desligar) fecha os programas, termina de gravar os arquivos e só então corta a energia. Desligar no botão ou na tomada pode corromper um arquivo que estava sendo gravado.']}},
+ {s:'Explicação',t:'q',q:'Qual é o jeito certo de desligar o computador?',o:['Tirar o cabo da tomada','Pelo sistema: Iniciar, botão de energia, Desligar','Fechar a tampa e puxar a bateria'],a:1,e:'Desligando pelo sistema, ele fecha os programas e termina de guardar os arquivos antes de cortar a energia.',c:'salvar e desligar'},
+ {s:'Explicação',g:'B',t:'q',q:'Para que serve o "Salvar como"?',o:['Para criar um arquivo novo, com outro nome ou em outra pasta, e manter o original','Para apagar o arquivo','Para desligar o computador'],a:0,e:'"Salvar como" grava um arquivo novo. O original continua do jeito que estava.',c:'salvar e desligar'},
+ {s:'Explicação',g:'B',t:'info',ic:'📲',h:'Instalar e desinstalar',txt:['Instalar é copiar um programa para o armazenamento e avisar o sistema operacional que ele existe. Desinstalar é apagar o programa e o que ele deixou espalhado.','No celular, instale só pela loja oficial: Google Play no Android e App Store no iPhone. No computador, use a loja do sistema ou o site oficial de quem fez o programa.','Antes de instalar, leia as permissões. Um aplicativo de lanterna não precisa ver os seus contatos.','Celular sem espaço ou lento? Desinstale o que você não usa: aplicativo parado também ocupa espaço.'],robo:'O programa do robô também é instalado: ele é copiado do computador para a memória da placa.'},
+ {s:'Explicação',g:'B',t:'q',q:'Qual é a forma mais segura de instalar um aplicativo no celular?',o:['Pela loja oficial do celular, com um adulto','Por um link que chegou numa mensagem','Por um arquivo que um desconhecido mandou'],a:0,e:'A loja oficial analisa os aplicativos antes de publicar. Não é perfeita, mas é bem mais segura que links e arquivos de mensagem, o caminho mais comum dos golpes.',c:'instalar e desinstalar'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔍',h:'Processos e Gerenciador de Tarefas',txt:['Cada programa aberto vira um processo: um programa em funcionamento, usando um pedaço do processador e da RAM.','No Windows, o Gerenciador de Tarefas mostra os processos. Ele abre com Ctrl + Shift + Esc. Na aba Processos dá para ver quanto cada um usa de CPU e de memória.','Se um programa travar e não fechar, selecione ele e clique em Finalizar tarefa. Faça isso só com programas que você conhece: finalizar um processo do sistema pode desligar coisas importantes.'],robo:'Robôs mais avançados também têm vários processos ao mesmo tempo: um lê os sensores, outro decide e outro controla os motores.'},
+ {s:'Explicação',g:'B',t:'q',q:'O jogo travou e não fecha de jeito nenhum. O que fazer?',o:['Abrir o Gerenciador de Tarefas, selecionar o jogo e clicar em Finalizar tarefa','Tirar o computador da tomada','Finalizar todos os processos da lista'],a:0,e:'Finalizar só o processo travado resolve sem desligar nada. Tirar da tomada pode estragar arquivos, e finalizar tudo pode derrubar o sistema.',c:'processos e gerenciador de tarefas'},
+ {s:'Explicação',g:'B',t:'q',q:'O Gerenciador de Tarefas mostra a memória em 95% e tudo está lento. O que ajuda?',o:['Fechar os programas e as abas que você não está usando','Aumentar o volume','Abrir mais programas para compensar'],a:0,e:'Cada programa aberto ocupa RAM. Fechar o que não está em uso libera a mesa de trabalho.',c:'processos e gerenciador de tarefas'},
+ {s:'Prática',t:'lab',ic:'🧪',h:'Mão na massa: a sua primeira pasta',txt:['No computador: abra o Explorador de Arquivos (o ícone da pasta amarela) e entre em Documentos.','Clique com o botão direito num espaço vazio, escolha Novo e depois Pasta. Dê à pasta o seu primeiro nome.','Abra o Paint, desenhe o seu robô e clique em Arquivo e depois em Salvar como. Escolha a sua pasta e dê o nome "meu-robo".','Feche o Paint. Ache o desenho de novo na sua pasta e abra. Depois clique com o botão direito no arquivo, escolha Renomear (ou aperte F2) e troque o nome para "robo-da-aula-4".','No celular: tire uma foto de um desenho seu e crie no aplicativo de fotos um álbum com o seu nome.','Mostre ao professor o caminho até o seu desenho: de qual pasta para qual pasta você passou.'],
+  B:{h:'Mão na massa: organize e investigue',txt:['1. No Explorador de Arquivos, entre em Documentos e crie uma pasta chamada Curso. Dentro dela, crie a pasta Aula 4.','2. Abra o Bloco de Notas, escreva em três linhas o que é hardware, software e sistema operacional, e salve como resumo-aula-4.txt dentro da pasta Aula 4.','3. Ligue as extensões: no Explorador, abra o menu Exibir e marque Extensões de nomes de arquivos (no Windows 11 fica em Exibir e depois em Mostrar). Confira se o .txt apareceu.','4. Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc), clique no título da coluna Memória para ordenar e anote os 3 processos que mais usam memória. Não finalize nada.','No celular: em Configurações (no iPhone, Ajustes), use a busca e procure Armazenamento. Anote quanto espaço está livre e o que ocupa mais.','Mostre tudo ao professor.']}},
+ {s:'Prática',t:'classe',h:'Peça, programa ou arquivo?',txt:'Toque em um item e depois na caixa certa. Diga o porquê antes de tocar.',cats:{h:'Peça (hardware)',s:'Programa (software)',a:'Arquivo'},c:'hardware, programa ou arquivo',
+  itens:[['teclado','h'],['navegador de internet','s'],['foto do aniversário','a'],['processador','h'],['jogo instalado','s'],['trabalho da escola salvo','a'],['Windows','s'],['música baixada','a']],
+  B:{itens:[['teclado','h'],['navegador de internet','s'],['foto do aniversário','a'],['processador','h'],['jogo instalado','s'],['trabalho da escola salvo','a'],['Windows','s'],['música baixada','a'],['memória RAM','h'],['Android','s'],['resumo-aula-4.txt','a'],['aplicativo de mensagens','s'],['ferias.mp4','a']]}},
+ {s:'Prática',t:'q',q:'Você salvou o desenho, mas não lembra onde. O que ajuda a achar?',o:['Usar a busca do Explorador de Arquivos com o nome do desenho','Desligar e ligar o computador','Fazer o desenho de novo'],a:0,e:'A busca procura o nome em todas as pastas. Por isso vale dar nomes que você lembra.',c:'arquivo e pasta'},
+ {s:'Prática',g:'A',t:'q',q:'Você terminou um texto. O que fazer antes de desligar o computador?',o:['Salvar o texto','Apagar o texto','Nada, ele se guarda sozinho'],a:0,e:'Salvar copia o texto da RAM para o armazenamento. Sem salvar, ele some quando o computador desliga.',c:'salvar e desligar'},
+ {s:'Prática',g:'A',t:'q',q:'O sistema operacional é como...',o:['O gerente de uma loja, que organiza tudo e diz quem faz o quê','Um armário vazio','Uma tomada'],a:0,e:'O sistema operacional organiza as peças, os programas e os arquivos, como um gerente.',c:'sistema operacional'},
+ {s:'Prática',g:'B',t:'q',q:'Você mudou o nome de "foto.jpg" para "foto.mp3". O que acontece?',o:['A foto vira música','O arquivo continua sendo uma foto, mas o computador tenta abrir no programa errado','O arquivo fica maior'],a:1,e:'Mudar a extensão não muda o conteúdo. Só confunde o sistema, que vai procurar o programa errado.',c:'extensão de arquivo'},
+ {s:'Prática',g:'B',t:'q',q:'Qual destes NÃO é trabalho do sistema operacional?',o:['Repartir o processador entre os programas','Organizar os arquivos nas pastas','Escrever a sua redação por você'],a:2,e:'O sistema gerencia a máquina. A redação é com você, usando um aplicativo.',c:'sistema operacional'},
+ {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: arrume a bagunça',txt:['Um computador tem estes arquivos todos misturados: foto da praia, desenho do gato, trabalho de ciências, música da festa, foto da escola, desenho do robô, lição de matemática e vídeo do aniversário.','Desenhe as pastas que você criaria e escreva dentro de cada uma os arquivos que vão nela. Você escolhe a regra: por tipo, por assunto ou por data.','Depois explique ao professor a sua regra e por que ela ajuda a achar as coisas.'],
+  B:{h:'Desafio no papel: regras de organização',txt:['A pasta Downloads de alguém tem estes arquivos: IMG_2031.jpg, redacao final FINAL2.docx, musica (1).mp3, Novo Documento de Texto.txt, video.mp4, trabalho.pdf, Screenshot_20261130.png e planilha-gastos.xlsx.','Desenhe uma árvore de pastas para eles e dê a cada arquivo um nome novo e claro. Use uma regra com a data na frente, por exemplo 2026-11-30-trabalho-ciencias.pdf.','Escreva também um plano de cópia de segurança: o que você copiaria, para onde (pendrive, HD externo ou nuvem) e de quanto em quanto tempo.','Explique ao professor as suas regras. Por que pôr a data com o ano primeiro ajuda a ordenar os arquivos?']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras a diferença entre um programa e um arquivo. Dê um exemplo de cada.',c:'explicação final',min:20,
+  B:{q:'Explique com as suas palavras a diferença entre sistema operacional, aplicativo e arquivo. Dê um exemplo de cada.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]}
 };
 
@@ -756,7 +818,43 @@ const ALT_Q={
 'Por que o computador tem bem menos RAM do que armazenamento?':[
  {q:'Se a RAM é tão rápida, por que não guardar tudo nela?',o:['Porque ela apaga sem energia e custa mais caro por GB','Porque ela é lenta','Porque ela só guarda músicas'],a:0,e:'A RAM é volátil e cara. Para guardar de vez, usa-se o armazenamento.'}],
 'Para jogos pesados, qual peça faz mais diferença na imagem?':[
- {q:'Uma pessoa vai editar vídeos e jogar. Qual peça ela não deve escolher fraca?',o:['A placa de vídeo','O mouse','O cabo de rede'],a:0,e:'Edição de vídeo e jogos exigem muito da GPU.'}]
+ {q:'Uma pessoa vai editar vídeos e jogar. Qual peça ela não deve escolher fraca?',o:['A placa de vídeo','O mouse','O cabo de rede'],a:0,e:'Edição de vídeo e jogos exigem muito da GPU.'}],
+'Revisão: qual peça é a estante do computador, que guarda os arquivos mesmo desligado?':[
+ {q:'Revisão: onde ficam as suas fotos quando o celular está desligado?',o:['Na memória RAM','No armazenamento','Na tela'],a:1,e:'O armazenamento guarda os arquivos mesmo sem energia. A RAM fica vazia quando o aparelho desliga.'}],
+'Revisão: hardware é o que dá para tocar. Qual destes é hardware?':[
+ {q:'Revisão: qual destes é software?',o:['O mouse','Um aplicativo de desenho','A tela'],a:1,e:'O aplicativo é programa, então é software. O mouse e a tela são peças: hardware.'}],
+'Qual destes é um sistema operacional?':[
+ {q:'Qual destes é um sistema operacional?',o:['Um editor de texto','O Windows','A impressora'],a:1,e:'O Windows é o sistema operacional de muitos computadores. O editor é um aplicativo e a impressora é hardware.'}],
+'Quem decide qual programa usa o processador e onde cada arquivo é guardado?':[
+ {q:'Você abre um jogo e uma música ao mesmo tempo. Quem reparte o processador entre os dois?',o:['O sistema operacional','A caixa de som','O próprio jogo'],a:0,e:'O sistema operacional é o gerente: decide a vez de cada programa no processador.'}],
+'Você quer guardar juntas todas as fotos do aniversário. O melhor é...':[
+ {q:'Você tem muitos trabalhos da escola misturados. O que ajuda a organizar?',o:['Criar pastas por matéria, como "Ciências" e "Matemática"','Deixar tudo na área de trabalho','Dar o mesmo nome para todos'],a:0,e:'Pastas por assunto funcionam como gavetas. Fica fácil achar cada trabalho.'}],
+'Um arquivo com o ícone de uma notinha musical provavelmente é...':[
+ {q:'Um arquivo com o ícone de uma paisagem provavelmente é...',o:['Uma foto ou um desenho','Uma música','Um texto'],a:0,e:'O ícone de paisagem indica imagem. Música costuma ter uma notinha, e texto, uma folha.'}],
+'O arquivo se chama "ferias.mp4". O que ele é?':[
+ {q:'O arquivo se chama "aula.pdf". O que ele é?',o:['Um documento pronto para ler ou imprimir','Uma música','Um programa'],a:0,e:'A extensão .pdf é de documento. Música costuma ser .mp3 e programa do Windows, .exe.'}],
+'Um colega mandou "jogo-gratis.exe" por mensagem, dizendo que é um jogo novo. O que fazer?':[
+ {q:'Chegou um e-mail com o anexo "boleto.pdf.exe". O que ele é de verdade?',o:['Um programa disfarçado de documento: não abra','Um boleto normal','Uma foto'],a:0,e:'A extensão que vale é a última: .exe é programa. O ".pdf" no meio é disfarce, um golpe comum.'}],
+'Qual é o jeito certo de desligar o computador?':[
+ {q:'Por que desligar pelo sistema, e não tirando da tomada?',o:['Porque o sistema fecha os programas e termina de gravar os arquivos antes','Porque gasta menos luz','Porque a tomada estraga o teclado'],a:0,e:'Desligando pelo sistema, nada fica pela metade. Na tomada, um arquivo que estava sendo gravado pode estragar.'}],
+'Para que serve o "Salvar como"?':[
+ {q:'Você quer mudar um desenho, mas guardar também o original. O que usa?',o:['"Salvar como", com outro nome','"Salvar", por cima do original','Fechar sem salvar'],a:0,e:'"Salvar como" cria um arquivo novo e o original fica intacto.'}],
+'Qual é a forma mais segura de instalar um aplicativo no celular?':[
+ {q:'Um site promete um jogo pago de graça: é só baixar um arquivo. O que fazer?',o:['Não baixar: instale só pela loja oficial, com um adulto','Baixar e instalar rápido','Mandar o link para os amigos'],a:0,e:'Jogo pago de graça fora da loja oficial é um golpe comum para espalhar vírus.'}],
+'O jogo travou e não fecha de jeito nenhum. O que fazer?':[
+ {q:'O navegador congelou e não responde. Qual é o melhor caminho?',o:['Ctrl + Shift + Esc, selecionar o navegador e clicar em Finalizar tarefa','Desligar na tomada','Apagar a pasta do navegador'],a:0,e:'Finalizar só o processo travado resolve sem estragar nada.'}],
+'O Gerenciador de Tarefas mostra a memória em 95% e tudo está lento. O que ajuda?':[
+ {q:'No Gerenciador de Tarefas, um programa que você nem está usando gasta muita memória. O que fazer?',o:['Fechar esse programa, se você conhece e não está usando','Comprar outro computador','Abrir mais abas'],a:0,e:'Fechar o que não está em uso libera RAM. Se não conhece o processo, pergunte antes de finalizar.'}],
+'Você salvou o desenho, mas não lembra onde. O que ajuda a achar?':[
+ {q:'Qual destes nomes de arquivo ajuda mais a achar o trabalho depois?',o:['documento1','2026-11-30-trabalho-ciencias','aaaa'],a:1,e:'Um nome com a data e o assunto diz o que é o arquivo e ajuda a ordenar.'}],
+'Você terminou um texto. O que fazer antes de desligar o computador?':[
+ {q:'O programa perguntou "Deseja salvar as alterações?" e você quer guardar o trabalho. Em que você clica?',o:['Salvar','Não salvar','Cancelar e tirar da tomada'],a:0,e:'Salvar guarda o trabalho no armazenamento. "Não salvar" joga fora o que mudou.'}],
+'O sistema operacional é como...':[
+ {q:'Se o computador fosse uma escola, o sistema operacional seria...',o:['A diretoria, que organiza as salas, os horários e quem usa o quê','O quadro-negro','A hora do lanche'],a:0,e:'O sistema operacional organiza tudo, como a diretoria de uma escola.'}],
+'Você mudou o nome de "foto.jpg" para "foto.mp3". O que acontece?':[
+ {q:'Mudar "musica.mp3" para "musica.mp4" transforma a música em vídeo?',o:['Não. O conteúdo continua o mesmo, só a etiqueta mudou','Sim, vira vídeo','Sim, mas sem som'],a:0,e:'A extensão é só a etiqueta do tipo. Para virar outro tipo, é preciso um programa que converta.'}],
+'Qual destes NÃO é trabalho do sistema operacional?':[
+ {q:'Qual destes é trabalho do sistema operacional?',o:['Escolher a música que você vai ouvir','Organizar os arquivos e repartir a memória entre os programas','Escrever mensagens por você'],a:1,e:'O sistema gerencia a máquina. Escolher e escrever é com você.'}]
 };
 const ALT_C={
 'Entrada, processamento ou saída?':[
@@ -764,7 +862,9 @@ const ALT_C={
 'Que tipo de peça é esta?':[
  [['impressora','s'],['câmera','e'],['cartão de memória','g'],['fone de ouvido','s'],['scanner','e'],['HD externo','g'],['caixa de som','s'],['touchpad','e'],['pendrive','g'],['monitor','s']]],
 'Ligue cada peça à sua função':[
- [['chip que faz as contas','p'],['pente de memória','m'],['disco que gira (HD)','g'],['chip que guarda as fotos (SSD)','g'],['placa onde tudo se encaixa','l'],['caixa que recebe a energia da tomada','f'],['peça que desenha o jogo na tela','i'],['ventilador pequeno','v']]]
+ [['chip que faz as contas','p'],['pente de memória','m'],['disco que gira (HD)','g'],['chip que guarda as fotos (SSD)','g'],['placa onde tudo se encaixa','l'],['caixa que recebe a energia da tomada','f'],['peça que desenha o jogo na tela','i'],['ventilador pequeno','v']]],
+'Peça, programa ou arquivo?':[
+ [['mouse','h'],['editor de texto','s'],['vídeo da festa','a'],['memória RAM','h'],['aplicativo de desenho','s'],['desenho salvo','a'],['Android','s'],['foto da escola','a']]]
 };
 /* Grupo B tem listas maiores. Sem isto, quem é do B e refaz a aula receberia a lista curta do A. */
 const ALT_C_B={
@@ -773,7 +873,9 @@ const ALT_C_B={
 'Que tipo de peça é esta?':[
  [['impressora','s'],['câmera','e'],['cartão de memória','g'],['fone de ouvido','s'],['scanner','e'],['HD externo','g'],['caixa de som','s'],['touchpad','e'],['pendrive','g'],['monitor','s'],['projetor','s'],['microfone','e'],['leitor de código de barras','e'],['SSD externo','g'],['joystick','e']]],
 'Ligue cada peça à sua função':[
- [['CPU','p'],['chip que faz as contas','p'],['pente de memória','m'],['memória volátil','m'],['disco rígido','g'],['SSD','g'],['cartão de memória do celular','g'],['trilhas de cobre da placa','l'],['carregador do notebook','f'],['fonte de 500 W','f'],['GPU','i'],['cooler','v'],['aletas de metal do dissipador','v']]]
+ [['CPU','p'],['chip que faz as contas','p'],['pente de memória','m'],['memória volátil','m'],['disco rígido','g'],['SSD','g'],['cartão de memória do celular','g'],['trilhas de cobre da placa','l'],['carregador do notebook','f'],['fonte de 500 W','f'],['GPU','i'],['cooler','v'],['aletas de metal do dissipador','v']]],
+'Peça, programa ou arquivo?':[
+ [['mouse','h'],['editor de texto','s'],['vídeo da festa','a'],['memória RAM','h'],['aplicativo de desenho','s'],['desenho.png','a'],['Linux','s'],['foto-escola.jpg','a'],['SSD','h'],['navegador','s'],['planilha-mesada.xlsx','a'],['antivírus','s'],['musica.mp3','a']]]
 };
 function variante(p,v,g){
   if(!v) return p;
@@ -812,7 +914,22 @@ function seguiu(n){ // já pode ir para a próxima aula
   if(aprovada(n)||REGRA==='livre') return true;
   return REGRA==='reforco'&&notaAula(n)>=NOTA_REFORCO&&reforcoFeito(n);
 }
-function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||n===1||seguiu(n-1));}
+/* ---------- Calendário: cada aula nova só abre no dia e na hora da aula do grupo ----------
+   LIBERA='agenda': além de vencer a aula anterior, o aluno espera a data abaixo. Quem termina antes faz as missões extras.
+   LIBERA='livre' : a aula seguinte abre assim que a anterior é vencida (como era antes).
+   Datas do ciclo 2 em planejamento-geral.md: terças e quintas, Grupo B às 15h e Grupo A às 16h. Aula sem data aqui não espera.
+   Aula já começada continua aberta. O modo livre do professor ignora o calendário. */
+const LIBERA='agenda';
+const AGENDA={
+ 3:{B:'2026-12-01T15:00:00-03:00',A:'2026-12-01T16:00:00-03:00'},
+ 4:{B:'2026-12-03T15:00:00-03:00',A:'2026-12-03T16:00:00-03:00'},
+ 5:{B:'2026-12-08T15:00:00-03:00',A:'2026-12-08T16:00:00-03:00'}};
+function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBERA==='agenda'&&AGENDA[n]&&AGENDA[n][g]; return d?new Date(d):null; }
+function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
+function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
+  return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
+function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||n===1||seguiu(n-1))&&noPrazo(n);}
+function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(n===1||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
 const RESUMOS={
@@ -838,7 +955,16 @@ const RESUMOS={
  'núcleos e velocidade':'Cada núcleo do processador trabalha numa tarefa ao mesmo tempo que os outros. GHz mede quantos bilhões de ciclos por segundo cada núcleo faz.',
  'HD e SSD':'O SSD não tem peças que giram: é muito mais rápido e aguenta melhor pancadas. O HD gira, é mais lento, mas guarda muito espaço gastando pouco.',
  'por que fica lento':'Três causas comuns: RAM cheia (programas demais abertos), armazenamento quase cheio e calor (poeira na ventoinha). Cada uma tem a sua solução.',
- 'ler a ficha técnica':'Na ficha técnica, a RAM costuma ter poucos GB (8 ou 16) e o armazenamento muitos (256 GB, 512 GB, 1 TB). A RAM guarda o que está aberto; o armazenamento guarda os arquivos.'
+ 'ler a ficha técnica':'Na ficha técnica, a RAM costuma ter poucos GB (8 ou 16) e o armazenamento muitos (256 GB, 512 GB, 1 TB). A RAM guarda o que está aberto; o armazenamento guarda os arquivos.',
+ 'revisão das peças de dentro':'O HD ou o SSD é a estante: guarda os arquivos mesmo com o computador desligado. A memória RAM é a mesa: guarda só o que está aberto agora.',
+ 'sistema operacional':'O sistema operacional é o gerente do computador: liga primeiro, reparte o processador entre os programas, organiza os arquivos e cuida das peças. Exemplos: Windows, Linux, Android e iOS.',
+ 'arquivo e pasta':'Arquivo é tudo o que fica guardado: foto, música, desenho, trabalho. Pasta é a gaveta que junta os arquivos que combinam. Nomes claros e pastas bem pensadas fazem você achar tudo depressa.',
+ 'tipo de arquivo':'O ícone e o nome mostram o tipo do arquivo: imagem, música, vídeo ou texto. Cada tipo abre num programa diferente.',
+ 'extensão de arquivo':'A extensão vem depois do ponto e diz o tipo: .jpg e .png são imagem, .mp3 é som, .mp4 é vídeo, .txt e .docx são texto, .pdf é documento e .exe é programa. Mudar a extensão não muda o conteúdo. Arquivo .exe de quem você não conhece: não abra.',
+ 'salvar e desligar':'Salvar copia o trabalho da RAM para o armazenamento. "Salvar como" cria um arquivo novo e mantém o original. Para desligar, use o sistema: Iniciar, botão de energia, Desligar.',
+ 'instalar e desinstalar':'Instale só pela loja oficial (Google Play ou App Store) ou pelo site oficial, com um adulto. Leia as permissões. Desinstale o que não usa para liberar espaço.',
+ 'processos e gerenciador de tarefas':'Cada programa aberto é um processo, que usa processador e RAM. O Gerenciador de Tarefas (Ctrl + Shift + Esc) mostra os processos. Programa travado: selecione e clique em Finalizar tarefa.',
+ 'hardware, programa ou arquivo':'Pergunte: dá para tocar? É peça (hardware). Faz uma tarefa quando você abre? É programa (software), e o sistema operacional também é programa. É algo que você guardou, como foto, música ou trabalho? É arquivo.'
 };
 function amostra(itens,max){ // reforço: pega itens de todas as caixas, um de cada vez, para nenhuma caixa ficar vazia
   const por={}, filas=[], esc=[];
@@ -910,14 +1036,71 @@ function abrirAula(n,direto){ // direto: modo livre do professor abre a aula mes
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, aula ${n}. Leia com atenção: depois eu cobro tudo 😏`:`Oi, ${nome}! Vamos para a aula ${n}. Leia com calma, sem pressa.`));
   tela('v-aula'); passo();
 }
+/* ---------- Missões extras: para quando sobra tempo na aula ----------
+   Abrem depois que a aula foi feita. Não mudam a nota: valem uma estrela no mapa.
+   t:'lab' = mão na massa no computador ou no celular, mostrando ao professor. B:{...} troca campos para o Grupo B. */
+const EXTRAS={
+1:[
+ {t:'lab',ic:'🔎',h:'Caça aos computadores da casa',txt:['Ande pela casa com o professor e procure computadores escondidos: aparelhos que seguem um programa.','Pistas: tem tela ou luzes, tem botões que escolhem modos, ou faz coisas sozinho na hora certa. Micro-ondas, máquina de lavar, TV, videogame e controle do portão podem ter um computador dentro.','Anote cada aparelho. Para cada um, escreva uma ENTRADA (por onde a informação entra) e uma SAÍDA (o que ele mostra ou faz).','Mostre a lista ao professor. Quem achar mais de 5 é caçador de elite.'],
+  B:{h:'Computadores escondidos',txt:['Procure pela casa pelo menos 6 aparelhos que têm um computador escondido dentro. Esse computador pequeno se chama microcontrolador.','Para cada aparelho, escreva o ciclo completo: a ENTRADA (botão, sensor ou sinal), o PROCESSAMENTO (o que ele decide) e a SAÍDA (o que ele faz).','Exemplo, o micro-ondas. Entrada: os botões do tempo. Processamento: conta o tempo e decide a hora de parar. Saída: o prato gira, a luz acende e o apito toca.','Mostre ao professor e explique qual deles tem o programa mais complicado, e por quê.']}},
+ {t:'aberta',q:'Escolha um aparelho da sua casa e conte como ele funciona: o que entra, o que ele decide e o que sai.',c:'extra',min:15,
+  B:{q:'Invente um aparelho que ainda não existe e que teria um computador dentro. Qual seria a entrada, o processamento e a saída dele? Para que ele serviria?'}},
+ {t:'q',q:'O micro-ondas apita quando a comida fica pronta. O apito é...',o:['Entrada','Processamento','Saída'],a:2,e:'O apito leva uma informação para fora, até você: é saída. Os botões do micro-ondas são entrada.',c:'extra'},
+ {t:'papel',ic:'✏️',h:'Invente um aparelho',txt:['Desenhe um aparelho inventado por você que tenha um computador dentro.','Marque no desenho, com setas, a ENTRADA, o PROCESSAMENTO e a SAÍDA.','Dê um nome para o aparelho e apresente ao professor.'],
+  B:{h:'Ficha técnica do invento',txt:['Desenhe o aparelho que você inventou na resposta escrita.','Faça uma ficha técnica: quais sensores ele tem (entradas), que decisões o programa toma (processamento) e o que ele faz (saídas).','Diga também se ele funciona com bateria ou na tomada, e por quê. Apresente ao professor.']}}],
+2:[
+ {t:'lab',ic:'🔌',h:'Detetive de portas',txt:['Com o professor, olhe as laterais e a parte de trás do computador ou do notebook.','Conte quantas portas USB existem, se tem HDMI e se tem entrada de fone. Desenhe o formato de cada uma.','No celular: olhe a entrada do carregador. Ela é USB-C (pequena e oval) ou de outro tipo?','Mostre ao professor o que você encontrou.'],
+  B:{h:'Detetive de portas e atalhos',txt:['1. Olhe o computador por fora e anote todas as portas: quantas USB (e se alguma é USB-C), HDMI, fone, rede e leitor de cartão.','2. Descubra a resolução da tela: no Windows, abra Configurações, Sistema e depois Tela. Anote os dois números (por exemplo, 1920 × 1080) e multiplique para saber quantos pixels a tela tem.','3. Teste os atalhos num texto: Ctrl + C copia, Ctrl + V cola e Ctrl + Z desfaz. Depois use Alt + Tab para trocar de janela e Windows + D para mostrar a área de trabalho.','Mostre ao professor a sua lista e a conta dos pixels.']}},
+ {t:'aberta',q:'Qual peça de fora você mais usa e por quê? Ela é entrada, saída ou as duas coisas?',c:'extra',min:15,
+  B:{q:'Escolha uma peça de fora que você compraria para melhorar o seu computador. Qual é, para que serve, como ela se liga (porta ou sem fio) e por que vale a pena?'}},
+ {t:'q',q:'O controle do videogame vibra quando o carro bate no jogo. A vibração é...',o:['Entrada','Saída','Armazenamento'],a:1,e:'A vibração leva uma informação do jogo até você: é saída. Os botões do mesmo controle são entrada.',c:'extra'},
+ {t:'papel',ic:'✏️',h:'O computador dos sonhos',txt:['Desenhe o computador dos seus sonhos com todas as peças de fora que ele teria.','Pinte de uma cor as peças de entrada e de outra cor as de saída.','Apresente ao professor e explique a peça mais diferente que você colocou.'],
+  B:{h:'A mesa de trabalho de uma profissão',txt:['Escolha uma profissão: médico, editor de vídeo, piloto de drone, músico, programador ou outra.','Desenhe a mesa de trabalho dessa pessoa com as peças de fora que ela usa. Ao lado de cada peça, escreva se é entrada, saída ou as duas, e em qual porta ela se liga.','Explique ao professor por que essa profissão precisa de cada peça.']}}],
+3:[
+ {t:'lab',ic:'🔍',h:'Descubra o seu computador',txt:['No Windows, abra Configurações, Sistema e depois Sobre. Com o professor, procure duas informações: o processador e a RAM instalada.','Abra o Explorador de Arquivos e clique em Este Computador. Veja o tamanho do disco e quanto espaço ainda está livre.','No celular: em Configurações, use a busca e procure Armazenamento (no iPhone: Ajustes, Geral e depois Sobre). Veja quanto espaço ele tem e quanto está livre.','Mostre ao professor: qual número é a mesa (RAM) e qual é a estante (armazenamento)?'],
+  B:{h:'Raio X da máquina',txt:['1. Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) e vá até a aba Desempenho.','2. Clique em CPU e anote o nome do processador, a velocidade em GHz e quantos núcleos ele tem. Clique em Memória e anote quantos GB de RAM existem e quantos estão em uso.','3. Clique no disco e veja se ele é SSD ou HD: o tipo aparece no canto da tela.','4. Abra um jogo ou um vídeo e veja os gráficos da CPU e da memória subirem. Feche e veja descerem.','Mostre ao professor a ficha que você montou.']}},
+ {t:'aberta',q:'Conte como é o seu computador ou celular por dentro, usando o que você descobriu na missão: processador, RAM e armazenamento.',c:'extra',min:15,
+  B:{q:'Com a ficha que você montou, responda: o seu computador é bom para jogar, para editar vídeo ou para estudar? Use os números (núcleos, GHz, RAM e armazenamento) para explicar.'}},
+ {t:'q',q:'O computador tem 8 GB de RAM e um SSD de 512 GB. Se você colocar mais RAM, o que melhora?',o:['Cabem mais programas abertos ao mesmo tempo sem ficar lento','Cabem mais fotos guardadas','A tela fica maior'],a:0,e:'Mais RAM é uma mesa maior: cabe mais coisa aberta. Para guardar mais fotos, é preciso mais armazenamento.',c:'extra'},
+ {t:'papel',ic:'✏️',h:'Pôster das peças de dentro',txt:['Faça um pôster com as sete peças de dentro: placa-mãe, processador, RAM, HD ou SSD, placa de vídeo, fonte e ventoinha.','Para cada uma, desenhe a peça e a parte da casa que ela representa.','Pendure o pôster perto do computador e apresente ao professor.'],
+  B:{h:'Comparando máquinas',txt:['Peça ao professor a ficha técnica de dois aparelhos da família: computador, notebook ou celular.','Faça uma tabela comparando processador, RAM, armazenamento e tela.','Escreva qual aparelho é melhor para cada tarefa: jogar, editar vídeo, estudar e guardar fotos. Explique ao professor.']}}],
+4:[
+ {t:'lab',ic:'📱',h:'O sistema do celular',txt:['Pegue um celular com o professor. Em Configurações, procure Sobre o telefone (no iPhone: Ajustes, Geral e depois Sobre).','Descubra qual é o sistema operacional, Android ou iOS, e a versão dele. No Android, a versão às vezes fica em Informações do software.','Depois procure Armazenamento e veja o que ocupa mais espaço: fotos, aplicativos ou vídeos.','Mostre ao professor o que você descobriu.'],
+  B:{h:'Faxina de programas',txt:['1. No Windows, abra Configurações e depois Aplicativos. Veja a lista de aplicativos instalados e ordene por tamanho.','2. Anote os 5 que ocupam mais espaço e, para cada um, se você usa ou não.','3. Não desinstale nada sozinho: mostre a lista ao professor e decidam juntos o que pode sair.','4. No celular: em Configurações, procure Permissões e veja quais aplicativos podem usar a câmera, o microfone e a localização. Algum pede mais do que precisa?']}},
+ {t:'aberta',q:'Como você organizaria no computador as fotos e os desenhos de toda a família? Conte quais pastas você criaria.',c:'extra',min:15,
+  B:{q:'Por que é importante ter uma cópia de segurança dos arquivos? Conte o que poderia acontecer sem ela e onde você guardaria a cópia.'}},
+ {t:'q',q:'Uma foto tirada com o celular é...',o:['Um arquivo','Um programa','Uma peça'],a:0,e:'A foto é um arquivo, guardado no armazenamento do celular. O aplicativo da câmera é o programa que criou a foto.',c:'extra'},
+ {t:'papel',ic:'✏️',h:'Mapa das pastas',txt:['Desenhe como uma árvore as pastas do computador da sua casa, ou as que você gostaria que ele tivesse.','Comece pela pasta Documentos e vá abrindo os galhos: Escola, Fotos, Desenhos, Jogos.','Mostre ao professor onde ficaria o desenho que você salvou na aula.'],
+  B:{h:'Cartaz anti-golpe',txt:['Faça um cartaz com 5 regras para não cair em golpes de arquivo e de aplicativo.','Use o que você aprendeu: a extensão .exe, o nome disfarçado como "foto.jpg.exe", a loja oficial, as permissões e a cópia de segurança.','Para cada regra, desenhe um exemplo de golpe e o que fazer. Apresente ao professor e cole o cartaz perto do computador.']}}]
+};
+function passosExtra(n,g){
+  const ps=(EXTRAS[n]||[]).filter(p=>!p.g||p.g===g).map(p=>Object.assign({s:'Missão extra'},p,(g==='B'&&p.B)?p.B:{}));
+  return [{s:'Missão extra',t:'info',ic:'⭐',h:`Missões extras da aula ${n}`,txt:['Estas missões são para quando sobra tempo na aula. Muitas são mão na massa: no computador, no celular ou no papel.','Elas não mudam a sua nota. Quando terminar, você ganha uma estrela ⭐ no mapa.','Faça com calma e mostre ao professor cada missão.']}]
+    .concat(ps,[{s:'Fechamento',t:'auto',q:'Como você se sentiu nestas missões?'}]);
+}
+function abrirExtra(n){
+  if(!EXTRAS[n]||!AULAS[n]) return;
+  salvar(true);
+  const sv=(S.dados.extras||{})[n];
+  A.modo='extra'; A.n=n; A.v=0; fundoAula(n);
+  A.passos=passosExtra(n,S.aluno.grupo); A.total=contaTotal(A.passos);
+  A.revisao=!!(sv&&sv.concluida); A.fim=false; A.travada=false; // refazer não apaga a estrela já ganha
+  retomar(sv);
+  $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar':'Guardar e continuar depois';
+  $('prof-a').innerHTML=prof().svg;
+  $('aula-titulo').textContent=`⭐ Missões extras · Aula ${n} · ${AULAS[n].titulo}`;
+  const nome=S.aluno.nome;
+  falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos as missões extras de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missões extras. Aqui é mão na massa: quero ver no computador, não só na tela 😏`:`Oi, ${nome}! Missões extras: desafios para fazer no computador, no celular e no papel. Valem estrela!`));
+  tela('v-aula'); passo();
+}
 function marcar(c,ok,rot,resp,conta){
   A.log.push([rot,resp,ok]); A.marcas.push({p:A.log.length,em:new Date().toISOString(),acerto:ok,c:c||''});
   if(conta){ const k=c||'geral'; A.conc[k]=A.conc[k]||[0,0]; A.conc[k][1]++; if(ok){A.conc[k][0]++;A.acertos++;} }
 }
 function registro(fim){
-  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da aula ${A.n}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
+  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da aula ${A.n}`:A.modo==='extra'?`Missões extras da aula ${A.n}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
 }
-function guardaEm(){ const k=A.modo==='reforco'?'reforcos':A.revisao?'revisoes':'aulas'; S.dados[k]=S.dados[k]||{}; return S.dados[k]; } // revisão não muda a nota da aula
+function guardaEm(){ const k=A.modo==='extra'?'extras':A.modo==='reforco'?'reforcos':A.revisao?'revisoes':'aulas'; S.dados[k]=S.dados[k]||{}; return S.dados[k]; } // revisão não muda a nota da aula
 function guardarAndamento(){ if(A.revisao) return; guardaEm()[A.n]=registro(false); salvar(true); }
 function avancar(){
   A.i++;
@@ -936,15 +1119,16 @@ function passo(){
   const barra=el('div','aula-barra'); const fill=el('i'); fill.style.width=pct+'%'; barra.appendChild(fill);
   C.append(topo,barra);
   const seguir=(txt)=>{const b=el('button','btn',txt||'Próximo'); b.id='passo-prox'; b.onclick=avancar; return b;};
-  if(p.t==='info'||p.t==='papel'){
+  if(p.t==='info'||p.t==='papel'||p.t==='lab'){
     const h=el('h2','aula-h'); h.append(el('span','aula-ic',p.ic||'📘'),document.createTextNode(' '+p.h)); C.appendChild(h);
     p.txt.forEach(t=>C.appendChild(el('p','aula-p',t)));
     if(p.robo){const r=el('div','aula-robo'); r.append(el('b','','No seu robô: '),document.createTextNode(p.robo)); C.appendChild(r);}
     const nav=el('div','aula-nav');
     if(A.i>0&&A.passos[A.i-1].t==='info'){const v=el('button','btn sec','← Voltar'); v.onclick=()=>{A.i--;passo();window.scrollTo(0,0);}; nav.appendChild(v);}
-    nav.appendChild(seguir(p.t==='papel'?'Fiz no papel e mostrei ao professor':'Entendi, próximo'));
+    nav.appendChild(seguir(p.t==='papel'?'Fiz no papel e mostrei ao professor':p.t==='lab'?'Fiz e mostrei ao professor':'Entendi, próximo'));
     C.appendChild(nav);
     if(p.t==='papel') falar('fala-a','Agora é longe da tela. Capricha no desenho e explica para o professor.');
+    if(p.t==='lab') falar('fala-a','Mão na massa! Faça no computador ou no celular e depois mostre ao professor.');
   }else if(p.t==='q'){
     C.appendChild(el('h2','aula-h',p.q));
     const X=el('div','itens'); X.id='opts'; const ex=el('p','aula-expl'); const nav=el('div','aula-nav');
@@ -986,16 +1170,22 @@ function passo(){
 function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
-  const abre=AULAS[A.n+1]?`A aula ${A.n+1} já está liberada no mapa.`:'A próxima aula está sendo preparada.';
+  const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
+  const abre=!AULAS[px]?'A próxima aula está sendo preparada.':dx?`A aula ${px} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A aula ${px} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
-  if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
+  if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da aula ${A.n} é sua. O professor vai ler o que você escreveu.`; }
+  else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
   else if(A.revisao){ tit='🎉 Revisão concluída!'; msg=`${base}. A nota que já estava na sua ficha continua valendo.`; }
   else if(nota>=NOTA_MIN||REGRA==='livre'){ msg=`${base} (${pct}%). ${abre}`; }
   else if(REGRA==='reforco'&&nota>=NOTA_REFORCO){ msg=`${base} (${pct}%). Falta pouco: no mapa vai aparecer uma missão de reforço, curta. Depois dela a próxima aula abre.`; }
   else { msg=`${base} (${pct}%). Na próxima vez você refaz esta aula com outros exemplos. Errar faz parte de aprender.`; }
   C.appendChild(el('h2','aula-h',tit));
   C.appendChild(el('p','aula-p',msg));
-  C.appendChild(el('p','aula-p','Agora explique para o professor, com as suas palavras, o que você aprendeu hoje.'));
+  if(A.modo==='aula'&&!A.revisao&&EXTRAS[A.n]&&(nota>=NOTA_MIN||REGRA==='livre')){ // terminou antes do tempo da aula: sugere as missões extras
+    const usou=Math.max(0,Math.round((Date.now()-new Date(A.ini).getTime())/60000)), mn=AULAS[A.n].min[S.aluno.grupo==='B'?'B':'A'];
+    if(usou<mn) C.appendChild(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou}. Use o tempo que sobra nas missões extras da aula ${A.n}: elas já estão no mapa.`));
+  }
+  C.appendChild(el('p','aula-p',A.modo==='extra'?'Agora mostre ao professor o que você fez em cada missão.':'Agora explique para o professor, com as suas palavras, o que você aprendeu hoje.'));
   $('finalizar').hidden=true;
 }
 async function finalizar(){
@@ -1004,7 +1194,7 @@ async function finalizar(){
   if(!A.fim&&A.snap){ A.log.length=A.snap.log; A.marcas.length=A.snap.marcas; A.abertas.length=A.snap.abertas; A.acertos=A.snap.acertos; A.conc=JSON.parse(A.snap.conc); A.auto=A.snap.auto; } // o passo pela metade é refeito na volta, sem contar duas vezes
   if(A.fim||!A.revisao) guardaEm()[A.n]=registro(true);
   const nome=S.aluno.nome;
-  falar('fala-a',!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
+  falar('fala-a',A.modo==='extra'?(A.fim?`Missões extras concluídas, ${nome}! ⭐ Guardei tudo.`:A.revisao?`Tudo bem, ${nome}. A sua estrela continua guardada.`:`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`):!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
   await salvar(true);
 }
 
@@ -1023,7 +1213,7 @@ async function carregar(){
     S.online=true;
   }catch(e){ dados=null; }
   if(!dados||!dados.robo) dados=local()||dados||{};
-  S.dados={robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{},reforcos:dados.reforcos||{},revisoes:dados.revisoes||{},anteriores:dados.anteriores||{}};
+  S.dados={robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{},reforcos:dados.reforcos||{},revisoes:dados.revisoes||{},anteriores:dados.anteriores||{},extras:dados.extras||{}};
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
 }
@@ -1090,7 +1280,7 @@ document.getElementById('p-livre').onclick=()=>{$('prof-menu').hidden=true;$('p-
 function entrarLivre(g){
   S.livre=true; S.key='professor-livre-'+g; S.aluno={nome:'Professor',grupo:g}; S.online=false; S.rowId=null; SESS=null;
   const d=local()||{};
-  S.dados={robo:Object.assign(roboPadrao(),d.robo||{}),aulas:d.aulas||{},tentativas:d.tentativas||{},acessos:[],sessoes:[],antigas:d.antigas||{},reforcos:d.reforcos||{},revisoes:d.revisoes||{},anteriores:d.anteriores||{}};
+  S.dados={robo:Object.assign(roboPadrao(),d.robo||{}),aulas:d.aulas||{},tentativas:d.tentativas||{},acessos:[],sessoes:[],antigas:d.antigas||{},reforcos:d.reforcos||{},revisoes:d.revisoes||{},anteriores:d.anteriores||{},extras:d.extras||{}};
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
   $('ola').textContent='Hangar do professor · modo livre · Grupo '+g;
@@ -1110,17 +1300,22 @@ const TEMAS=['O que é um computador','As peças de fora','As peças de dentro',
 const REGRA_TXT={reforco:'Regra de avanço: 80% ou mais segue. De 50% a 79% o aluno faz uma missão curta de reforço, só com os conceitos em que errou, e segue. Abaixo de 50% refaz a aula com outros exemplos.',refazer:'Regra de avanço: abaixo de 80% o aluno refaz a aula inteira com outros exemplos.',livre:'Regra de avanço: nenhuma aula trava. A nota aparece só no painel de alunos.'};
 function pintarMaterias(){
   const L=$('p-materias-lista'); L.textContent='';
-  const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.'),el('p','',REGRA_TXT[REGRA])); L.appendChild(intro);
+  const TIPO={info:'Explicação',q:'Pergunta',classe:'Classificar',papel:'Desafio no papel',lab:'Mão na massa',aberta:'Resposta escrita',auto:'Autoavaliação'};
+  const lista=(tit,ps)=>{const d=el('details','prof-det'); d.appendChild(el('summary','',tit)); const ul=el('ol');
+    ps.forEach(p=>{const li=el('li');
+      li.append(el('b','',`[${p.s}] ${TIPO[p.t]}: `),document.createTextNode(p.h||p.q||''));
+      if(p.t==='info'||p.t==='papel'||p.t==='lab') li.appendChild(el('div','',p.txt.join(' ')));
+      if(p.t==='q') li.appendChild(el('div','',`Resposta: ${p.o[p.a]}. ${p.e}`));
+      if(p.t==='classe') li.appendChild(el('div','',p.itens.map(i=>`${i[0]} = ${p.cats[i[1]]}`).join('; ')));
+      ul.appendChild(li);});
+    d.appendChild(ul); return d;};
+  const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.'),el('p','',REGRA_TXT[REGRA]),
+    el('p','',LIBERA==='agenda'?'Calendário ligado: cada aula nova só abre no dia e na hora da aula do grupo, mesmo que o aluno tenha vencido a anterior antes. Quem termina antes faz as missões extras ⭐, que não mudam a nota.':'Calendário desligado: a aula seguinte abre assim que o aluno vence a anterior.')); L.appendChild(intro);
   Object.keys(AULAS).forEach(n=>{const a=AULAS[n]; const c=el('div','card');
     c.append(el('h2','',`Aula ${n} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
-    ['A','B'].forEach(g=>{const d=el('details','prof-det'); const ps=passosDe(+n,g); d.appendChild(el('summary','',`Grupo ${g}: ${ps.length} passos, ${contaTotal(ps)} exercícios`)); const ul=el('ol');
-      ps.forEach(p=>{const li=el('li'); const tipo={info:'Explicação',q:'Pergunta',classe:'Classificar',papel:'Desafio no papel',aberta:'Resposta escrita',auto:'Autoavaliação'}[p.t];
-        li.append(el('b','',`[${p.s}] ${tipo}: `),document.createTextNode(p.h||p.q||''));
-        if(p.t==='info'||p.t==='papel') li.appendChild(el('div','',p.txt.join(' ')));
-        if(p.t==='q') li.appendChild(el('div','',`Resposta: ${p.o[p.a]}. ${p.e}`));
-        if(p.t==='classe') li.appendChild(el('div','',p.itens.map(i=>`${i[0]} = ${p.cats[i[1]]}`).join('; ')));
-        ul.appendChild(li);});
-      d.appendChild(ul); c.appendChild(d);});
+    const dB=abreEm(+n,'B'), dA=abreEm(+n,'A'); if(dB||dA) c.appendChild(el('p','',`Abre no site: Grupo B ${dB?quando(dB):'sem data'} · Grupo A ${dA?quando(dA):'sem data'}`));
+    ['A','B'].forEach(g=>{const ps=passosDe(+n,g); c.appendChild(lista(`Grupo ${g}: ${ps.length} passos, ${contaTotal(ps)} exercícios`,ps));});
+    if(EXTRAS[n]) ['A','B'].forEach(g=>{const ps=passosExtra(+n,g); c.appendChild(lista(`⭐ Missões extras do Grupo ${g}: ${ps.length} passos`,ps));});
     L.appendChild(c);});
   const faltam=TEMAS.map((t,i)=>[i+1,t]).filter(([n])=>!AULAS[n]);
   if(faltam.length){ const fut=el('div','card'); fut.append(el('h2','',faltam.length>1?`Aulas ${faltam[0][0]} a ${faltam[faltam.length-1][0]}`:`Aula ${faltam[0][0]}`),el('p','','Em preparação: '+faltam.map(([n,t])=>`${n}. ${t}`).join('; ')+'.')); L.appendChild(fut); }
@@ -1140,7 +1335,7 @@ function cartaoAluno(r){
   const ultima=ses.length?ses[ses.length-1].ini:(Array.isArray(k.acessos)&&k.acessos.length?k.acessos[k.acessos.length-1]:null);
   const ns=Object.keys(aulas).sort((a,b)=>a-b); const feitas=ns.filter(n=>aulas[n].concluida).length;
   const AUTO={entendi:'entendi tudo',parcial:'entendi uma parte',perdido:'fiquei perdido'};
-  const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n];
+  const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n], ex=(k.extras||{})[n];
     const dur=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000)+' min':'—';
     return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
     <div class="kv"><span>Início</span><span>${pdata(a.inicio)}</span></div>
@@ -1150,6 +1345,7 @@ function cartaoAluno(r){
     <div class="kv"><span>Nota</span><span>${a.total?Math.round(a.acertos/a.total*100)+'% · '+situacao(k,n):'—'}</span></div>
     ${rf?`<div class="kv"><span>Missão de reforço</span><span>${rf.concluida?'feita':'em andamento'} · ${pesc(rf.acertos??0)} de ${pesc(rf.total??0)} de primeira · ${pdata(rf.fim||rf.inicio)}</span></div>`:''}
     ${rv?`<div class="kv"><span>Última revisão</span><span>${pesc(rv.acertos??0)} de ${pesc(rv.total??0)} · ${pdata(rv.fim||rv.inicio)}</span></div>`:''}
+    ${ex?`<div class="kv"><span>Missões extras</span><span>${ex.concluida?'⭐ feitas':'em andamento'} · ${pdata(ex.fim||ex.inicio)}</span></div>`+(Array.isArray(ex.abertas)?ex.abertas:[]).map(x=>`<p class="resp-ab"><b>Missão extra: ${pesc(x.q)}</b><br>${pesc(x.r)}</p>`).join(''):''}
     ${Object.keys(conc).map(c=>`<div class="kv"><span>${pesc(c)}</span><span>${pesc((conc[c]||[])[0])} de ${pesc((conc[c]||[])[1])}</span></div>`).join('')}
     ${(Array.isArray((k.anteriores||{})[n])?k.anteriores[n]:[]).map(x=>`<div class="kv"><span>Tentativa anterior</span><span>${pesc(x.acertos??0)} de ${pesc(x.total??0)} · ${pdata(x.fim||x.inicio)}</span></div>`).join('')}
     ${(k.antigas||{})[n]?`<div class="kv"><span>Versão antiga da aula</span><span>${pesc(k.antigas[n].acertos??0)} de ${pesc(k.antigas[n].total??0)}</span></div>`:''}
@@ -1158,6 +1354,7 @@ function cartaoAluno(r){
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
   return `<div class="card"><h2>${pesc(r.primeiro_nome)}<span class="bola ${feitas?'feito':'falta'}">${feitas} aula(s) concluída(s)</span></h2>
     <div class="kv"><span>Robô</span><span>${pesc((k.robo&&k.robo.nome)||'sem robô')}</span></div>
+    <div class="kv"><span>Estrelas das missões extras</span><span>${Object.values(k.extras||{}).filter(x=>x&&x.concluida).length}</span></div>
     <div class="kv"><span>Sessões</span><span>${ses.length||(k.acessos||[]).length}</span></div>
     <div class="kv"><span>Tempo de uso</span><span>${pmin(tempo)}</span></div>
     <div class="kv"><span>Último acesso</span><span>${pdata(ultima)}</span></div>${blocos||'<p class="resp-ab">Nenhuma aula iniciada.</p>'}</div>`;
