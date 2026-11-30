@@ -382,7 +382,7 @@ const PODERES=[
  {id:'luzes',t:'acao',n:'Luzes',d:'Acende sinais coloridos.'},
  {id:'pernas',t:'acao',n:'Pernas',d:'Anda em terreno difícil.'}];
 const PLANETAS=[
- {id:'maquina',n:'Máquina',d:'O computador por fora e por dentro',aulas:[1,2,3,4],c:'radial-gradient(circle at 30% 30%,#8fd3ff,#2a6fe0)',foto:'imagens/terra.jpg'},
+ {id:'maquina',n:'Máquina',d:'O computador por fora e por dentro',aulas:[1,2,3,4],c:'radial-gradient(circle at 30% 30%,#8fd3ff,#2a6fe0)',foto:'imagens/nova-13-web.jpg'},
  {id:'dados',n:'Dados',d:'Como tudo vira número',aulas:[5],c:'radial-gradient(circle at 30% 30%,#ffd0dc,#ff5d73)'},
  {id:'seguranca',n:'Internet',d:'Redes, segurança e vida digital',aulas:[6,7],c:'radial-gradient(circle at 30% 30%,#b8ffd9,#1f9d63)'},
  {id:'logica',n:'Lógica',d:'Passo a passo, decisão e repetição',aulas:[8,9],c:'radial-gradient(circle at 30% 30%,#ffe29a,#ff8a3d)'},
@@ -504,21 +504,24 @@ function chatInicio(){
 /* ---------- Mapa ---------- */
 function pintarMapa(){
   const ok=completo(); const feitas=Object.keys(AULAS).filter(n=>feitaAula(+n)).length;
-  const prox=Object.keys(AULAS).map(Number).find(n=>liberada(n)&&!aprovada(n));
-  const reprov=Object.keys(AULAS).map(Number).find(n=>liberada(n)&&feitaAula(n)&&!aprovada(n));
-  $('msg-mapa').textContent=!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.':reprov?`Aula ${reprov}: você fez ${Math.round(notaAula(reprov)*100)}%. Para avançar, precisa de pelo menos 80%. Refaça a aula.`:prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`:`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
+  const prox=Object.keys(AULAS).map(Number).find(n=>liberada(n)&&!seguiu(n));
+  const pct=n=>Math.round(notaAula(n)*100);
+  $('msg-mapa').textContent=!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
+    :prox&&precisaReforco(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Falta pouco: faça a missão de reforço, que é curta, e a próxima aula abre.`
+    :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
+    :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`:`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
   const M=$('mapa'); M.textContent='';
   PLANETAS.forEach(p=>{
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
-    const alvo=prontas.find(n=>liberada(n)&&!aprovada(n));
-    const reprovada=prontas.find(n=>liberada(n)&&feitaAula(n)&&!aprovada(n));
+    const alvo=prontas.find(n=>liberada(n)&&!seguiu(n));
     const todas=p.aulas.length&&p.aulas.every(n=>feitaAula(n));
     const feitasP=prontas.filter(n=>feitaAula(n));
     let txt;
-    if(reprovada){ b.classList.add('aberto'); b.onclick=()=>abrirAula(reprovada); txt=`Aula ${reprovada} · nota ${Math.round(notaAula(reprovada)*100)}% · toque para refazer (precisa de 80%)`; }
-    else if(alvo){ const sv=(S.dados.aulas||{})[alvo]; b.classList.add('aberto'); b.onclick=()=>abrirAula(alvo);
-      txt=`Aula ${alvo} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0?'toque para continuar':'toque para começar'}`; }
+    if(alvo){ const sv=(S.dados.aulas||{})[alvo], rf=(S.dados.reforcos||{})[alvo]; b.classList.add('aberto'); b.onclick=()=>abrirAula(alvo);
+      txt=precisaReforco(alvo)?`Aula ${alvo} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
+        :precisaRefazer(alvo)?`Aula ${alvo} · ${pct(alvo)}% · toque para refazer com outros exemplos`
+        :`Aula ${alvo} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
     else if(feitasP.length){ b.classList.add('feito'); const ult=feitasP[feitasP.length-1]; b.onclick=()=>abrirAula(ult);
       txt=todas?'✓ Planeta concluído · toque para rever':`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
     else{ b.disabled=true; txt=!ok&&p.aulas[0]===1?'Termine o robô':prontas.length?`Abre depois da aula ${prontas[0]-1}`:'Em breve'; }
@@ -529,6 +532,12 @@ function pintarMapa(){
     const st=document.createElement('small'); st.textContent=txt;
     b.append(ic,n,d,q,st); M.appendChild(b);
   });
+  if(S.livre&&ok){ // modo livre do professor: abre qualquer aula ou missão de reforço, sem depender da nota
+    const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula ou missão de reforço.'));
+    Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',`Aula ${n}`); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
+      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); } });
+    M.appendChild(box);
+  }
 }
 
 /* ---------- Conteúdo das aulas ----------
@@ -549,7 +558,7 @@ const AULAS={
  {s:'Explicação',t:'info',ic:'📢',h:'Parte 3: Saída',txt:['Saída é por onde o computador mostra o resultado ou faz alguma coisa. É como as suas mãos e a sua boca.','Exemplos de saída: a tela (mostra imagem), a caixa de som e o fone (tocam som) e a impressora (coloca no papel).','Sem saída, o computador até pensaria, mas você nunca ficaria sabendo o resultado.'],robo:'No robô, a saída são os motores que giram as rodas, as luzes que acendem e o alto-falante.'},
  {s:'Explicação',t:'info',ic:'🔁',h:'O ciclo completo',txt:['Todo computador repete sempre o mesmo ciclo: ENTRADA, depois PROCESSAMENTO, depois SAÍDA.','No computador: você clica no botão de play (entrada), o processador abre o vídeo (processamento) e a tela mostra o vídeo com som (saída).','Guarde essa ordem. Ela vai aparecer em todas as aulas, até quando você estiver programando.'],robo:'No robô: o sensor percebe a parede (entrada), a placa decide virar (processamento) e o motor gira a roda (saída).'},
  {s:'Explicação',t:'q',q:'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a ENTRADA?',o:['O alto-falante que respondeu','O microfone que ouviu a sua voz','O processador que descobriu a hora'],a:1,e:'O microfone trouxe a sua voz para dentro do celular. Isso é entrada. O alto-falante é saída e o processador faz o processamento.',c:'entrada'},
- {s:'Explicação',t:'q',q:'E qual parte foi a SAÍDA?',o:['O alto-falante que respondeu','O microfone que ouviu a sua voz','O processador que descobriu a hora'],a:0,e:'O alto-falante levou a resposta para fora do celular. Isso é saída.',c:'saída'},
+ {s:'Explicação',t:'q',q:'E qual parte foi a SAÍDA?',qs:'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a SAÍDA?',o:['O alto-falante que respondeu','O microfone que ouviu a sua voz','O processador que descobriu a hora'],a:0,e:'O alto-falante levou a resposta para fora do celular. Isso é saída.',c:'saída'},
  {s:'Explicação',t:'info',ic:'🧩',h:'Hardware e software',txt:['Hardware é tudo o que você consegue tocar: a tela, o teclado, as peças de dentro.','Software são os programas: os jogos, os aplicativos, o navegador. Você não consegue tocar, mas é o que faz o hardware funcionar.','Um não serve sem o outro. Um videogame sem jogo não faz nada. Um jogo sem videogame também não.'],robo:'No robô, o corpo, as rodas e os sensores são hardware. As regras que você vai programar são software.',
   B:{txt:['Hardware é a parte física: tudo o que você consegue tocar, como a tela, o teclado e as placas de dentro.','Software é a parte lógica: os programas, que são listas de instruções guardadas na máquina. O software mais importante é o sistema operacional (Windows, Android, Linux), que organiza todo o resto.','Quando algo dá errado, a primeira pergunta de um técnico é: o problema é de hardware (uma peça) ou de software (um programa)?']}},
  {s:'Explicação',t:'q',q:'Um jogo instalado no celular é hardware ou software?',o:['Hardware','Software'],a:1,e:'O jogo é um programa, então é software. O celular onde ele roda é hardware.',c:'hardware e software'},
@@ -609,6 +618,54 @@ const AULAS={
   B:{txt:['Três pessoas precisam de um computador: um jogador profissional, uma escritora que viaja muito e um músico que grava em casa.','Para cada um, liste as peças de fora, diga se cada peça é entrada, saída ou armazenamento e por qual porta ou conexão ela se liga.','Depois escolha as peças de fora do seu próprio robô e justifique cada uma para o professor.']}},
  {s:'Fechamento',t:'aberta',q:'Escolha três peças de fora do computador e explique, com as suas palavras, para que serve cada uma.',c:'explicação final',min:20},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+3:{titulo:'As peças de dentro',curto:'As peças de dentro',ap:'💻 Computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🔧',h:'Hoje vamos olhar por dentro',txt:['Na aula passada você conheceu as peças de fora. Hoje vamos ver as peças que ficam escondidas dentro do computador.','Regra de segurança: não abra sozinho um computador, um celular ou um carregador. Lá dentro passa eletricidade. Olhar por dentro, só com o professor e com tudo desligado da tomada.','São sete peças. Para cada uma você vai aprender o nome, o que ela faz e com que parte de uma casa ela se parece.'],robo:'O seu robô também tem peças de dentro. No fim da aula você vai saber dizer quais são.'},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: o que você acha que existe dentro de um celular? Escreva do seu jeito. Aqui não existe resposta errada.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: às vezes o computador fica lento ou quente. O que você acha que acontece lá dentro? Escreva do seu jeito.'}},
+ {s:'Início',t:'q',q:'Revisão: o mouse é uma peça de quê?',o:['Entrada','Saída','Guarda arquivos'],a:0,e:'O mouse leva o movimento da sua mão para dentro do computador. É entrada.',c:'revisão das peças de fora'},
+ {s:'Início',t:'q',q:'Revisão: o pendrive serve para quê?',o:['Para mostrar imagens','Para guardar arquivos e levar de um aparelho para outro','Para captar som'],a:1,e:'O pendrive é armazenamento: guarda arquivos. Hoje você vai ver a peça que faz isso dentro do computador.',c:'revisão das peças de fora'},
+ {s:'Explicação',t:'info',ic:'🏠',h:'A casa do computador',txt:['Imagine que o computador é uma casa.','Na casa tem alguém que pensa, uma mesa onde se trabalha, uma estante onde se guardam as coisas, corredores que ligam os cômodos, a energia elétrica, um ventilador e uma artista que pinta quadros.','Cada peça de dentro faz o papel de uma dessas partes da casa.'],robo:'No robô, quase tudo isso cabe numa placa só, a placa controladora.',
+  B:{txt:['Dentro do gabinete existe uma organização parecida com a de uma casa: quem pensa, onde se trabalha, onde se guarda, por onde tudo passa, de onde vem a energia, quem desenha as imagens e o que esfria o ambiente.','No notebook as mesmas peças existem, só que menores e mais juntas. No celular, várias delas ficam num único chip, chamado SoC (sistema em um chip).','Vamos ver as sete peças principais, uma por uma.']}},
+ {s:'Explicação',t:'info',ic:'🧩',h:'Placa-mãe: liga tudo',txt:['A placa-mãe é uma placa grande, cheia de caminhos de metal bem finos. Todas as outras peças se encaixam nela.','É por esses caminhos que as informações viajam de uma peça para outra.','Na casa, a placa-mãe são os corredores: ligam todos os cômodos.'],robo:'No robô, essa placa se chama placa controladora. Os sensores e os motores são ligados nela.',
+  B:{txt:['A placa-mãe é a placa principal. Nela se encaixam o processador, a memória RAM, o armazenamento e a placa de vídeo, e nela chegam os cabos da fonte.','As trilhas de cobre da placa são os caminhos por onde os dados viajam entre as peças. Muitas das portas da aula passada, como as USB de trás do gabinete, ficam na própria placa-mãe.','Na casa, ela é o conjunto de corredores e fios: sem ela, cada cômodo ficaria isolado.']}},
+ {s:'Explicação',t:'info',ic:'🧠',h:'Processador: quem pensa',txt:['O processador é um chip quadrado, menor que a palma da sua mão. Ele faz as contas e toma as decisões.','Ele segue as instruções dos programas, uma depois da outra, muito rápido.','Na casa, o processador é a pessoa que pensa e faz as tarefas.'],robo:'No robô, o processador fica na placa controladora. É ele que decide virar quando o sensor vê a parede.',
+  B:{txt:['O processador (CPU) é o chip que executa as instruções dos programas: faz contas, compara valores e decide qual é o próximo passo.','Ele trabalha tanto que esquenta. Por isso, no computador de mesa, fica embaixo de um dissipador de metal com uma ventoinha.','Na casa, o processador é quem pensa e executa as tarefas.']}},
+ {s:'Explicação',t:'q',q:'Qual peça é a que pensa: faz as contas e toma as decisões?',o:['A fonte','O processador','A ventoinha'],a:1,e:'O processador segue as instruções dos programas e decide. A fonte dá energia e a ventoinha resfria.',c:'função de cada peça'},
+ {s:'Explicação',t:'info',ic:'🗒️',h:'Memória RAM: a mesa de trabalho',txt:['A memória RAM guarda o que você está usando agora: o jogo aberto, o desenho que você está fazendo.','Ela é muito rápida, mas fica vazia quando o computador desliga.','Na casa, a RAM é a mesa de trabalho. Você põe na mesa o que está usando. Quando a luz apaga, a mesa é limpa.'],robo:'No robô, a RAM guarda o que os sensores estão lendo agora.',
+  B:{txt:['A memória RAM guarda os programas abertos e os dados que o processador está usando neste momento. Ela vem em pentes que se encaixam na placa-mãe.','É muito mais rápida que o armazenamento, mas é volátil: sem energia, apaga tudo. Por isso um texto não salvo some quando a luz cai.','Na casa, a RAM é a mesa de trabalho: rápida de alcançar, mas com espaço limitado. Em fichas técnicas é comum ver 8 GB ou 16 GB de RAM.']}},
+ {s:'Explicação',t:'info',ic:'📚',h:'HD e SSD: a estante',txt:['O HD e o SSD guardam tudo o que precisa ficar: fotos, jogos, trabalhos e o próprio sistema.','Eles guardam mesmo com o computador desligado. Quando você salva um arquivo, ele vai para cá.','Na casa, o HD ou o SSD é a estante: cabe muita coisa e nada some quando a luz apaga.'],robo:'No robô, o programa que você escrever fica guardado numa memória desse tipo, dentro da placa.',
+  B:{txt:['O armazenamento guarda os arquivos de forma permanente: eles continuam lá com o computador desligado.','O HD (disco rígido) tem discos que giram muito rápido e um braço que lê e grava, parecido com um toca-discos. O SSD não tem nenhuma parte que se mexe: guarda tudo em chips de memória, como um pendrive bem mais rápido.','Na casa, o armazenamento é a estante: guarda muito mais que a mesa, mas pegar as coisas lá é mais demorado.']}},
+ {s:'Explicação',t:'q',q:'Onde ficam os seus jogos e fotos quando o computador está desligado?',o:['Na memória RAM','No HD ou SSD','Na placa de vídeo'],a:1,e:'O HD e o SSD guardam tudo mesmo sem energia. A RAM fica vazia quando o computador desliga.',c:'RAM e armazenamento'},
+ {s:'Explicação',t:'q',q:'Na casa do computador, a memória RAM é...',o:['A estante, onde se guarda tudo','A mesa de trabalho, onde fica o que você está usando agora','O ventilador'],a:1,e:'A RAM é a mesa: rápida, mas é limpa quando o computador desliga. A estante é o HD ou o SSD.',c:'RAM e armazenamento'},
+ {s:'Explicação',t:'info',ic:'🎨',h:'Placa de vídeo: a artista',txt:['A placa de vídeo desenha as imagens que aparecem na tela, muitas vezes por segundo.','Nos jogos ela trabalha muito: cada movimento do personagem é um desenho novo.','Na casa, a placa de vídeo é a artista que pinta os quadros.'],robo:'Robôs mais avançados usam uma peça parecida para entender o que a câmera vê.',
+  B:{txt:['A placa de vídeo (GPU) calcula e desenha as imagens da tela. Num jogo, ela redesenha a cena dezenas de vezes por segundo.','Em muitos computadores, a parte de vídeo vem dentro do próprio processador: é o vídeo integrado. Computadores para jogos e para edição de vídeo usam uma placa de vídeo separada, bem mais forte.','A GPU faz milhares de contas pequenas ao mesmo tempo. Por isso ela também é usada para treinar inteligência artificial.']}},
+ {s:'Explicação',t:'info',ic:'⚡',h:'Fonte: a energia',txt:['A fonte recebe a energia da tomada e entrega na medida certa para cada peça.','Sem a fonte, nenhuma peça do computador de mesa funciona.','Na casa, a fonte é o quadro de luz: recebe a energia da rua e manda para cada cômodo.'],robo:'O robô não fica ligado na tomada: a bateria faz o papel da fonte.',
+  B:{txt:['A fonte transforma a energia da tomada na energia que as peças usam e distribui por cabos para a placa-mãe, a placa de vídeo e o armazenamento.','A potência dela é medida em watts (W). Um computador com placa de vídeo forte precisa de uma fonte mais potente.','No notebook, quem faz esse papel é o carregador junto com a bateria.']}},
+ {s:'Explicação',t:'info',ic:'🌀',h:'Ventoinha: o ventilador',txt:['Quando trabalham, as peças esquentam, principalmente o processador e a placa de vídeo.','A ventoinha é um ventilador pequeno que joga o ar quente para fora.','Na casa, ela é o ventilador. Poeira acumulada atrapalha: o computador esquenta e fica lento.'],robo:'Motores e baterias de robô também esquentam. Por isso alguns robôs têm furos para o ar passar.',
+  B:{txt:['As peças transformam parte da energia em calor. O processador e a placa de vídeo são as que mais esquentam.','O dissipador é uma peça de metal com aletas que espalha o calor, e a ventoinha (cooler) sopra o ar quente para fora do gabinete.','Se a temperatura passa do limite, o processador diminui a própria velocidade para se proteger. Poeira na ventoinha e furos de ar tampados deixam o computador lento por causa disso.']}},
+ {s:'Explicação',t:'q',q:'Para que serve a ventoinha?',o:['Para fazer barulho','Para tirar o calor das peças','Para guardar arquivos'],a:1,e:'As peças esquentam quando trabalham. A ventoinha joga o ar quente para fora.',c:'função de cada peça'},
+ {s:'Explicação',g:'B',t:'info',ic:'🧮',h:'Núcleos e gigahertz',txt:['Um processador moderno tem vários núcleos. Cada núcleo é como um cozinheiro: com 4 núcleos, 4 tarefas podem andar ao mesmo tempo.','A velocidade de cada núcleo é medida em gigahertz (GHz). 3 GHz quer dizer 3 bilhões de ciclos por segundo.','Mais núcleos ajudam quando muita coisa acontece junto, como jogar, gravar a tela e conversar ao mesmo tempo.'],robo:'A placa de um robô simples costuma ter um processador de um núcleo só, bem mais lento que o de um computador. Para seguir regras de sensor, isso basta.'},
+ {s:'Explicação',g:'B',t:'q',q:'Um processador tem 8 núcleos. O que isso quer dizer?',o:['Que ele tem 8 ventoinhas','Que ele tem 8 partes que conseguem trabalhar ao mesmo tempo','Que ele é 8 vezes mais pesado'],a:1,e:'Cada núcleo trabalha numa tarefa. Com 8 núcleos, várias tarefas andam juntas.',c:'núcleos e velocidade'},
+ {s:'Explicação',g:'B',t:'info',ic:'💿',h:'HD ou SSD, na prática',txt:['O SSD é muitas vezes mais rápido que o HD. Com ele, o computador liga e abre os programas bem mais depressa.','O SSD também aguenta melhor pancadas, porque não tem peça girando. Por isso quase todo notebook novo vem com SSD.','O HD ainda é usado quando se precisa de muito espaço gastando pouco, como para guardar cópias de segurança e vídeos.'],robo:'Robôs que se mexem e trepidam usam memória sem partes móveis, como a do SSD.'},
+ {s:'Explicação',g:'B',t:'q',q:'Um computador antigo demora muito para ligar e para abrir programas. Qual troca costuma ajudar mais?',o:['Trocar o HD por um SSD','Trocar o mouse por um sem fio','Trocar a caixa de som'],a:0,e:'Ligar e abrir programas depende de ler o armazenamento. O SSD lê muito mais rápido que o HD.',c:'HD e SSD'},
+ {s:'Explicação',g:'B',t:'info',ic:'🐢',h:'Por que o computador fica lento?',txt:['Pouca RAM: quando a mesa enche, o sistema passa a usar o armazenamento como mesa extra, que é muito mais lento.','Armazenamento quase cheio: o sistema precisa de espaço livre para arquivos temporários e atualizações. Sem espaço, tudo emperra.','Calor: com poeira ou ventilação tampada, o processador reduz a velocidade para não superaquecer.','Muitos programas abertos ao mesmo tempo enchem a RAM e fazem o processador trabalhar mais, o que também esquenta.'],robo:'Se a bateria do robô estiver fraca, os motores perdem força. Lentidão nem sempre é culpa do processador.'},
+ {s:'Explicação',g:'B',t:'q',q:'O notebook esquenta muito, a ventoinha está cheia de poeira e tudo ficou lento. Por quê?',o:['O processador reduz a velocidade para não esquentar demais','A RAM apaga os arquivos salvos','O SSD vira HD com o calor'],a:0,e:'Com calor demais, o processador se protege trabalhando mais devagar. Limpar a ventilação resolve.',c:'por que fica lento'},
+ {s:'Explicação',g:'B',t:'q',q:'O sistema avisa: "armazenamento quase cheio" e o computador ficou lento. O que resolve?',o:['Comprar um mouse novo','Apagar ou mover arquivos que você não usa, para liberar espaço','Aumentar o brilho da tela'],a:1,e:'O sistema precisa de espaço livre para trabalhar. Liberar espaço no armazenamento resolve.',c:'por que fica lento'},
+ {s:'Prática',t:'classe',h:'Ligue cada peça à sua função',txt:'Toque em uma peça e depois na função certa. Diga o porquê antes de tocar.',cats:{p:'Pensa',m:'Mesa de trabalho',g:'Estante: guarda',l:'Liga tudo',f:'Energia',i:'Desenha a imagem',v:'Resfria'},c:'ligar peça e função',
+  itens:[['processador','p'],['memória RAM','m'],['SSD','g'],['HD','g'],['placa-mãe','l'],['fonte','f'],['placa de vídeo','i'],['ventoinha','v']],
+  B:{itens:[['processador','p'],['núcleo do processador','p'],['memória RAM','m'],['pente de memória','m'],['SSD','g'],['HD','g'],['placa-mãe','l'],['fonte','f'],['bateria do notebook','f'],['placa de vídeo','i'],['GPU','i'],['ventoinha','v'],['dissipador de calor','v']]}},
+ {s:'Prática',t:'q',q:'Você está desenhando no computador e a luz acaba antes de você salvar. O desenho some. Por quê?',o:['Ele estava só na memória RAM, que apaga sem energia','O HD quebrou','A placa de vídeo apagou o desenho'],a:0,e:'O que não foi salvo fica só na RAM. Salvar é copiar da mesa (RAM) para a estante (HD ou SSD).',c:'RAM e armazenamento'},
+ {s:'Prática',g:'A',t:'q',q:'Qual peça pega a energia da tomada e reparte entre as outras?',o:['A placa de vídeo','A fonte','A memória RAM'],a:1,e:'A fonte é o quadro de luz do computador.',c:'função de cada peça'},
+ {s:'Prática',g:'A',t:'q',q:'Qual peça desenha as imagens que aparecem na tela?',o:['A ventoinha','A placa de vídeo','A fonte'],a:1,e:'A placa de vídeo é a artista: desenha as imagens muitas vezes por segundo.',c:'função de cada peça'},
+ {s:'Prática',g:'A',t:'q',q:'Em qual peça todas as outras se encaixam?',o:['Na placa-mãe','No processador','No SSD'],a:0,e:'A placa-mãe liga todas as peças, como os corredores de uma casa.',c:'função de cada peça'},
+ {s:'Prática',g:'B',t:'q',q:'Ficha técnica de um notebook: "Memória: 8 GB · Armazenamento: SSD de 512 GB". O que é cada número?',o:['8 GB é a mesa (RAM) e 512 GB é a estante (armazenamento)','8 GB é o armazenamento e 512 GB é a RAM','Os dois números são a velocidade do processador'],a:0,e:'A RAM guarda o que está aberto e costuma ser bem menor. O SSD guarda os arquivos.',c:'ler a ficha técnica'},
+ {s:'Prática',g:'B',t:'q',q:'Por que o computador tem bem menos RAM do que armazenamento?',o:['Porque a RAM é mais rápida e mais cara por GB, e só precisa guardar o que está aberto','Porque a RAM não serve para nada','Porque o SSD é mais rápido que a RAM'],a:0,e:'A RAM é rápida e cara. O armazenamento é mais lento e mais barato por GB, então cabe muito mais.',c:'RAM e armazenamento'},
+ {s:'Prática',g:'B',t:'q',q:'Para jogos pesados, qual peça faz mais diferença na imagem?',o:['A placa de vídeo','O pendrive','A caixa de som'],a:0,e:'Quem desenha as imagens do jogo é a placa de vídeo (GPU).',c:'função de cada peça'},
+ {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: a casa do computador',txt:['Desenhe uma casa com vários cômodos.','Escreva em cada parte da casa a peça do computador que faz aquele papel: quem pensa, a mesa de trabalho, a estante, os corredores, o quadro de luz, o ventilador e a artista que pinta.','Mostre o desenho para o professor e explique cada peça.'],
+  B:{h:'Desafio no papel: leia uma ficha técnica',txt:['Peça ao professor a ficha técnica de um computador ou celular de verdade.','Para cada linha (processador, memória RAM, armazenamento, placa de vídeo, tela e bateria), escreva o que aquela peça faz.','Diga se essa máquina serve bem para três pessoas: quem estuda, quem joga e quem edita vídeo.','Por fim, escolha uma única peça para trocar e deixar a máquina mais rápida, e justifique para o professor.']}},
+ {s:'Fechamento',t:'aberta',q:'Explique para um amigo a diferença entre a memória RAM e o HD ou SSD. Use a mesa e a estante no seu exemplo.',c:'explicação final',min:20},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]}
 };
 
@@ -620,10 +677,10 @@ const ALT_Q={
 'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a ENTRADA?':[
  {q:'Você aperta o botão de ligar e a tela acende. Qual parte foi a ENTRADA?',o:['A tela que acendeu','O botão que você apertou','O processador que carregou o sistema'],a:1,e:'O botão levou o seu comando para dentro do aparelho. Isso é entrada.'}],
 'E qual parte foi a SAÍDA?':[
- {q:'Na mesma situação, qual parte foi a SAÍDA?',o:['O processador que carregou o sistema','A tela que acendeu','O botão que você apertou'],a:1,e:'A tela mostrou o resultado para você. Isso é saída.'}],
+ {q:'Na mesma situação, qual parte foi a SAÍDA?',qs:'Você aperta o botão de ligar e a tela acende. Qual parte foi a SAÍDA?',o:['O processador que carregou o sistema','A tela que acendeu','O botão que você apertou'],a:1,e:'A tela mostrou o resultado para você. Isso é saída.'}],
 'Um jogo instalado no celular é hardware ou software?':[
  {q:'A tela do celular é hardware ou software?',o:['Hardware, porque dá para tocar','Software, porque mostra programas'],a:0,e:'A tela é peça, então é hardware. O que aparece nela é software.'}],
-'Quando a energia acaba, o computador perde o que estava aberto. Qual parte explica isso?':[
+'A luz caiu e você perdeu o texto que estava digitando sem salvar. Onde esse texto estava?':[
  {q:'Você desligou o computador sem salvar um desenho. Onde o desenho estava?',o:['No armazenamento (HD ou SSD)','Na memória RAM','No processador'],a:1,e:'Estava só na RAM, que apaga sem energia. Salvar copia para o armazenamento.'}],
 'Coloque em ordem do menor para o maior.':[
  {q:'Coloque em ordem do menor para o maior.',o:['TB, GB, MB','MB, TB, GB','MB, GB, TB'],a:2,e:'A ordem é MB, GB, TB. Cada uma vale cerca de mil vezes a anterior.'}],
@@ -660,61 +717,195 @@ const ALT_Q={
 'Qual atalho de teclado salva o trabalho na maioria dos programas?':[
  {q:'Qual atalho copia um texto selecionado?',o:['Ctrl+C','Ctrl+S','Ctrl+Z'],a:0,e:'Ctrl+C copia. Ctrl+S salva e Ctrl+Z desfaz.'}],
 'Uma tela Full HD tem 1920 por 1080 pixels. O que isso quer dizer?':[
- {q:'Uma tela 4K tem 3840 pixels de largura. O que isso quer dizer?',o:['Que ela tem 3840 cores','Que a imagem tem 3840 pontos na largura','Que ela pesa 3840 gramas'],a:1,e:'É a resolução: quantos pontos formam a imagem.'}]
+ {q:'Uma tela 4K tem 3840 pixels de largura. O que isso quer dizer?',o:['Que ela tem 3840 cores','Que a imagem tem 3840 pontos na largura','Que ela pesa 3840 gramas'],a:1,e:'É a resolução: quantos pontos formam a imagem.'}],
+'Qual porta leva imagem e som do computador para uma TV?':[
+ {q:'Qual porta transporta dados e também energia, como quando você carrega o celular?',o:['HDMI','USB','Entrada de fone'],a:1,e:'O USB transporta dados e energia. O HDMI leva imagem e som, e a entrada de fone leva só som.'}],
+'Um headset (fone com microfone) é o quê?':[
+ {q:'Uma impressora que também escaneia (multifuncional) é o quê?',o:['Só entrada','Só saída','Entrada e saída no mesmo aparelho'],a:2,e:'Imprimir é saída e escanear é entrada. A multifuncional faz as duas coisas.'}],
+/* Aula 3 */
+'Revisão: o mouse é uma peça de quê?':[
+ {q:'Revisão: a caixa de som é uma peça de quê?',o:['Entrada','Saída','Guarda arquivos'],a:1,e:'A caixa de som leva o som para fora. É saída.'}],
+'Revisão: o pendrive serve para quê?':[
+ {q:'Revisão: o cartão de memória serve para quê?',o:['Para guardar arquivos','Para mostrar imagens','Para captar som'],a:0,e:'O cartão de memória é armazenamento: guarda arquivos.'}],
+'Qual peça é a que pensa: faz as contas e toma as decisões?':[
+ {q:'O programa manda somar 2 + 3. Qual peça faz essa conta?',o:['A memória RAM','O processador','A placa-mãe'],a:1,e:'Quem faz as contas é o processador. A RAM guarda os números enquanto ele trabalha.'}],
+'Onde ficam os seus jogos e fotos quando o computador está desligado?':[
+ {q:'Você salvou um trabalho da escola e desligou o computador. Onde ele ficou guardado?',o:['Na memória RAM','No HD ou SSD','Na fonte'],a:1,e:'Salvar guarda no HD ou no SSD, que não apagam sem energia.'}],
+'Na casa do computador, a memória RAM é...':[
+ {q:'Na casa do computador, o HD ou o SSD é...',o:['A mesa de trabalho','A estante, onde se guarda tudo','O quadro de luz'],a:1,e:'O armazenamento é a estante: guarda tudo, mesmo com a luz apagada.'}],
+'Para que serve a ventoinha?':[
+ {q:'O computador está muito quente. Qual peça ajuda a esfriar?',o:['A ventoinha','O SSD','A placa de vídeo'],a:0,e:'A ventoinha joga o ar quente para fora.'}],
+'Um processador tem 8 núcleos. O que isso quer dizer?':[
+ {q:'Dois processadores iguais, um de 3 GHz e outro de 2 GHz. Qual faz mais ciclos por segundo?',o:['O de 2 GHz','O de 3 GHz','Os dois fazem igual'],a:1,e:'GHz mede ciclos por segundo: 3 GHz são 3 bilhões e 2 GHz são 2 bilhões.'}],
+'Um computador antigo demora muito para ligar e para abrir programas. Qual troca costuma ajudar mais?':[
+ {q:'Por que um notebook com SSD aguenta melhor uma pancada do que um com HD?',o:['Porque o SSD não tem peças que giram','Porque o SSD é mais pesado','Porque o SSD fica do lado de fora'],a:0,e:'O HD tem discos girando e um braço de leitura, que podem estragar num impacto. O SSD só tem chips.'}],
+'O notebook esquenta muito, a ventoinha está cheia de poeira e tudo ficou lento. Por quê?':[
+ {q:'O computador esquenta e fica lento porque a ventilação está suja. O que fazer?',o:['Limpar a poeira da ventoinha e deixar os furos de ar livres','Apagar as fotos','Trocar o teclado'],a:0,e:'Com o ar circulando, o processador não precisa reduzir a velocidade.'}],
+'O sistema avisa: "armazenamento quase cheio" e o computador ficou lento. O que resolve?':[
+ {q:'O celular avisa que o armazenamento está cheio e não deixa instalar um app. O que fazer?',o:['Apagar fotos repetidas e apps que você não usa','Aumentar o volume','Desligar o Wi-Fi'],a:0,e:'Liberar espaço na estante resolve. Antes de apagar fotos, peça para um adulto fazer uma cópia.'}],
+'Você está desenhando no computador e a luz acaba antes de você salvar. O desenho some. Por quê?':[
+ {q:'Você fecha o jogo sem salvar e perde a fase. Onde estava o seu progresso?',o:['Só na memória RAM','No SSD','Na ventoinha'],a:0,e:'Sem salvar, o progresso fica só na RAM. Salvar copia para o armazenamento.'}],
+'Qual peça pega a energia da tomada e reparte entre as outras?':[
+ {q:'Sem qual peça nenhuma outra peça do computador de mesa liga?',o:['Sem a fonte','Sem a caixa de som','Sem o pendrive'],a:0,e:'A fonte entrega a energia para todas as peças.'}],
+'Qual peça desenha as imagens que aparecem na tela?':[
+ {q:'Num jogo, cada movimento do personagem é um desenho novo. Quem faz esses desenhos?',o:['A fonte','A placa de vídeo','O HD'],a:1,e:'A placa de vídeo desenha as imagens muitas vezes por segundo.'}],
+'Em qual peça todas as outras se encaixam?':[
+ {q:'Na casa do computador, a placa-mãe é...',o:['Os corredores que ligam todos os cômodos','A estante','O ventilador'],a:0,e:'A placa-mãe liga todas as peças, como corredores.'}],
+'Ficha técnica de um notebook: "Memória: 8 GB · Armazenamento: SSD de 512 GB". O que é cada número?':[
+ {q:'Ficha técnica: "4 núcleos, 2,8 GHz · 16 GB de RAM · SSD de 1 TB". Onde ficam guardados os arquivos?',o:['Nos 16 GB de RAM','No SSD de 1 TB','No processador'],a:1,e:'Os arquivos ficam no armazenamento (SSD). A RAM guarda só o que está aberto.'}],
+'Por que o computador tem bem menos RAM do que armazenamento?':[
+ {q:'Se a RAM é tão rápida, por que não guardar tudo nela?',o:['Porque ela apaga sem energia e custa mais caro por GB','Porque ela é lenta','Porque ela só guarda músicas'],a:0,e:'A RAM é volátil e cara. Para guardar de vez, usa-se o armazenamento.'}],
+'Para jogos pesados, qual peça faz mais diferença na imagem?':[
+ {q:'Uma pessoa vai editar vídeos e jogar. Qual peça ela não deve escolher fraca?',o:['A placa de vídeo','O mouse','O cabo de rede'],a:0,e:'Edição de vídeo e jogos exigem muito da GPU.'}]
 };
 const ALT_C={
 'Entrada, processamento ou saída?':[
- [['impressora','s'],['câmera','e'],['processador','p'],['alto-falante do robô','s'],['sensor de toque do robô','e'],['tela de toque','e'],['luz de aviso do robô','s'],['placa do robô que decide','p']]],
+ [['impressora','s'],['câmera','e'],['processador','p'],['alto-falante do robô','s'],['sensor de toque do robô','e'],['controle remoto da TV','e'],['luz de aviso do robô','s'],['placa do robô que decide','p']]],
 'Que tipo de peça é esta?':[
- [['impressora','s'],['câmera','e'],['cartão de memória','g'],['fone de ouvido','s'],['scanner','e'],['HD externo','g'],['caixa de som','s'],['touchpad','e'],['pendrive','g'],['monitor','s']]]
+ [['impressora','s'],['câmera','e'],['cartão de memória','g'],['fone de ouvido','s'],['scanner','e'],['HD externo','g'],['caixa de som','s'],['touchpad','e'],['pendrive','g'],['monitor','s']]],
+'Ligue cada peça à sua função':[
+ [['chip que faz as contas','p'],['pente de memória','m'],['disco que gira (HD)','g'],['chip que guarda as fotos (SSD)','g'],['placa onde tudo se encaixa','l'],['caixa que recebe a energia da tomada','f'],['peça que desenha o jogo na tela','i'],['ventilador pequeno','v']]]
 };
-function variante(p,v){
+/* Grupo B tem listas maiores. Sem isto, quem é do B e refaz a aula receberia a lista curta do A. */
+const ALT_C_B={
+'Entrada, processamento ou saída?':[
+ [['impressora','s'],['câmera','e'],['processador','p'],['alto-falante do robô','s'],['sensor de toque do robô','e'],['controle remoto da TV','e'],['luz de aviso do robô','s'],['placa do robô que decide','p'],['projetor','s'],['scanner','e'],['caixa de som','s'],['teclado do celular','e'],['chip que faz as contas','p']]],
+'Que tipo de peça é esta?':[
+ [['impressora','s'],['câmera','e'],['cartão de memória','g'],['fone de ouvido','s'],['scanner','e'],['HD externo','g'],['caixa de som','s'],['touchpad','e'],['pendrive','g'],['monitor','s'],['projetor','s'],['microfone','e'],['leitor de código de barras','e'],['SSD externo','g'],['joystick','e']]],
+'Ligue cada peça à sua função':[
+ [['CPU','p'],['chip que faz as contas','p'],['pente de memória','m'],['memória volátil','m'],['disco rígido','g'],['SSD','g'],['cartão de memória do celular','g'],['trilhas de cobre da placa','l'],['carregador do notebook','f'],['fonte de 500 W','f'],['GPU','i'],['cooler','v'],['aletas de metal do dissipador','v']]]
+};
+function variante(p,v,g){
   if(!v) return p;
   if(p.t==='q'&&ALT_Q[p.q]){
     const lista=ALT_Q[p.q], alt=lista[(v-1)%lista.length];
     const n=alt.o.length, rot=v%n;
-    return Object.assign({},p,{q:alt.q,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
+    return Object.assign({},p,{q:alt.q,qs:alt.qs,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
   }
   if(p.t==='classe'&&ALT_C[p.h]){
-    const lista=ALT_C[p.h], itens=lista[(v-1)%lista.length];
+    const lista=(g==='B'&&ALT_C_B[p.h])?ALT_C_B[p.h]:ALT_C[p.h], itens=lista[(v-1)%lista.length];
     const r=v%itens.length; return Object.assign({},p,{itens:itens.slice(r).concat(itens.slice(0,r))});
   }
   return p;
 }
 
 /* ---------- Motor das aulas ---------- */
-const A={n:1,log:[],acertos:0,total:0,fim:false,travada:false,ini:null,marcas:[],conc:{},abertas:[],auto:null,i:0,passos:[],revisao:false};
+const A={n:1,modo:'aula',log:[],acertos:0,total:0,fim:false,travada:false,ini:null,marcas:[],conc:{},abertas:[],auto:null,i:0,passos:[],revisao:false};
 const HOJE=()=>new Date().toLocaleDateString('pt-BR');
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
-function passosDe(n,grupo,v){return AULAS[n].passos.filter(p=>!p.g||p.g===grupo).map(p=>variante(Object.assign({},p,(grupo==='B'&&p.B)?p.B:{}),v||0));}
+function passosDe(n,grupo,v){return AULAS[n].passos.filter(p=>!p.g||p.g===grupo).map(p=>variante(Object.assign({},p,(grupo==='B'&&p.B)?p.B:{}),v||0,grupo));}
 function contaTotal(ps){return ps.reduce((s,p)=>s+(p.t==='q'?1:p.t==='classe'?p.itens.length:0),0);}
 function feitaAula(n){return !!(S.dados.aulas&&S.dados.aulas[n]&&S.dados.aulas[n].concluida&&S.dados.aulas[n].nPassos);}
-const NOTA_MIN=0.8; // regra do plano: 80% nos exercícios objetivos para avançar
+/* ---------- Regra de avanço ----------
+   'reforco': 80% ou mais segue. De 50% a 79% faz uma missão curta só com o que errou e segue. Abaixo de 50% refaz a aula com outros exemplos.
+   'refazer': abaixo de 80% refaz a aula inteira (regra usada até 30/11/2026).
+   'livre'  : nenhuma aula trava; a nota fica só no painel do professor. */
+const REGRA='reforco';
+const NOTA_MIN=0.8, NOTA_REFORCO=0.5;
 function notaAula(n){const a=S.dados.aulas&&S.dados.aulas[n]; return a&&a.total?a.acertos/a.total:0;}
 function aprovada(n){return feitaAula(n)&&notaAula(n)>=NOTA_MIN;}
-function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||n===1||aprovada(n-1));}
-function abrirAula(n){
+function reforcoFeito(n){const r=S.dados.reforcos&&S.dados.reforcos[n]; return !!(r&&r.concluida);}
+function precisaReforco(n){return REGRA==='reforco'&&feitaAula(n)&&!aprovada(n)&&notaAula(n)>=NOTA_REFORCO&&!reforcoFeito(n);}
+function precisaRefazer(n){return feitaAula(n)&&!aprovada(n)&&(REGRA==='refazer'||(REGRA==='reforco'&&notaAula(n)<NOTA_REFORCO));}
+function seguiu(n){ // já pode ir para a próxima aula
+  if(!feitaAula(n)) return false;
+  if(aprovada(n)||REGRA==='livre') return true;
+  return REGRA==='reforco'&&notaAula(n)>=NOTA_REFORCO&&reforcoFeito(n);
+}
+function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||n===1||seguiu(n-1));}
+
+/* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
+const RESUMOS={
+ 'o que é computador':'Computador é uma máquina que segue as instruções de um programa. Celular, videogame, notebook e tablet são computadores. Uma lâmpada comum não é, porque não segue programa nenhum.',
+ 'entrada':'Entrada é por onde a informação ENTRA: teclado, mouse, microfone, câmera e os sensores do robô. Pergunte: isso traz informação para dentro?',
+ 'saída':'Saída é por onde o resultado SAI: tela, caixa de som, fone, impressora, e os motores e luzes do robô. Pergunte: isso mostra ou faz alguma coisa do lado de fora?',
+ 'ciclo completo':'O ciclo é sempre ENTRADA, PROCESSAMENTO e SAÍDA. No robô: o sensor vê a parede, a placa decide virar e o motor gira a roda.',
+ 'revisão do ciclo':'O ciclo é sempre ENTRADA, PROCESSAMENTO e SAÍDA. O teclado e o mouse são entrada; o processador processa; a tela e a caixa de som são saída.',
+ 'hardware e software':'Hardware é o que dá para tocar: as peças, a tela, o teclado. Software são os programas: jogos, aplicativos e o sistema. A tela é hardware; o jogo que aparece nela é software.',
+ 'memória e armazenamento':'A memória RAM é a mesa de trabalho: rápida, mas apaga quando a energia acaba. O HD ou SSD é a estante: guarda tudo mesmo desligado. Salvar é passar da mesa para a estante.',
+ 'unidades de medida':'A ordem, do menor para o maior, é KB, MB, GB, TB. Cada uma vale cerca de mil vezes a anterior.',
+ 'classificar entrada, processamento e saída':'Para classificar, pergunte: a peça traz informação para dentro (entrada), decide (processamento) ou mostra e faz algo do lado de fora (saída)? O processador e a placa do robô são processamento.',
+ 'teclado e mouse':'Teclado e mouse são entradas. Backspace apaga a letra anterior e Enter confirma. O botão esquerdo do mouse escolhe e abre; o direito abre o menu de opções.',
+ 'monitor e pixels':'O monitor é saída. A imagem é feita de pixels, pontinhos de luz. Quanto mais pixels, mais nítida a imagem.',
+ 'portas e conexões':'USB liga pendrive, mouse e teclado e carrega o celular. HDMI leva imagem e som para a TV. A entrada de fone leva só som.',
+ 'peças de entrada e saída':'Algumas peças fazem as duas coisas: a tela de toque mostra a imagem (saída) e sente o dedo (entrada). O headset tem microfone (entrada) e fone (saída).',
+ 'energia':'Sem energia nada funciona. O computador de mesa fica na tomada; o notebook e o celular têm bateria, que guarda energia para usar longe da tomada.',
+ 'classificar as peças de fora':'Entrada traz informação para dentro: teclado, mouse, microfone, webcam, scanner. Saída leva para fora: monitor, caixa de som, fone, impressora. Pendrive, cartão de memória e HD externo guardam arquivos.',
+ 'revisão das peças de fora':'Mouse e teclado são entrada. Caixa de som e impressora são saída. Pendrive e cartão de memória guardam arquivos, e o pendrive encaixa na porta USB.',
+ 'função de cada peça':'Placa-mãe liga tudo. Processador pensa. RAM é a mesa de trabalho. HD ou SSD é a estante. Placa de vídeo desenha a imagem. Fonte dá energia. Ventoinha resfria.',
+ 'ligar peça e função':'Placa-mãe liga tudo. Processador pensa. RAM é a mesa de trabalho. HD ou SSD é a estante. Placa de vídeo desenha a imagem. Fonte dá energia. Ventoinha resfria.',
+ 'RAM e armazenamento':'A RAM é a mesa: guarda o que está aberto agora e fica vazia quando desliga. O HD ou SSD é a estante: guarda os arquivos de vez. Salvar é copiar da mesa para a estante.',
+ 'núcleos e velocidade':'Cada núcleo do processador trabalha numa tarefa ao mesmo tempo que os outros. GHz mede quantos bilhões de ciclos por segundo cada núcleo faz.',
+ 'HD e SSD':'O SSD não tem peças que giram: é muito mais rápido e aguenta melhor pancadas. O HD gira, é mais lento, mas guarda muito espaço gastando pouco.',
+ 'por que fica lento':'Três causas comuns: RAM cheia (programas demais abertos), armazenamento quase cheio e calor (poeira na ventoinha). Cada uma tem a sua solução.',
+ 'ler a ficha técnica':'Na ficha técnica, a RAM costuma ter poucos GB (8 ou 16) e o armazenamento muitos (256 GB, 512 GB, 1 TB). A RAM guarda o que está aberto; o armazenamento guarda os arquivos.'
+};
+function amostra(itens,max){ // reforço: pega itens de todas as caixas, um de cada vez, para nenhuma caixa ficar vazia
+  const por={}, filas=[], esc=[];
+  itens.forEach(it=>{ if(!por[it[1]]){ por[it[1]]=[]; filas.push(por[it[1]]); } por[it[1]].push(it); });
+  for(let i=0;esc.length<max&&filas.some(f=>i<f.length);i++) filas.forEach(f=>{ if(i<f.length&&esc.length<max) esc.push(f[i]); });
+  return itens.filter(it=>esc.includes(it)); // mantém a ordem misturada da aula
+}
+function passosReforco(n){
+  const sv=(S.dados.aulas||{})[n]||{}, conc=sv.conceitos||{};
+  const vr=(sv.v||0)?0:1; // quem fez a versão original recebe a variante, e vice-versa
+  const ordem=c=>{const i=AULAS[n].passos.findIndex(p=>p.c===c); return i<0?999:i;};
+  // empate na nota: vale a ordem da aula. A base de dados pode devolver as chaves em outra ordem, e a missão precisa sair igual para retomar no passo certo.
+  const fracos=Object.keys(conc).filter(c=>Array.isArray(conc[c])&&conc[c][1]&&conc[c][0]<conc[c][1])
+    .sort((a,b)=>(conc[a][0]/conc[a][1]-conc[b][0]/conc[b][1])||(ordem(a)-ordem(b))||(a<b?-1:a>b?1:0)).slice(0,3);
+  const todos=passosDe(n,S.aluno.grupo,vr).filter(p=>p.t==='q'||p.t==='classe');
+  const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da aula ${n}`,txt:[`Você já sabe boa parte da aula ${n}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
+  (fracos.length?fracos:[null]).forEach(c=>{
+    if(c&&RESUMOS[c]) ps.push({s:'Reforço',t:'info',ic:'💡',h:'Relembrando: '+c,txt:[RESUMOS[c]]});
+    todos.filter(p=>!c||p.c===c).slice(0,c?2:6).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'},p.qs?{q:p.qs}:{},p.t==='classe'?{itens:amostra(p.itens,Math.max(6,Object.keys(p.cats).length))}:{})));
+  });
+  ps.push({s:'Fechamento',t:'auto',q:'Como você se sentiu nesta missão?'});
+  return ps;
+}
+function retomar(sv){
+  if(sv&&!sv.concluida&&sv.passo>0&&sv.passo<A.passos.length&&sv.nPassos===A.passos.length){
+    A.i=sv.passo; A.log=(sv.respostas||[]).slice(); A.acertos=sv.acertos||0; A.marcas=(sv.marcas||[]).slice(); A.conc=JSON.parse(JSON.stringify(sv.conceitos||{})); A.abertas=(sv.abertas||[]).slice(); A.auto=sv.auto||null; A.ini=sv.inicio||new Date().toISOString();
+    // total = o que já foi contado + o que falta. Se a lista de itens mudou entre versões do site, a nota ainda pode chegar a 100%.
+    const feitos=Object.values(A.conc).reduce((s,c)=>s+((Array.isArray(c)&&+c[1])||0),0);
+    if(feitos) A.total=feitos+contaTotal(A.passos.slice(A.i));
+  }else{
+    A.i=0; A.log=[]; A.acertos=0; A.marcas=[]; A.conc={}; A.abertas=[]; A.auto=null; A.ini=new Date().toISOString();
+  }
+}
+function abrirReforco(n){
+  A.modo='reforco'; A.n=n; A.v=0; fundoAula(n);
+  A.passos=passosReforco(n); A.total=contaTotal(A.passos);
+  A.revisao=false; A.fim=false; A.travada=false;
+  retomar((S.dados.reforcos||{})[n]);
+  $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent='Guardar e continuar depois';
+  $('prof-a').innerHTML=prof().svg;
+  $('aula-titulo').textContent=`Missão de reforço · Aula ${n} · ${AULAS[n].titulo}`;
+  const nome=S.aluno.nome;
+  falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos a missão de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missão curta de reforço. Faz direito que a próxima aula abre 😏`:`Oi, ${nome}! Esta missão é curtinha. Depois dela, a próxima aula abre.`));
+  tela('v-aula'); passo();
+}
+function abrirAula(n,direto){ // direto: modo livre do professor abre a aula mesmo quando caberia a missão de reforço
   n=n||1; if(!AULAS[n]) return;
   salvar(true);
   let sv=(S.dados.aulas||{})[n];
-  const reprovadaAntes=!!(sv&&sv.concluida&&!(sv.nPassos&&sv.total&&sv.acertos/sv.total>=NOTA_MIN));
+  A.modo='aula';
+  if(precisaReforco(n)&&!direto){ abrirReforco(n); return; } // de 50% a 79%: missão curta em vez de refazer a aula inteira
+  const reprovadaAntes=!!(sv&&sv.concluida&&(!sv.nPassos||precisaRefazer(n)));
   S.dados.tentativas=S.dados.tentativas||{};
   if(reprovadaAntes) S.dados.tentativas[n]=(S.dados.tentativas[n]||0)+1;
   const versao=reprovadaAntes?S.dados.tentativas[n]:(sv&&!sv.concluida&&sv.v)||0;
   A.v=versao;
   A.n=n; fundoAula(n); A.passos=passosDe(n,S.aluno.grupo,versao); A.total=contaTotal(A.passos);
+  if(sv&&!sv.nPassos){ S.dados.antigas=S.dados.antigas||{}; if(!S.dados.antigas[n]) S.dados.antigas[n]=sv; delete S.dados.aulas[n]; sv=null; } // resultado da versão curta fica guardado à parte, mesmo se estava concluído
+  if(reprovadaAntes&&sv){ S.dados.anteriores=S.dados.anteriores||{}; const ant=S.dados.anteriores[n]=Array.isArray(S.dados.anteriores[n])?S.dados.anteriores[n]:[];
+    if(!ant.some(x=>x.inicio===sv.inicio&&x.fim===sv.fim)){ ant.push(sv); if(ant.length>3) ant.shift(); } } // a tentativa anterior fica guardada para o professor
   if(reprovadaAntes){ sv=null; } /* refazer: começa do zero, com outra versão */
-  if(sv&&!sv.nPassos){ S.dados.antigas=S.dados.antigas||{}; S.dados.antigas[n]=sv; delete S.dados.aulas[n]; sv=null; } // resultado da versão curta fica guardado à parte
-  A.revisao=!!(sv&&sv.concluida&&sv.nPassos&&sv.total&&sv.acertos/sv.total>=NOTA_MIN); // aula aprovada: só revisão; reprovada: refaz do zero
+  A.revisao=!!(sv&&sv.concluida&&sv.nPassos); // aula já liberada para seguir: só revisão, sem mudar a nota
   A.fim=false; A.travada=false;
-  if(sv&&!sv.concluida&&sv.passo>0&&sv.passo<A.passos.length&&sv.nPassos===A.passos.length){
-    A.i=sv.passo; A.log=sv.respostas||[]; A.acertos=sv.acertos||0; A.marcas=sv.marcas||[]; A.conc=sv.conceitos||{}; A.abertas=sv.abertas||[]; A.auto=sv.auto||null; A.ini=sv.inicio||new Date().toISOString();
-  }else{
-    A.i=0; A.log=[]; A.acertos=0; A.marcas=[]; A.conc={}; A.abertas=[]; A.auto=null; A.ini=new Date().toISOString();
-  }
-  $('finalizar').disabled=false;$('finalizar').hidden=false;
+  retomar(sv);
+  $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar a revisão':'Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`Aula ${n} · ${AULAS[n].titulo} · ${AULAS[n].ap}`;
+  $('aula-titulo').textContent=`Aula ${n} · ${AULAS[n].titulo} · ${AULAS[n].ap}`+(A.revisao?' · revisão':'');
   const nome=S.aluno.nome;
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, aula ${n}. Leia com atenção: depois eu cobro tudo 😏`:`Oi, ${nome}! Vamos para a aula ${n}. Leia com calma, sem pressa.`));
   tela('v-aula'); passo();
@@ -724,9 +915,10 @@ function marcar(c,ok,rot,resp,conta){
   if(conta){ const k=c||'geral'; A.conc[k]=A.conc[k]||[0,0]; A.conc[k][1]++; if(ok){A.conc[k][0]++;A.acertos++;} }
 }
 function registro(fim){
-  return {v:A.v||0,data:HOJE(),titulo:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
+  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da aula ${A.n}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
 }
-function guardarAndamento(){ if(A.revisao) return; S.dados.aulas=S.dados.aulas||{}; S.dados.aulas[A.n]=registro(false); salvar(true); }
+function guardaEm(){ const k=A.modo==='reforco'?'reforcos':A.revisao?'revisoes':'aulas'; S.dados[k]=S.dados[k]||{}; return S.dados[k]; } // revisão não muda a nota da aula
+function guardarAndamento(){ if(A.revisao) return; guardaEm()[A.n]=registro(false); salvar(true); }
 function avancar(){
   A.i++;
   if(A.i>=A.passos.length){ A.fim=true; telaFim(); finalizar(); return; }
@@ -738,6 +930,7 @@ const FRASES={
 const frase=ok=>{const f=FRASES[S.aluno.grupo==='B'?'B':'A'][ok?'ok':'no'];return f[Math.floor(Math.random()*f.length)];};
 function passo(){
   const p=A.passos[A.i], C=$('aula-corpo'); C.textContent='';
+  A.snap={log:A.log.length,marcas:A.marcas.length,abertas:A.abertas.length,acertos:A.acertos,conc:JSON.stringify(A.conc),auto:A.auto}; // como estava no começo deste passo
   const pct=Math.round(A.i/A.passos.length*100);
   $('finalizar').hidden=(A.i>=A.passos.length-1); const topo=el('div','aula-topo'); topo.append(el('span','aula-parte',p.s||''),el('span','mut',`Passo ${A.i+1} de ${A.passos.length}`));
   const barra=el('div','aula-barra'); const fill=el('i'); fill.style.width=pct+'%'; barra.appendChild(fill);
@@ -792,17 +985,26 @@ function passo(){
 }
 function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
-  C.appendChild(el('h2','aula-h','🎉 Aula concluída!'));
-  C.appendChild(el('p','aula-p',`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa.`));
+  const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
+  const abre=AULAS[A.n+1]?`A aula ${A.n+1} já está liberada no mapa.`:'A próxima aula está sendo preparada.';
+  let tit='🎉 Aula concluída!', msg;
+  if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
+  else if(A.revisao){ tit='🎉 Revisão concluída!'; msg=`${base}. A nota que já estava na sua ficha continua valendo.`; }
+  else if(nota>=NOTA_MIN||REGRA==='livre'){ msg=`${base} (${pct}%). ${abre}`; }
+  else if(REGRA==='reforco'&&nota>=NOTA_REFORCO){ msg=`${base} (${pct}%). Falta pouco: no mapa vai aparecer uma missão de reforço, curta. Depois dela a próxima aula abre.`; }
+  else { msg=`${base} (${pct}%). Na próxima vez você refaz esta aula com outros exemplos. Errar faz parte de aprender.`; }
+  C.appendChild(el('h2','aula-h',tit));
+  C.appendChild(el('p','aula-p',msg));
   C.appendChild(el('p','aula-p','Agora explique para o professor, com as suas palavras, o que você aprendeu hoje.'));
   $('finalizar').hidden=true;
 }
 async function finalizar(){
   A.travada=true; $('finalizar').disabled=true;
   document.querySelectorAll('#aula-corpo button, #aula-corpo textarea').forEach(b=>b.disabled=true);
-  S.dados.aulas=S.dados.aulas||{};
-  if(A.fim||!A.revisao) S.dados.aulas[A.n]=registro(true);
-  falar('fala-a',A.fim?`Aula ${A.n} concluída, ${S.aluno.nome}! Resultado guardado.`:`Guardei até onde você chegou, ${S.aluno.nome}. Na próxima vez continuamos daqui.`);
+  if(!A.fim&&A.snap){ A.log.length=A.snap.log; A.marcas.length=A.snap.marcas; A.abertas.length=A.snap.abertas; A.acertos=A.snap.acertos; A.conc=JSON.parse(A.snap.conc); A.auto=A.snap.auto; } // o passo pela metade é refeito na volta, sem contar duas vezes
+  if(A.fim||!A.revisao) guardaEm()[A.n]=registro(true);
+  const nome=S.aluno.nome;
+  falar('fala-a',!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
   await salvar(true);
 }
 
@@ -811,7 +1013,7 @@ function local(v){try{ if(v===undefined){const x=localStorage.getItem('nave-'+S.
 async function carregar(){
   S.online=false; S.rowId=null; let dados=null;
   try{
-    const r=await sb.from('acessos_crianca').select('id,skin').limit(1);
+    const r=await sb.from('acessos_crianca').select('id,skin').eq('responsavel_id',S.uid).limit(1);
     if(r.error) throw r.error;
     if(r.data&&r.data.length){S.rowId=r.data[0].id;dados=r.data[0].skin;}
     else{
@@ -821,7 +1023,7 @@ async function carregar(){
     S.online=true;
   }catch(e){ dados=null; }
   if(!dados||!dados.robo) dados=local()||dados||{};
-  S.dados={robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{}};
+  S.dados={robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{},reforcos:dados.reforcos||{},revisoes:dados.revisoes||{},anteriores:dados.anteriores||{}};
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
 }
@@ -888,7 +1090,7 @@ document.getElementById('p-livre').onclick=()=>{$('prof-menu').hidden=true;$('p-
 function entrarLivre(g){
   S.livre=true; S.key='professor-livre-'+g; S.aluno={nome:'Professor',grupo:g}; S.online=false; S.rowId=null; SESS=null;
   const d=local()||{};
-  S.dados={robo:Object.assign(roboPadrao(),d.robo||{}),aulas:d.aulas||{},tentativas:d.tentativas||{},acessos:[],sessoes:[],antigas:d.antigas||{}};
+  S.dados={robo:Object.assign(roboPadrao(),d.robo||{}),aulas:d.aulas||{},tentativas:d.tentativas||{},acessos:[],sessoes:[],antigas:d.antigas||{},reforcos:d.reforcos||{},revisoes:d.revisoes||{},anteriores:d.anteriores||{}};
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
   $('ola').textContent='Hangar do professor · modo livre · Grupo '+g;
@@ -904,9 +1106,11 @@ document.getElementById('p-sair').onclick=async()=>{ try{await sb.auth.signOut()
 const pmin=s=>{s=Math.round((s||0)/60);return s<60?s+' min':Math.floor(s/60)+' h '+(s%60)+' min';};
 const pdata=iso=>iso?new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—';
 const pesc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TEMAS=['O que é um computador','As peças de fora','As peças de dentro','Programas, sistema e arquivos','Dados: como tudo vira número','Internet e redes','Segurança e vida digital','Lógica 1: algoritmo e sequência','Lógica 2: decisão e repetição','Programação 1','Robótica: sensores, cérebro e motores','Projeto final e o mapa do mundo da computação'];
+const REGRA_TXT={reforco:'Regra de avanço: 80% ou mais segue. De 50% a 79% o aluno faz uma missão curta de reforço, só com os conceitos em que errou, e segue. Abaixo de 50% refaz a aula com outros exemplos.',refazer:'Regra de avanço: abaixo de 80% o aluno refaz a aula inteira com outros exemplos.',livre:'Regra de avanço: nenhuma aula trava. A nota aparece só no painel de alunos.'};
 function pintarMaterias(){
   const L=$('p-materias-lista'); L.textContent='';
-  const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.')); L.appendChild(intro);
+  const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.'),el('p','',REGRA_TXT[REGRA])); L.appendChild(intro);
   Object.keys(AULAS).forEach(n=>{const a=AULAS[n]; const c=el('div','card');
     c.append(el('h2','',`Aula ${n} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
     ['A','B'].forEach(g=>{const d=el('details','prof-det'); const ps=passosDe(+n,g); d.appendChild(el('summary','',`Grupo ${g}: ${ps.length} passos, ${contaTotal(ps)} exercícios`)); const ul=el('ol');
@@ -918,7 +1122,17 @@ function pintarMaterias(){
         ul.appendChild(li);});
       d.appendChild(ul); c.appendChild(d);});
     L.appendChild(c);});
-  const fut=el('div','card'); fut.append(el('h2','','Aulas 3 a 12'),el('p','','Em preparação: peças de dentro, programas e arquivos, dados, internet, segurança, lógica, programação, robótica e projeto final.')); L.appendChild(fut);
+  const faltam=TEMAS.map((t,i)=>[i+1,t]).filter(([n])=>!AULAS[n]);
+  if(faltam.length){ const fut=el('div','card'); fut.append(el('h2','',faltam.length>1?`Aulas ${faltam[0][0]} a ${faltam[faltam.length-1][0]}`:`Aula ${faltam[0][0]}`),el('p','','Em preparação: '+faltam.map(([n,t])=>`${n}. ${t}`).join('; ')+'.')); L.appendChild(fut); }
+}
+function situacao(k,n){
+  const a=(k.aulas||{})[n]; if(!a||!a.concluida||!a.total) return 'em andamento';
+  if(!a.nPassos) return 'versão antiga da aula · vai refazer';
+  const nota=a.acertos/a.total, rf=(k.reforcos||{})[n];
+  if(nota>=NOTA_MIN) return 'aprovado';
+  if(REGRA==='livre') return 'abaixo de 80% · segue';
+  if(REGRA==='reforco'&&nota>=NOTA_REFORCO) return rf&&rf.concluida?'abaixo de 80% · fez o reforço e segue':'abaixo de 80% · falta a missão de reforço';
+  return `abaixo de ${REGRA==='reforco'?50:80}% · refaz a aula`;
 }
 function cartaoAluno(r){
   const k=r.skin||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
@@ -926,15 +1140,19 @@ function cartaoAluno(r){
   const ultima=ses.length?ses[ses.length-1].ini:(Array.isArray(k.acessos)&&k.acessos.length?k.acessos[k.acessos.length-1]:null);
   const ns=Object.keys(aulas).sort((a,b)=>a-b); const feitas=ns.filter(n=>aulas[n].concluida).length;
   const AUTO={entendi:'entendi tudo',parcial:'entendi uma parte',perdido:'fiquei perdido'};
-  const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[];
+  const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n];
     const dur=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000)+' min':'—';
-    return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+(a.passo||0)+' de '+a.nPassos+')':'')}</span></h3>
+    return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
     <div class="kv"><span>Início</span><span>${pdata(a.inicio)}</span></div>
     <div class="kv"><span>Fim</span><span>${pdata(a.fim)}</span></div>
     <div class="kv"><span>Duração</span><span>${dur}</span></div>
-    <div class="kv"><span>Acertos de primeira</span><span>${a.acertos??'—'} de ${a.total??'—'}</span></div>
-    <div class="kv"><span>Nota</span><span>${a.total?Math.round(a.acertos/a.total*100)+'% · '+(a.acertos/a.total>=NOTA_MIN?'aprovado':'abaixo de 80%'):'—'}</span></div>
-    ${Object.keys(conc).map(c=>`<div class="kv"><span>${pesc(c)}</span><span>${conc[c][0]} de ${conc[c][1]}</span></div>`).join('')}
+    <div class="kv"><span>Acertos de primeira</span><span>${pesc(a.acertos??'—')} de ${pesc(a.total??'—')}</span></div>
+    <div class="kv"><span>Nota</span><span>${a.total?Math.round(a.acertos/a.total*100)+'% · '+situacao(k,n):'—'}</span></div>
+    ${rf?`<div class="kv"><span>Missão de reforço</span><span>${rf.concluida?'feita':'em andamento'} · ${pesc(rf.acertos??0)} de ${pesc(rf.total??0)} de primeira · ${pdata(rf.fim||rf.inicio)}</span></div>`:''}
+    ${rv?`<div class="kv"><span>Última revisão</span><span>${pesc(rv.acertos??0)} de ${pesc(rv.total??0)} · ${pdata(rv.fim||rv.inicio)}</span></div>`:''}
+    ${Object.keys(conc).map(c=>`<div class="kv"><span>${pesc(c)}</span><span>${pesc((conc[c]||[])[0])} de ${pesc((conc[c]||[])[1])}</span></div>`).join('')}
+    ${(Array.isArray((k.anteriores||{})[n])?k.anteriores[n]:[]).map(x=>`<div class="kv"><span>Tentativa anterior</span><span>${pesc(x.acertos??0)} de ${pesc(x.total??0)} · ${pdata(x.fim||x.inicio)}</span></div>`).join('')}
+    ${(k.antigas||{})[n]?`<div class="kv"><span>Versão antiga da aula</span><span>${pesc(k.antigas[n].acertos??0)} de ${pesc(k.antigas[n].total??0)}</span></div>`:''}
     ${a.auto?`<div class="kv"><span>Autoavaliação</span><span>${AUTO[a.auto]||pesc(a.auto)}</span></div>`:''}
     ${(a.abertas||[]).map(x=>`<p class="resp-ab"><b>${pesc(x.q)}</b><br>${pesc(x.r)}</p>`).join('')}
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
@@ -946,9 +1164,10 @@ function cartaoAluno(r){
 }
 async function carregarAlunos(){
   $('p-msg').textContent='Carregando…';
-  const q=await sb.from('acessos_crianca').select('id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
+  const q=await sb.from('acessos_crianca').select('id,responsavel_id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
   if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; return; }
-  $('p-lista').innerHTML=q.data.length?q.data.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
+  const lista=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
+  $('p-lista').innerHTML=lista.length?lista.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
   $('p-msg').textContent='Atualizado em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
 }
 /* ---------- Viagem depois do login: a nave sai da Lua, cruza o espaço e chega a Marte ----------
@@ -1036,7 +1255,7 @@ $('form-acesso').addEventListener('submit',async e=>{
     if(r.error) throw r.error;
     $('a-senha').value=''; diz('',true); fecharPainel();
     const vg=viagem();
-    if(await ehProfessor(r.data.user)){ abrirMenuProf(); } else { await entrar(r.data.user); }
+    if(await ehProfessor(r.data.user)){ S.uid=r.data.user.id; abrirMenuProf(); } else { await entrar(r.data.user); }
     await vg;
   }catch(err){diz('Usuário ou senha incorretos.');}
   b.disabled=false;
@@ -1047,7 +1266,7 @@ $('voltar').onclick=()=>{ tela('v-hangar'); aba('missoes'); };
 $('finalizar').onclick=finalizar;
 
 montarHangar();
-if(sb) sb.auth.getSession().then(r=>{ if(r&&r.data&&r.data.session) entrar(r.data.session.user); }).catch(()=>{});
+if(sb) sb.auth.getSession().then(async r=>{ const u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; if(await ehProfessor(u)){ S.uid=u.id; abrirMenuProf(); } else await entrar(u); }).catch(()=>{});
 
 /* ---------- Céu ---------- */
 (function(){
