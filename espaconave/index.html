@@ -532,6 +532,12 @@ function pintarMapa(){
     const st=document.createElement('small'); st.textContent=txt;
     b.append(ic,n,d,q,st); M.appendChild(b);
   });
+  if(S.livre&&ok){ // modo livre do professor: abre qualquer aula ou missão de reforço, sem depender da nota
+    const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula ou missão de reforço.'));
+    Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',`Aula ${n}`); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
+      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); } });
+    M.appendChild(box);
+  }
 }
 
 /* ---------- Conteúdo das aulas ----------
@@ -552,7 +558,7 @@ const AULAS={
  {s:'Explicação',t:'info',ic:'📢',h:'Parte 3: Saída',txt:['Saída é por onde o computador mostra o resultado ou faz alguma coisa. É como as suas mãos e a sua boca.','Exemplos de saída: a tela (mostra imagem), a caixa de som e o fone (tocam som) e a impressora (coloca no papel).','Sem saída, o computador até pensaria, mas você nunca ficaria sabendo o resultado.'],robo:'No robô, a saída são os motores que giram as rodas, as luzes que acendem e o alto-falante.'},
  {s:'Explicação',t:'info',ic:'🔁',h:'O ciclo completo',txt:['Todo computador repete sempre o mesmo ciclo: ENTRADA, depois PROCESSAMENTO, depois SAÍDA.','No computador: você clica no botão de play (entrada), o processador abre o vídeo (processamento) e a tela mostra o vídeo com som (saída).','Guarde essa ordem. Ela vai aparecer em todas as aulas, até quando você estiver programando.'],robo:'No robô: o sensor percebe a parede (entrada), a placa decide virar (processamento) e o motor gira a roda (saída).'},
  {s:'Explicação',t:'q',q:'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a ENTRADA?',o:['O alto-falante que respondeu','O microfone que ouviu a sua voz','O processador que descobriu a hora'],a:1,e:'O microfone trouxe a sua voz para dentro do celular. Isso é entrada. O alto-falante é saída e o processador faz o processamento.',c:'entrada'},
- {s:'Explicação',t:'q',q:'E qual parte foi a SAÍDA?',o:['O alto-falante que respondeu','O microfone que ouviu a sua voz','O processador que descobriu a hora'],a:0,e:'O alto-falante levou a resposta para fora do celular. Isso é saída.',c:'saída'},
+ {s:'Explicação',t:'q',q:'E qual parte foi a SAÍDA?',qs:'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a SAÍDA?',o:['O alto-falante que respondeu','O microfone que ouviu a sua voz','O processador que descobriu a hora'],a:0,e:'O alto-falante levou a resposta para fora do celular. Isso é saída.',c:'saída'},
  {s:'Explicação',t:'info',ic:'🧩',h:'Hardware e software',txt:['Hardware é tudo o que você consegue tocar: a tela, o teclado, as peças de dentro.','Software são os programas: os jogos, os aplicativos, o navegador. Você não consegue tocar, mas é o que faz o hardware funcionar.','Um não serve sem o outro. Um videogame sem jogo não faz nada. Um jogo sem videogame também não.'],robo:'No robô, o corpo, as rodas e os sensores são hardware. As regras que você vai programar são software.',
   B:{txt:['Hardware é a parte física: tudo o que você consegue tocar, como a tela, o teclado e as placas de dentro.','Software é a parte lógica: os programas, que são listas de instruções guardadas na máquina. O software mais importante é o sistema operacional (Windows, Android, Linux), que organiza todo o resto.','Quando algo dá errado, a primeira pergunta de um técnico é: o problema é de hardware (uma peça) ou de software (um programa)?']}},
  {s:'Explicação',t:'q',q:'Um jogo instalado no celular é hardware ou software?',o:['Hardware','Software'],a:1,e:'O jogo é um programa, então é software. O celular onde ele roda é hardware.',c:'hardware e software'},
@@ -671,7 +677,7 @@ const ALT_Q={
 'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a ENTRADA?':[
  {q:'Você aperta o botão de ligar e a tela acende. Qual parte foi a ENTRADA?',o:['A tela que acendeu','O botão que você apertou','O processador que carregou o sistema'],a:1,e:'O botão levou o seu comando para dentro do aparelho. Isso é entrada.'}],
 'E qual parte foi a SAÍDA?':[
- {q:'Na mesma situação, qual parte foi a SAÍDA?',o:['O processador que carregou o sistema','A tela que acendeu','O botão que você apertou'],a:1,e:'A tela mostrou o resultado para você. Isso é saída.'}],
+ {q:'Na mesma situação, qual parte foi a SAÍDA?',qs:'Você aperta o botão de ligar e a tela acende. Qual parte foi a SAÍDA?',o:['O processador que carregou o sistema','A tela que acendeu','O botão que você apertou'],a:1,e:'A tela mostrou o resultado para você. Isso é saída.'}],
 'Um jogo instalado no celular é hardware ou software?':[
  {q:'A tela do celular é hardware ou software?',o:['Hardware, porque dá para tocar','Software, porque mostra programas'],a:0,e:'A tela é peça, então é hardware. O que aparece nela é software.'}],
 'A luz caiu e você perdeu o texto que estava digitando sem salvar. Onde esse texto estava?':[
@@ -774,7 +780,7 @@ function variante(p,v,g){
   if(p.t==='q'&&ALT_Q[p.q]){
     const lista=ALT_Q[p.q], alt=lista[(v-1)%lista.length];
     const n=alt.o.length, rot=v%n;
-    return Object.assign({},p,{q:alt.q,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
+    return Object.assign({},p,{q:alt.q,qs:alt.qs,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
   }
   if(p.t==='classe'&&ALT_C[p.h]){
     const lista=(g==='B'&&ALT_C_B[p.h])?ALT_C_B[p.h]:ALT_C[p.h], itens=lista[(v-1)%lista.length];
@@ -834,23 +840,34 @@ const RESUMOS={
  'por que fica lento':'Três causas comuns: RAM cheia (programas demais abertos), armazenamento quase cheio e calor (poeira na ventoinha). Cada uma tem a sua solução.',
  'ler a ficha técnica':'Na ficha técnica, a RAM costuma ter poucos GB (8 ou 16) e o armazenamento muitos (256 GB, 512 GB, 1 TB). A RAM guarda o que está aberto; o armazenamento guarda os arquivos.'
 };
+function amostra(itens,max){ // reforço: pega itens de todas as caixas, um de cada vez, para nenhuma caixa ficar vazia
+  const por={}, filas=[], esc=[];
+  itens.forEach(it=>{ if(!por[it[1]]){ por[it[1]]=[]; filas.push(por[it[1]]); } por[it[1]].push(it); });
+  for(let i=0;esc.length<max&&filas.some(f=>i<f.length);i++) filas.forEach(f=>{ if(i<f.length&&esc.length<max) esc.push(f[i]); });
+  return itens.filter(it=>esc.includes(it)); // mantém a ordem misturada da aula
+}
 function passosReforco(n){
   const sv=(S.dados.aulas||{})[n]||{}, conc=sv.conceitos||{};
   const vr=(sv.v||0)?0:1; // quem fez a versão original recebe a variante, e vice-versa
-  const fracos=Object.keys(conc).filter(c=>conc[c][1]&&conc[c][0]<conc[c][1])
-    .sort((a,b)=>conc[a][0]/conc[a][1]-conc[b][0]/conc[b][1]).slice(0,3);
+  const ordem=c=>{const i=AULAS[n].passos.findIndex(p=>p.c===c); return i<0?999:i;};
+  // empate na nota: vale a ordem da aula. A base de dados pode devolver as chaves em outra ordem, e a missão precisa sair igual para retomar no passo certo.
+  const fracos=Object.keys(conc).filter(c=>Array.isArray(conc[c])&&conc[c][1]&&conc[c][0]<conc[c][1])
+    .sort((a,b)=>(conc[a][0]/conc[a][1]-conc[b][0]/conc[b][1])||(ordem(a)-ordem(b))||(a<b?-1:a>b?1:0)).slice(0,3);
   const todos=passosDe(n,S.aluno.grupo,vr).filter(p=>p.t==='q'||p.t==='classe');
   const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da aula ${n}`,txt:[`Você já sabe boa parte da aula ${n}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
   (fracos.length?fracos:[null]).forEach(c=>{
     if(c&&RESUMOS[c]) ps.push({s:'Reforço',t:'info',ic:'💡',h:'Relembrando: '+c,txt:[RESUMOS[c]]});
-    todos.filter(p=>!c||p.c===c).slice(0,c?2:6).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'},p.t==='classe'?{itens:p.itens.slice(0,6)}:{})));
+    todos.filter(p=>!c||p.c===c).slice(0,c?2:6).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'},p.qs?{q:p.qs}:{},p.t==='classe'?{itens:amostra(p.itens,Math.max(6,Object.keys(p.cats).length))}:{})));
   });
   ps.push({s:'Fechamento',t:'auto',q:'Como você se sentiu nesta missão?'});
   return ps;
 }
 function retomar(sv){
   if(sv&&!sv.concluida&&sv.passo>0&&sv.passo<A.passos.length&&sv.nPassos===A.passos.length){
-    A.i=sv.passo; A.log=sv.respostas||[]; A.acertos=sv.acertos||0; A.marcas=sv.marcas||[]; A.conc=sv.conceitos||{}; A.abertas=sv.abertas||[]; A.auto=sv.auto||null; A.ini=sv.inicio||new Date().toISOString();
+    A.i=sv.passo; A.log=(sv.respostas||[]).slice(); A.acertos=sv.acertos||0; A.marcas=(sv.marcas||[]).slice(); A.conc=JSON.parse(JSON.stringify(sv.conceitos||{})); A.abertas=(sv.abertas||[]).slice(); A.auto=sv.auto||null; A.ini=sv.inicio||new Date().toISOString();
+    // total = o que já foi contado + o que falta. Se a lista de itens mudou entre versões do site, a nota ainda pode chegar a 100%.
+    const feitos=Object.values(A.conc).reduce((s,c)=>s+((Array.isArray(c)&&+c[1])||0),0);
+    if(feitos) A.total=feitos+contaTotal(A.passos.slice(A.i));
   }else{
     A.i=0; A.log=[]; A.acertos=0; A.marcas=[]; A.conc={}; A.abertas=[]; A.auto=null; A.ini=new Date().toISOString();
   }
@@ -860,31 +877,33 @@ function abrirReforco(n){
   A.passos=passosReforco(n); A.total=contaTotal(A.passos);
   A.revisao=false; A.fim=false; A.travada=false;
   retomar((S.dados.reforcos||{})[n]);
-  $('finalizar').disabled=false;$('finalizar').hidden=false;
+  $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent='Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
   $('aula-titulo').textContent=`Missão de reforço · Aula ${n} · ${AULAS[n].titulo}`;
   const nome=S.aluno.nome;
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos a missão de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missão curta de reforço. Faz direito que a próxima aula abre 😏`:`Oi, ${nome}! Esta missão é curtinha. Depois dela, a próxima aula abre.`));
   tela('v-aula'); passo();
 }
-function abrirAula(n){
+function abrirAula(n,direto){ // direto: modo livre do professor abre a aula mesmo quando caberia a missão de reforço
   n=n||1; if(!AULAS[n]) return;
   salvar(true);
   let sv=(S.dados.aulas||{})[n];
   A.modo='aula';
-  if(precisaReforco(n)){ abrirReforco(n); return; } // de 50% a 79%: missão curta em vez de refazer a aula inteira
+  if(precisaReforco(n)&&!direto){ abrirReforco(n); return; } // de 50% a 79%: missão curta em vez de refazer a aula inteira
   const reprovadaAntes=!!(sv&&sv.concluida&&(!sv.nPassos||precisaRefazer(n)));
   S.dados.tentativas=S.dados.tentativas||{};
   if(reprovadaAntes) S.dados.tentativas[n]=(S.dados.tentativas[n]||0)+1;
   const versao=reprovadaAntes?S.dados.tentativas[n]:(sv&&!sv.concluida&&sv.v)||0;
   A.v=versao;
   A.n=n; fundoAula(n); A.passos=passosDe(n,S.aluno.grupo,versao); A.total=contaTotal(A.passos);
+  if(sv&&!sv.nPassos){ S.dados.antigas=S.dados.antigas||{}; if(!S.dados.antigas[n]) S.dados.antigas[n]=sv; delete S.dados.aulas[n]; sv=null; } // resultado da versão curta fica guardado à parte, mesmo se estava concluído
+  if(reprovadaAntes&&sv){ S.dados.anteriores=S.dados.anteriores||{}; const ant=S.dados.anteriores[n]=Array.isArray(S.dados.anteriores[n])?S.dados.anteriores[n]:[];
+    if(!ant.some(x=>x.inicio===sv.inicio&&x.fim===sv.fim)){ ant.push(sv); if(ant.length>3) ant.shift(); } } // a tentativa anterior fica guardada para o professor
   if(reprovadaAntes){ sv=null; } /* refazer: começa do zero, com outra versão */
-  if(sv&&!sv.nPassos){ S.dados.antigas=S.dados.antigas||{}; S.dados.antigas[n]=sv; delete S.dados.aulas[n]; sv=null; } // resultado da versão curta fica guardado à parte
   A.revisao=!!(sv&&sv.concluida&&sv.nPassos); // aula já liberada para seguir: só revisão, sem mudar a nota
   A.fim=false; A.travada=false;
   retomar(sv);
-  $('finalizar').disabled=false;$('finalizar').hidden=false;
+  $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar a revisão':'Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
   $('aula-titulo').textContent=`Aula ${n} · ${AULAS[n].titulo} · ${AULAS[n].ap}`+(A.revisao?' · revisão':'');
   const nome=S.aluno.nome;
@@ -911,6 +930,7 @@ const FRASES={
 const frase=ok=>{const f=FRASES[S.aluno.grupo==='B'?'B':'A'][ok?'ok':'no'];return f[Math.floor(Math.random()*f.length)];};
 function passo(){
   const p=A.passos[A.i], C=$('aula-corpo'); C.textContent='';
+  A.snap={log:A.log.length,marcas:A.marcas.length,abertas:A.abertas.length,acertos:A.acertos,conc:JSON.stringify(A.conc),auto:A.auto}; // como estava no começo deste passo
   const pct=Math.round(A.i/A.passos.length*100);
   $('finalizar').hidden=(A.i>=A.passos.length-1); const topo=el('div','aula-topo'); topo.append(el('span','aula-parte',p.s||''),el('span','mut',`Passo ${A.i+1} de ${A.passos.length}`));
   const barra=el('div','aula-barra'); const fill=el('i'); fill.style.width=pct+'%'; barra.appendChild(fill);
@@ -969,7 +989,7 @@ function telaFim(){
   const abre=AULAS[A.n+1]?`A aula ${A.n+1} já está liberada no mapa.`:'A próxima aula está sendo preparada.';
   let tit='🎉 Aula concluída!', msg;
   if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
-  else if(A.revisao){ tit='🎉 Revisão concluída!'; msg=`${base}. Na sua ficha continua valendo a nota da primeira vez que você terminou a aula.`; }
+  else if(A.revisao){ tit='🎉 Revisão concluída!'; msg=`${base}. A nota que já estava na sua ficha continua valendo.`; }
   else if(nota>=NOTA_MIN||REGRA==='livre'){ msg=`${base} (${pct}%). ${abre}`; }
   else if(REGRA==='reforco'&&nota>=NOTA_REFORCO){ msg=`${base} (${pct}%). Falta pouco: no mapa vai aparecer uma missão de reforço, curta. Depois dela a próxima aula abre.`; }
   else { msg=`${base} (${pct}%). Na próxima vez você refaz esta aula com outros exemplos. Errar faz parte de aprender.`; }
@@ -981,9 +1001,10 @@ function telaFim(){
 async function finalizar(){
   A.travada=true; $('finalizar').disabled=true;
   document.querySelectorAll('#aula-corpo button, #aula-corpo textarea').forEach(b=>b.disabled=true);
+  if(!A.fim&&A.snap){ A.log.length=A.snap.log; A.marcas.length=A.snap.marcas; A.abertas.length=A.snap.abertas; A.acertos=A.snap.acertos; A.conc=JSON.parse(A.snap.conc); A.auto=A.snap.auto; } // o passo pela metade é refeito na volta, sem contar duas vezes
   if(A.fim||!A.revisao) guardaEm()[A.n]=registro(true);
   const nome=S.aluno.nome;
-  falar('fala-a',!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
+  falar('fala-a',!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
   await salvar(true);
 }
 
@@ -1002,7 +1023,7 @@ async function carregar(){
     S.online=true;
   }catch(e){ dados=null; }
   if(!dados||!dados.robo) dados=local()||dados||{};
-  S.dados={robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{},reforcos:dados.reforcos||{},revisoes:dados.revisoes||{}};
+  S.dados={robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{},reforcos:dados.reforcos||{},revisoes:dados.revisoes||{},anteriores:dados.anteriores||{}};
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
 }
@@ -1069,7 +1090,7 @@ document.getElementById('p-livre').onclick=()=>{$('prof-menu').hidden=true;$('p-
 function entrarLivre(g){
   S.livre=true; S.key='professor-livre-'+g; S.aluno={nome:'Professor',grupo:g}; S.online=false; S.rowId=null; SESS=null;
   const d=local()||{};
-  S.dados={robo:Object.assign(roboPadrao(),d.robo||{}),aulas:d.aulas||{},tentativas:d.tentativas||{},acessos:[],sessoes:[],antigas:d.antigas||{},reforcos:d.reforcos||{},revisoes:d.revisoes||{}};
+  S.dados={robo:Object.assign(roboPadrao(),d.robo||{}),aulas:d.aulas||{},tentativas:d.tentativas||{},acessos:[],sessoes:[],antigas:d.antigas||{},reforcos:d.reforcos||{},revisoes:d.revisoes||{},anteriores:d.anteriores||{}};
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
   $('ola').textContent='Hangar do professor · modo livre · Grupo '+g;
@@ -1106,6 +1127,7 @@ function pintarMaterias(){
 }
 function situacao(k,n){
   const a=(k.aulas||{})[n]; if(!a||!a.concluida||!a.total) return 'em andamento';
+  if(!a.nPassos) return 'versão antiga da aula · vai refazer';
   const nota=a.acertos/a.total, rf=(k.reforcos||{})[n];
   if(nota>=NOTA_MIN) return 'aprovado';
   if(REGRA==='livre') return 'abaixo de 80% · segue';
@@ -1120,15 +1142,17 @@ function cartaoAluno(r){
   const AUTO={entendi:'entendi tudo',parcial:'entendi uma parte',perdido:'fiquei perdido'};
   const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n];
     const dur=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000)+' min':'—';
-    return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+(a.passo||0)+' de '+a.nPassos+')':'')}</span></h3>
+    return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
     <div class="kv"><span>Início</span><span>${pdata(a.inicio)}</span></div>
     <div class="kv"><span>Fim</span><span>${pdata(a.fim)}</span></div>
     <div class="kv"><span>Duração</span><span>${dur}</span></div>
-    <div class="kv"><span>Acertos de primeira</span><span>${a.acertos??'—'} de ${a.total??'—'}</span></div>
+    <div class="kv"><span>Acertos de primeira</span><span>${pesc(a.acertos??'—')} de ${pesc(a.total??'—')}</span></div>
     <div class="kv"><span>Nota</span><span>${a.total?Math.round(a.acertos/a.total*100)+'% · '+situacao(k,n):'—'}</span></div>
-    ${rf?`<div class="kv"><span>Missão de reforço</span><span>${rf.concluida?'feita':'em andamento'} · ${rf.acertos??0} de ${rf.total??0} de primeira · ${pdata(rf.fim||rf.inicio)}</span></div>`:''}
-    ${rv?`<div class="kv"><span>Última revisão</span><span>${rv.acertos??0} de ${rv.total??0} · ${pdata(rv.fim||rv.inicio)}</span></div>`:''}
-    ${Object.keys(conc).map(c=>`<div class="kv"><span>${pesc(c)}</span><span>${conc[c][0]} de ${conc[c][1]}</span></div>`).join('')}
+    ${rf?`<div class="kv"><span>Missão de reforço</span><span>${rf.concluida?'feita':'em andamento'} · ${pesc(rf.acertos??0)} de ${pesc(rf.total??0)} de primeira · ${pdata(rf.fim||rf.inicio)}</span></div>`:''}
+    ${rv?`<div class="kv"><span>Última revisão</span><span>${pesc(rv.acertos??0)} de ${pesc(rv.total??0)} · ${pdata(rv.fim||rv.inicio)}</span></div>`:''}
+    ${Object.keys(conc).map(c=>`<div class="kv"><span>${pesc(c)}</span><span>${pesc((conc[c]||[])[0])} de ${pesc((conc[c]||[])[1])}</span></div>`).join('')}
+    ${(Array.isArray((k.anteriores||{})[n])?k.anteriores[n]:[]).map(x=>`<div class="kv"><span>Tentativa anterior</span><span>${pesc(x.acertos??0)} de ${pesc(x.total??0)} · ${pdata(x.fim||x.inicio)}</span></div>`).join('')}
+    ${(k.antigas||{})[n]?`<div class="kv"><span>Versão antiga da aula</span><span>${pesc(k.antigas[n].acertos??0)} de ${pesc(k.antigas[n].total??0)}</span></div>`:''}
     ${a.auto?`<div class="kv"><span>Autoavaliação</span><span>${AUTO[a.auto]||pesc(a.auto)}</span></div>`:''}
     ${(a.abertas||[]).map(x=>`<p class="resp-ab"><b>${pesc(x.q)}</b><br>${pesc(x.r)}</p>`).join('')}
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
