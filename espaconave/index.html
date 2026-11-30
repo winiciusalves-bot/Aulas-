@@ -1140,9 +1140,10 @@ function cartaoAluno(r){
 }
 async function carregarAlunos(){
   $('p-msg').textContent='Carregando…';
-  const q=await sb.from('acessos_crianca').select('id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
+  const q=await sb.from('acessos_crianca').select('id,responsavel_id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
   if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; return; }
-  $('p-lista').innerHTML=q.data.length?q.data.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
+  const lista=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
+  $('p-lista').innerHTML=lista.length?lista.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
   $('p-msg').textContent='Atualizado em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
 }
 /* ---------- Viagem depois do login: a nave sai da Lua, cruza o espaço e chega a Marte ----------
@@ -1230,7 +1231,7 @@ $('form-acesso').addEventListener('submit',async e=>{
     if(r.error) throw r.error;
     $('a-senha').value=''; diz('',true); fecharPainel();
     const vg=viagem();
-    if(await ehProfessor(r.data.user)){ abrirMenuProf(); } else { await entrar(r.data.user); }
+    if(await ehProfessor(r.data.user)){ S.uid=r.data.user.id; abrirMenuProf(); } else { await entrar(r.data.user); }
     await vg;
   }catch(err){diz('Usuário ou senha incorretos.');}
   b.disabled=false;
@@ -1241,7 +1242,7 @@ $('voltar').onclick=()=>{ tela('v-hangar'); aba('missoes'); };
 $('finalizar').onclick=finalizar;
 
 montarHangar();
-if(sb) sb.auth.getSession().then(async r=>{ const u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; if(await ehProfessor(u)) abrirMenuProf(); else await entrar(u); }).catch(()=>{});
+if(sb) sb.auth.getSession().then(async r=>{ const u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; if(await ehProfessor(u)){ S.uid=u.id; abrirMenuProf(); } else await entrar(u); }).catch(()=>{});
 
 /* ---------- Céu ---------- */
 (function(){
