@@ -256,7 +256,7 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 .regra-lin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:#0a1230}
 .regra-lin.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.25)}
 .regra-lin b{color:var(--cy);font-size:14px;letter-spacing:.04em}
-.regra-lin .robo-sel{flex:1 1 180px}
+.regra-lin .robo-sel{flex:1 1 100%}
 .regra-cond{font-weight:600}
 .regra-var{font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold);margin:0 0 10px}
 .regra-var[hidden]{display:none}
@@ -1925,27 +1925,33 @@ function grandeza(base,tam){ // quantas senhas existem: base elevado a tam, com 
 }
 /* ---------- Python do site (aula 10, Grupo B) ----------
    Um Python pequeno, escrito aqui mesmo, para rodar no navegador sem instalar nada e sem conta.
-   Tem: print, input, variáveis, int, float, str, len, abs, round, min, max, sum, range, type, listas,
-   if/elif/else, while, for, break, continue, pass, def/return, and/or/not, f-strings e os módulos random, math e time.
-   As mensagens de erro imitam as do Python 3.13 e vêm com uma dica em português.
+   Tem: print, input, variáveis, int, float, str, len, abs, round, min, max, sum, range, type, isinstance, pow, map,
+   format, listas e fatias ([a:b]), if/elif/else, while, for, break, continue, pass, def/return, and/or/not, f-strings,
+   os métodos mais usados de texto e de lista e os módulos random, math e time.
+   Nos erros mais comuns, a mensagem imita a do Python 3.13 e vem com uma dica em português.
+   Limites: 1 milhão de passos, 1 milhão de letras na tela e 1000 funções chamadas uma dentro da outra.
    PY.roda(codigo, io) nunca lança erro: devolve {ok, erro, parado, cont, saida, entradas}. */
 const PY=(function(){
   function PyErr(tipo,msg,linha){ this.tipo=tipo; this.msg=msg; this.linha=linha; }
   function Flt(v){ this.v=v; }
   function Lista(a){ this.a=a; }
   function Faixa(i,f,p){ this.i=i; this.f=f; this.p=p; }
-  function Func(nome,params,corpo){ this.nome=nome; this.params=params; this.corpo=corpo; const loc=new Set(params), glob=new Set();
+  function Func(nome,params,corpo,fecho){ this.nome=nome; this.params=params; this.corpo=corpo; this.fecho=fecho||null; const loc=new Set(params), glob=new Set();
     (function acha(c){ c.forEach(s=>{ if(s.k==='global') s.ns.forEach(n=>glob.add(n)); if(s.k==='atrib') s.alvos.forEach(a=>{ if(a.k==='nome') loc.add(a.n); }); if(s.k==='desemp') s.alvos.forEach(a=>{ if(a.k==='nome') loc.add(a.n); });
-      if(s.k==='atribop'&&s.alvo.k==='nome') loc.add(s.alvo.n); if(s.k==='for') loc.add(s.v); if(s.k==='def') loc.add(s.nome); if(s.k==='import') loc.add(s.m); if(s.k==='from') s.ns.forEach(n=>loc.add(n));
+      if(s.k==='atribop'&&s.alvo.k==='nome') loc.add(s.alvo.n); if(s.k==='for') loc.add(s.v); if(s.k==='def') loc.add(s.nome); if(s.k==='import') s.ms.forEach(x=>loc.add(x[1])); if(s.k==='from') s.ns.forEach(x=>{ if(x[1]!=='*') loc.add(x[1]); });
       if(s.k!=='def'){ if(s.corpo) acha(s.corpo); if(s.ramos) s.ramos.forEach(r=>acha(r[1])); if(s.senao) acha(s.senao); } }); })(corpo);
     glob.forEach(n=>loc.delete(n)); this.locais=loc; this.glob=glob; }
-  function Nativa(nome,fn,kw){ this.nome=nome; this.fn=fn; this.kw=kw; }
+  function Nativa(nome,fn,kw,qual){ this.nome=nome; this.fn=fn; this.kw=kw; this.qual=qual||nome; }
   function Modulo(nome,m){ this.nome=nome; this.m=m; }
   function Tipo(nome){ this.nome=nome; }
   const PARA={}, SEGUE={}; function Volta(v){ this.v=v; }
   const erro=(tipo,msg,l)=>new PyErr(tipo,msg,l);
   const KW=['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'];
   const OPS=['**=','//=','>>=','<<=','==','!=','<=','>=','**','//','+=','-=','*=','/=','%=','->',':=','<<','>>','+','-','*','/','%','<','>','=','(',')','[',']','{','}',',',':','.',';','@','&','|','^','~'];
+  const tem1=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  // letra que pode estar num nome, como no Python: letras de qualquer língua e _; depois da primeira, também algarismos
+  const letra=(c,seg)=>/[A-Za-z_]/.test(c)||(seg&&/[0-9\u0300-\u036f]/.test(c))||c==='\u00aa'||c==='\u00ba'||(c>='\u00c0'&&c<'\ud800'&&c.toLowerCase()!==c.toUpperCase());
+  const ESC={n:'\n',t:'\t','\\':'\\',"'":"'",'"':'"',r:'\r',a:'\x07',b:'\b',f:'\f',v:'\v'};
   /* ---- 1. Palavras do código (lexer) ---- */
   function lexer(src){
     src=src.replace(/\r\n?/g,'\n').replace(/\t/g,'    ').replace(/\u00a0/g,' ');
@@ -1967,18 +1973,27 @@ const PY=(function(){
         if(ch==='#') break;
         if(ch==='\\'&&i===s.length-1){ continua=true; i++; break; }
         const m=/^[rRfF]{0,2}("""|'''|"|')/.exec(s.slice(i));
-        if(/[A-Za-z_\u00c0-\uffff]/.test(ch)&&!(m&&/^[rRfF]{1,2}$/.test(s.slice(i,i+m[0].length-m[1].length))&&m[0].length>m[1].length)&&!/[\u2018-\u201f\u2032\u2033]/.test(ch)){
-          let j=i; while(j<s.length&&/[A-Za-z0-9_\u00c0-\uffff]/.test(s[j])&&!/[\u2018-\u201f\u2032\u2033]/.test(s[j])) j++;
-          const w=s.slice(i,j); push(KW.includes(w)?'KW':'NOME',w,ln+1,{c:i}); i=j; continue; }
+        if(letra(ch,false)&&!(m&&/^[rRfF]{1,2}$/.test(s.slice(i,i+m[0].length-m[1].length))&&m[0].length>m[1].length)){
+          let j=i; while(j<s.length&&letra(s[j],true)) j++;
+          let w=s.slice(i,j); if(w.normalize) w=w.normalize('NFKC'); push(KW.includes(w)?'KW':'NOME',w,ln+1,{c:i}); i=j; continue; }
         if(m){ // texto entre aspas
           const pre=s.slice(i,i+m[0].length-m[1].length).toLowerCase(), q=m[1], cru=pre.includes('r'), f=pre.includes('f'), l0=ln+1;
-          let j=i+m[0].length, val='', fim=false;
+          let j=i+m[0].length, val='', fim=false, escQ=false; const ini=j;
+          const naoFecha=()=>erro('SyntaxError',(q.length===3?'unterminated triple-quoted string literal':'unterminated string literal')+` (detected at line ${ln+1})`+(escQ&&q.length===1?'; perhaps you escaped the end quote?':''),l0);
           for(;;){
-            if(j>=s.length){ if(q.length===3&&ln+1<L.length){ val+='\n'; ln++; s=L[ln]; j=0; continue; }
-              throw erro('SyntaxError',(q.length===3?'unterminated triple-quoted string literal':'unterminated string literal')+` (detected at line ${ln+1})`,l0); }
+            if(j>=s.length){ if(q.length===3&&ln+1<L.length){ val+='\n'; ln++; s=L[ln]; j=0; continue; } throw naoFecha(); }
             if(s.startsWith(q,j)){ j+=q.length; fim=true; break; }
-            if(s[j]==='\\'&&!cru){ const e=s[j+1]; if(e===undefined){ if(q.length===3&&ln+1<L.length){ ln++; s=L[ln]; j=0; continue; } throw erro('SyntaxError','unterminated string literal (detected at line '+(ln+1)+')',l0); }
-              val+=({n:'\n',t:'\t','\\':'\\',"'":"'",'"':'"',r:'\r','0':'\0'})[e]!==undefined?({n:'\n',t:'\t','\\':'\\',"'":"'",'"':'"',r:'\r','0':'\0'})[e]:'\\'+e; j+=2; continue; }
+            if(s[j]==='\\'){ const e=s[j+1]; if(e===undefined){ if(q.length===3&&ln+1<L.length){ if(cru) val+='\\\n'; ln++; s=L[ln]; j=0; continue; } throw naoFecha(); }
+              if(e===q[0]) escQ=true;
+              if(cru){ val+='\\'+e; j+=2; continue; }
+              if(ESC[e]!==undefined){ val+=ESC[e]; j+=2; continue; }
+              if(/[0-7]/.test(e)){ const o=/^[0-7]{1,3}/.exec(s.slice(j+1))[0]; val+=String.fromCharCode(parseInt(o,8)); j+=1+o.length; continue; }
+              if(e==='N'){ const p0=j-ini; if(s[j+2]==='{'&&s.indexOf('}',j+3)>0) throw erro('NotImplementedError','O \\N{nome} ainda não existe no Python do site',l0); throw erro('SyntaxError',`(unicode error) 'unicodeescape' codec can't decode bytes in position ${p0}-${p0+1}: malformed \\N character escape`,l0); }
+              if(e==='x'||e==='u'||e==='U'){ const n=e==='x'?2:e==='u'?4:8, hx=/^[0-9a-fA-F]*/.exec(s.slice(j+2,j+2+n))[0], p0=j-ini;
+                if(hx.length<n) throw erro('SyntaxError',`(unicode error) 'unicodeescape' codec can't decode bytes in position ${p0}-${p0+1+hx.length}: truncated \\${e}${'X'.repeat(n)} escape`,l0);
+                const cp=parseInt(hx,16); if(cp>0x10ffff) throw erro('SyntaxError',`(unicode error) 'unicodeescape' codec can't decode bytes in position ${p0}-${p0+1+n}: illegal Unicode character`,l0);
+                val+=String.fromCodePoint(cp); j+=2+n; continue; }
+              val+='\\'+e; j+=2; continue; }
             val+=s[j]; j++; }
           push('STR',val,l0,{f,c:i}); i=j; continue; }
         if(/[0-9]/.test(ch)||(ch==='.'&&/[0-9]/.test(s[i+1]||''))){
@@ -1987,13 +2002,15 @@ const PY=(function(){
           const limpo=tx.replace(/_/g,'');
           if(!fl&&/^0\d/.test(limpo)&&/[1-9]/.test(limpo)) throw erro('SyntaxError','leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers',ln+1);
           const iv=fl?0:parseInt(limpo,10); push('NUM',fl?new Flt(parseFloat(limpo)):(Number.isSafeInteger(iv)||!BIG?iv:curto(B(limpo))),ln+1,{c:i}); i+=tx.length; continue; }
+        if(ch==='='&&(s[i+1]==='>'||s[i+1]==='<')){ const e=erro('SyntaxError','invalid syntax',ln+1);
+          e.dica=s[i+1]==='>'?'No Python, "maior ou igual" se escreve >= (primeiro o >, depois o =).':'No Python, "menor ou igual" se escreve <= (primeiro o <, depois o =).'; throw e; }
         const op=OPS.find(o=>s.startsWith(o,i));
         if(op){ if('([{'.includes(op)) par.push([op,ln+1]);
           if(')]}'.includes(op)){ const ab=par.pop(); if(!ab) throw erro('SyntaxError',`unmatched '${op}'`,ln+1);
             if({')':'(',']':'[','}':'{'}[op]!==ab[0]) throw erro('SyntaxError',`closing parenthesis '${op}' does not match opening parenthesis '${ab[0]}'`+(ab[1]!==ln+1?` on line ${ab[1]}`:''),ln+1); }
           push('OP',op,ln+1,{c:i}); i+=op.length; continue; }
-        const cp=ch.codePointAt(0);
-        if(cp>127) throw erro('SyntaxError',`invalid character '${ch}' (U+${cp.toString(16).toUpperCase().padStart(4,'0')})`,ln+1);
+        const cp=s.codePointAt(i);
+        if(cp>127) throw erro('SyntaxError',`invalid character '${String.fromCodePoint(cp)}' (U+${cp.toString(16).toUpperCase().padStart(4,'0')})`,ln+1);
         throw erro('SyntaxError','invalid syntax',ln+1);
       }
       if(continua){ ln++; inicioLinha=false; continue; }
@@ -2013,24 +2030,27 @@ const PY=(function(){
     const sint=(msg,l)=>erro('SyntaxError',msg||'invalid syntax',l||vê().l);
     const espera=(t,v,msg)=>{ if(!é(t,v)) throw sint(msg); return anda(); };
     const NAOTEM=(o,l)=>erro('NotImplementedError',o+' ainda não existe no Python do site',l);
+    // "Perhaps you forgot a comma?" só quando depois vem outro valor, e não quando o primeiro é um nome seguido de texto (como no Python)
+    const começa=()=>{ const t=vê(); return t.t==='NUM'||t.t==='STR'||t.t==='NOME'||(t.t==='KW'&&['True','False','None','not','lambda'].indexOf(t.v)>=0)||(t.t==='OP'&&(t.v==='{'||t.v==='~')); };
+    const virgula=ini=>(começa()&&!(T[ini].t==='NOME'&&T[ini+1].t==='STR'))?sint('invalid syntax. Perhaps you forgot a comma?'):sint();
     function arquivo(){ const c=[]; while(!é('EOF')){ if(é('NL')){ anda(); continue; } if(é('INDENT')) throw erro('IndentationError','unexpected indent',vê().l); c.push(...frase()); } return c; }
     function bloco(qual,l){ // depois dos dois-pontos
-      if(é('NL')){ anda(); if(!é('INDENT')) throw erro('IndentationError',`expected an indented block after ${qual} on line ${l}`,vê().t==='EOF'?l+1:vê().l); anda();
+      if(é('NL')){ anda(); if(!é('INDENT')) throw erro('IndentationError',`expected an indented block after ${qual} on line ${l}`,vê().l); anda();
         const c=[]; while(!é('DEDENT')&&!é('EOF')){ if(é('NL')){ anda(); continue; } c.push(...frase()); } if(é('DEDENT')) anda(); return c; }
       return simples(); }
-    function doisPontos(){ if(!opq(':')){ if(opq('=')) throw sint("invalid syntax. Maybe you meant '==' or ':=' instead of '='?"); throw sint("expected ':'"); } anda(); }
+    function doisPontos(sempre){ if(!opq(':')){ if(opq('=')) throw sint("invalid syntax. Maybe you meant '==' or ':=' instead of '='?"); if(sempre||é('NL')||é('EOF')) throw sint("expected ':'"); throw sint(); } anda(); }
     function frase(){
       const t=vê(), l=t.l;
       if(t.t==='KW'){
         if(t.v==='if'){ anda(); const ramos=[]; let c=expr(); doisPontos(); ramos.push([c,bloco(`'if' statement`,l)]); let senao=null;
           while(kw('elif')){ const l2=anda().l; c=expr(); doisPontos(); ramos.push([c,bloco(`'elif' statement`,l2)]); }
-          if(kw('else')){ const l3=anda().l; doisPontos(); senao=bloco(`'else' statement`,l3); }
+          if(kw('else')){ const l3=anda().l; doisPontos(true); senao=bloco(`'else' statement`,l3); }
           return [{k:'if',ramos,senao,l}]; }
         if(t.v==='while'){ anda(); const c=expr(); doisPontos(); nLaco++; let corpo; try{ corpo=bloco(`'while' statement`,l); } finally{ nLaco--; } if(kw('else')) throw NAOTEM('else depois do while',vê().l); return [{k:'while',c,corpo,l}]; }
-        if(t.v==='for'){ anda(); if(!é('NOME')) throw sint(); const v=anda().v; if(opq(',')) throw NAOTEM('for com duas variáveis',l); if(!kw('in')) throw sint(); anda(); const it=expr(); doisPontos(); nLaco++; let corpo; try{ corpo=bloco(`'for' statement`,l); } finally{ nLaco--; } return [{k:'for',v,it,corpo,l}]; }
-        if(t.v==='def'){ anda(); if(!é('NOME')) throw sint(); const nome=anda().v; espera('OP','('); const ps=[];
+        if(t.v==='for'){ anda(); if(!é('NOME')) throw sint(); const v=anda().v; if(opq(',')) throw NAOTEM('for com duas variáveis',l); if(!kw('in')) throw sint(); anda(); const it=expr(); doisPontos(); nLaco++; let corpo; try{ corpo=bloco(`'for' statement`,l); } finally{ nLaco--; } if(kw('else')) throw NAOTEM('else depois do for',vê().l); return [{k:'for',v,it,corpo,l}]; }
+        if(t.v==='def'){ anda(); if(!é('NOME')) throw sint(); const nome=anda().v; if(!opq('(')) throw sint("expected '('"); anda(); const ps=[];
           while(!opq(')')){ if(!é('NOME')) throw sint(); ps.push(anda().v); if(opq('=')) throw NAOTEM('valor padrão de parâmetro',l); if(opq(',')) anda(); else if(!opq(')')) throw sint(); }
-          anda(); doisPontos(); const salva=nLaco; nLaco=0; nFunc++; let corpo; try{ corpo=bloco(`function definition`,l); } finally{ nFunc--; nLaco=salva; } return [{k:'def',nome,ps,corpo,l}]; }
+          anda(); doisPontos(true); const salva=nLaco; nLaco=0; nFunc++; let corpo; try{ corpo=bloco(`function definition`,l); } finally{ nFunc--; nLaco=salva; } return [{k:'def',nome,ps,corpo,l}]; }
         if(t.v==='elif'||t.v==='else') throw sint();
         if(['class','try','with','lambda','yield','async','await','raise','assert','del','nonlocal','except','finally'].includes(t.v)) throw NAOTEM(`O comando ${t.v}`,l);
       }
@@ -2043,11 +2063,12 @@ const PY=(function(){
         if(t.v==='pass'){ anda(); return {k:'pass',l}; }
         if(t.v==='break'){ if(!nLaco) throw sint("'break' outside loop"); anda(); return {k:'break',l}; }
         if(t.v==='continue'){ if(!nLaco) throw sint("'continue' not properly in loop"); anda(); return {k:'continue',l}; }
-        if(t.v==='return'){ if(!nFunc) throw sint("'return' outside function"); anda(); return {k:'return',e:(é('NL')||opq(';')||é('EOF'))?null:expr(),l}; }
+        if(t.v==='return'){ if(!nFunc) throw sint("'return' outside function"); anda(); const e=(é('NL')||opq(';')||é('EOF')||é('DEDENT'))?null:expr(); if(opq(',')) throw NAOTEM('Tupla (valores separados por vírgula)',l); return {k:'return',e,l}; }
         if(t.v==='global'){ anda(); const ns=[]; do{ if(!é('NOME')) throw sint(); ns.push(anda().v); }while(opq(',')&&anda()); return {k:'global',ns,l}; }
-        if(t.v==='import'){ anda(); if(!é('NOME')) throw sint(); const m=anda().v; if(kw('as')||opq(',')||opq('.')) throw NAOTEM('Esse jeito de importar',l); return {k:'import',m,l}; }
-        if(t.v==='from'){ anda(); if(!é('NOME')) throw sint(); const m=anda().v; if(!kw('import')) throw sint(); anda(); const ns=[];
-          if(opq('*')){ anda(); ns.push('*'); } else do{ if(!é('NOME')) throw sint(); ns.push(anda().v); }while(opq(',')&&anda()); return {k:'from',m,ns,l}; }
+        if(t.v==='import'||t.v==='from'){ anda(); const um=()=>{ if(!é('NOME')) throw sint(); const n=anda().v; let a=n; if(kw('as')){ anda(); if(!é('NOME')) throw sint(); a=anda().v; } return [n,a]; };
+          if(t.v==='import'){ const ms=[]; do{ const x=um(); if(opq('.')) throw NAOTEM('Esse jeito de importar',l); ms.push(x); }while(opq(',')&&anda()); return {k:'import',ms,l}; }
+          if(!é('NOME')) throw sint(); const m=anda().v; if(opq('.')) throw NAOTEM('Esse jeito de importar',l); if(!kw('import')) throw sint(); anda(); const ns=[];
+          if(opq('*')){ anda(); ns.push(['*','*']); } else do{ ns.push(um()); }while(opq(',')&&anda()); return {k:'from',m,ns,l}; }
       }
       if(t.t==='NOME'&&t.v==='print'&&(T[p+1].t==='STR'||T[p+1].t==='NUM'||T[p+1].t==='NOME')) throw sint("Missing parentheses in call to 'print'. Did you mean print(...)?");
       const e=expr();
@@ -2058,10 +2079,10 @@ const PY=(function(){
         alvos.forEach(a=>{ if(a.k!=='nome'&&a.k!=='ind') throw sint('cannot assign to expression',l); });
         return {k:'desemp',alvos,vals,l}; }
       if(opq('=')){ const alvos=[e]; let v; while(opq('=')){ anda(); v=expr(); if(opq('=')) alvos.push(v); if(opq(',')) throw NAOTEM('Tupla (valores separados por vírgula)',l); }
-        alvos.forEach(a=>{ if(a.k!=='nome'&&a.k!=='ind') throw sint(a.k==='chamada'?"cannot assign to function call here. Maybe you meant '==' instead of '='?":a.k==='num'||a.k==='str'?"cannot assign to literal here. Maybe you meant '==' instead of '='?":'cannot assign to expression here. Maybe you meant \'==\' instead of \'=\'?',l); });
+        alvos.forEach(a=>{ if(a.k!=='nome'&&a.k!=='ind'&&a.k!=='fatia') throw sint(a.k==='const'?'cannot assign to '+(a.v===null?'None':a.v?'True':'False'):a.k==='chamada'?"cannot assign to function call here. Maybe you meant '==' instead of '='?":a.k==='num'||a.k==='str'?"cannot assign to literal here. Maybe you meant '==' instead of '='?":'cannot assign to expression here. Maybe you meant \'==\' instead of \'=\'?',l); });
         return {k:'atrib',alvos,e:v,l}; }
       const ao=['+=','-=','*=','/=','//=','%=','**='].find(o=>opq(o));
-      if(ao){ anda(); if(e.k!=='nome'&&e.k!=='ind') throw sint("'"+(e.k==='chamada'?'function call':'expression')+"' is an illegal expression for augmented assignment",l); return {k:'atribop',op:ao.slice(0,-1),alvo:e,e:expr(),l}; }
+      if(ao){ anda(); if(e.k!=='nome'&&e.k!=='ind') throw sint("'"+(e.k==='chamada'?'function call':e.k==='num'||e.k==='str'?'literal':e.k==='const'?(e.v===null?'None':e.v?'True':'False'):'expression')+"' is an illegal expression for augmented assignment",l); return {k:'atribop',op:ao.slice(0,-1),alvo:e,e:expr(),l}; }
       return {k:'expr',e,l};
     }
     function expr(){ const e=ou(); if(kw('if')){ const l=anda().l; const c=ou(); if(!kw('else')) throw sint("expected 'else' after 'if' expression"); anda(); return {k:'tern',c,a:e,b:expr(),l}; } return e; }
@@ -2081,10 +2102,16 @@ const PY=(function(){
     function potencia(){ const a=primario(); if(opq('**')){ const o=anda(); return {k:'bin',op:'**',a,b:fator(),l:o.l}; } return a; }
     function primario(){ let a=atomo();
       for(;;){ if(opq('(')){ const l=anda().l; const args=[], kws=[];
-          while(!opq(')')){ if(é('NOME')&&T[p+1].t==='OP'&&T[p+1].v==='='){ const n=anda().v; anda(); kws.push([n,expr()]); } else { if(kws.length) throw sint('positional argument follows keyword argument'); args.push(expr()); }
-            if(opq(',')) anda(); else if(!opq(')')){ if(opq('=')) throw sint("expression cannot contain assignment, perhaps you meant \"==\"?"); throw sint('invalid syntax. Perhaps you forgot a comma?'); } }
+          while(!opq(')')){ const ini=p;
+            if(é('NOME')&&T[p+1].t==='OP'&&T[p+1].v==='='){ const n=anda().v; anda(); kws.push([n,expr()]); }
+            else if(opq('**')) throw NAOTEM('Argumento com **',l);
+            else if(opq('*')){ const l2=anda().l; if(kws.length) throw NAOTEM('Argumento com * depois de nome=valor',l); args.push({k:'estrela',e:expr(),l:l2}); }
+            else { if(kws.length) throw sint('positional argument follows keyword argument'); args.push(expr()); }
+            if(opq(',')) anda(); else if(!opq(')')){ if(opq('=')) throw sint("expression cannot contain assignment, perhaps you meant \"==\"?"); throw virgula(ini); } }
           anda(); a={k:'chamada',f:a,args,kws,l}; }
-        else if(opq('[')){ const l=anda().l; if(opq(':')) throw NAOTEM('Fatia ([a:b])',l); const i=expr(); if(opq(':')) throw NAOTEM('Fatia ([a:b])',l); espera('OP',']'); a={k:'ind',o:a,i,l}; }
+        else if(opq('[')){ const l=anda().l; const parte=()=>(opq(':')||opq(']'))?null:expr(), a1=parte();
+          if(opq(':')){ anda(); const a2=parte(); let a3=null; if(opq(':')){ anda(); a3=parte(); } espera('OP',']'); a={k:'fatia',o:a,f:[a1,a2,a3],l}; }
+          else { if(a1===null) throw sint(); espera('OP',']'); a={k:'ind',o:a,i:a1,l}; } }
         else if(opq('.')){ anda(); if(!é('NOME')) throw sint(); const t=anda(); a={k:'attr',o:a,n:t.v,l:t.l}; }
         else break; }
       return a; }
@@ -2094,23 +2121,35 @@ const PY=(function(){
         return partes.length===1?partes[0]:partes.reduce((a,b)=>({k:'bin',op:'+',a,b,l})); }
       if(t.t==='NOME'){ anda(); return {k:'nome',n:t.v,l}; }
       if(t.t==='KW'){ if(t.v==='True'||t.v==='False'){ anda(); return {k:'const',v:t.v==='True',l}; } if(t.v==='None'){ anda(); return {k:'const',v:null,l}; } }
-      if(opq('(')){ anda(); if(opq(')')) throw NAOTEM('Tupla vazia ()',l); const e=expr(); if(opq(',')) throw NAOTEM('Tupla (valores separados por vírgula)',l); espera('OP',')'); return e; }
-      if(opq('[')){ anda(); const itens=[]; while(!opq(']')){ itens.push(expr()); if(kw('for')) throw NAOTEM('Lista com for dentro',l); if(opq(',')) anda(); else if(!opq(']')) throw sint('invalid syntax. Perhaps you forgot a comma?'); } anda(); return {k:'lista',itens,l}; }
+      if(opq('(')){ anda(); if(opq(')')) throw NAOTEM('Tupla vazia ()',l); const ini=p, e=expr(); if(opq(',')) throw NAOTEM('Tupla (valores separados por vírgula)',l); if(!opq(')')) throw virgula(ini); anda(); return e; }
+      if(opq('[')){ anda(); const itens=[]; while(!opq(']')){ const ini=p; itens.push(expr()); if(kw('for')) throw NAOTEM('Lista com for dentro',l); if(opq(',')) anda(); else if(!opq(']')) throw virgula(ini); } anda(); return {k:'lista',itens,l}; }
       if(opq('{')) throw NAOTEM('Dicionário e conjunto ({ })',l);
       if(t.t==='INDENT') throw erro('IndentationError','unexpected indent',l);
       if(t.t==='NL'||t.t==='EOF') throw sint('invalid syntax',l);
       throw sint(); }
     function fstr(s,l){ const partes=[]; let i=0, txt='';
+      const E=msg=>erro('SyntaxError',msg,l);
       while(i<s.length){ const ch=s[i];
         if(ch==='{'&&s[i+1]==='{'){ txt+='{'; i+=2; continue; } if(ch==='}'&&s[i+1]==='}'){ txt+='}'; i+=2; continue; }
-        if(ch==='}') throw erro('SyntaxError',"f-string: single '}' is not allowed",l);
-        if(ch==='{'){ let j=i+1, prof=0; while(j<s.length&&!(s[j]==='}'&&prof===0)){ if(s[j]==='('||s[j]==='[') prof++; if(s[j]===')'||s[j]===']') prof--; j++; }
-          if(j>=s.length) throw erro('SyntaxError',"f-string: expecting '}'",l);
-          let dentro=s.slice(i+1,j), fmt=''; const dp=dentro.lastIndexOf(':'); if(dp>=0&&!/[\]\)]/.test(dentro.slice(dp))){ fmt=dentro.slice(dp+1); dentro=dentro.slice(0,dp); }
-          if(!dentro.trim()) throw erro('SyntaxError','f-string: valid expression required before \'}\'',l);
+        if(ch==='}') throw E("f-string: single '}' is not allowed");
+        if(ch==='{'){ let j=i+1, prof=0, q=null;
+          for(;j<s.length;j++){ const c=s[j];   // acha o fim da conta: } ou : ou ! fora de aspas e de parênteses
+            if(q){ if(c===q) q=null; continue; } if(c==='"'||c==="'"){ q=c; continue; }
+            if(c==='('||c==='['||c==='{'){ prof++; continue; } if((c===')'||c===']'||c==='}')&&prof>0){ prof--; continue; }
+            if(prof) continue; if(c==='}'||c===':'||(c==='!'&&s[j+1]!=='=')) break; }
+          if(j>=s.length) throw E("f-string: expecting '}'");
+          let dentro=s.slice(i+1,j), conv='', fmt='', eco='';
+          if(!dentro.trim()) throw E(`f-string: valid expression required before '${s[j]}'`);
+          const mq=/^([\s\S]*[^=!<>])=(\s*)$/.exec(dentro); if(mq&&mq[1].trim()){ eco=dentro; dentro=mq[1]; }
+          if(s[j]==='!'){ conv=s[j+1]||''; if(!conv||conv==='}'||conv===':') throw E('f-string: missing conversion character'); if(!/^[rsa]$/.test(conv)) throw E(`f-string: invalid conversion character '${conv}': expected 's', 'r', or 'a'`); j+=2; if(s[j]!==':'&&s[j]!=='}') throw E("f-string: expecting '}'"); }
+          if(s[j]===':'){ const k=s.indexOf('}',j+1); if(k<0) throw E("f-string: expecting '}'"); fmt=s.slice(j+1,k); if(fmt.indexOf('{')>=0) throw NAOTEM('Formato com { } dentro de outro { }',l); j=k; }
+          const tx=dentro.trim(); let sub;
+          try{ const tk=lexer(tx); tk.forEach(t=>{ t.l=l; }); sub=parser(tk); }
+          catch(x){ if(x instanceof PyErr&&(x.tipo==='SyntaxError'||x.tipo==='IndentationError')){ if(/[-+*\/%<>=!&|^~,.(\[]$/.test(tx)||/\b(and|or|not|in|is)$/.test(tx)) throw E("f-string: expecting '=', or '!', or ':', or '}'"); throw E(/^f-string/.test(x.msg)?x.msg:'f-string: '+x.msg); }
+            if(x instanceof PyErr) x.linha=l; throw x; }
+          if(sub.length!==1||sub[0].k!=='expr') throw E('f-string: invalid syntax');
           if(txt){ partes.push({k:'str',v:txt,l}); txt=''; }
-          const sub=parser(lexer(dentro.trim())); if(sub.length!==1||sub[0].k!=='expr') throw erro('SyntaxError','f-string: invalid syntax',l);
-          partes.push({k:'fmt',e:sub[0].e,fmt,l}); i=j+1; continue; }
+          partes.push({k:'fmt',e:sub[0].e,fmt,conv,eco,l}); i=j+1; continue; }
         txt+=ch; i++; }
       if(txt||!partes.length) partes.push({k:'str',v:txt,l});
       return partes.length===1&&partes[0].k==='str'?partes[0]:{k:'fstr',partes,l}; }
@@ -2120,7 +2159,7 @@ const PY=(function(){
   const BIG=typeof BigInt==='function', B=x=>BigInt(x), ZERO=BIG?BigInt(0):0, MAXS=Number.MAX_SAFE_INTEGER;
   const éInt=v=>typeof v==='number'||typeof v==='boolean'||typeof v==='bigint';
   const curto=x=>(typeof x==='bigint'&&x>=B(-MAXS)&&x<=B(MAXS))?Number(x):x;
-  const tipo=v=>v===null?'NoneType':typeof v==='boolean'?'bool':typeof v==='number'||typeof v==='bigint'?'int':typeof v==='string'?'str':v instanceof Flt?'float':v instanceof Lista?'list':v instanceof Faixa?'range':v instanceof Func?'function':v instanceof Nativa?'builtin_function_or_method':v instanceof Modulo?'module':v instanceof Tipo?'type':'object';
+  const tipo=v=>v===null?'NoneType':typeof v==='boolean'?'bool':typeof v==='number'||typeof v==='bigint'?'int':typeof v==='string'?'str':v instanceof Flt?'float':v instanceof Lista?'list':v instanceof Faixa?'range':v instanceof Func?'function':v instanceof Nativa?(v.classe?'type':'builtin_function_or_method'):v instanceof Modulo?'module':v instanceof Tipo?'type':'object';
   const éNum=v=>typeof v==='number'||typeof v==='boolean'||typeof v==='bigint'||v instanceof Flt;
   const num=v=>v instanceof Flt?v.v:typeof v==='bigint'?Number(v):+v;
   function reprF(x){ if(x===Infinity) return 'inf'; if(x===-Infinity) return '-inf'; if(x!==x) return 'nan';
@@ -2131,7 +2170,7 @@ const PY=(function(){
     if(typeof v==='number'||typeof v==='bigint') return String(v); if(typeof v==='string') return v; if(v instanceof Flt) return reprF(v.v);
     if(v instanceof Lista) return '['+v.a.map(repr).join(', ')+']';
     if(v instanceof Faixa) return `range(${v.i}, ${v.f}`+(v.p!==1?`, ${v.p})`:')');
-    if(v instanceof Func) return `<function ${v.nome}>`; if(v instanceof Nativa) return `<built-in function ${v.nome}>`;
+    if(v instanceof Func) return `<function ${v.nome}>`; if(v instanceof Nativa) return v.classe?`<class '${v.classe}'>`:`<built-in function ${v.nome}>`;
     if(v instanceof Modulo) return `<module '${v.nome}'>`; if(v instanceof Tipo) return `<class '${v.nome}'>`; return '<objeto>'; }
   function repr(v){ if(typeof v!=='string') return str(v);
     const q=v.includes("'")&&!v.includes('"')?'"':"'";
@@ -2141,13 +2180,14 @@ const PY=(function(){
   const mkNum=(x,flt)=>flt?new Flt(x):x;
   function igual(a,b){ if(éInt(a)&&éInt(b)&&(typeof a==='bigint'||typeof b==='bigint')) return B(a)===B(b); if(éNum(a)&&éNum(b)) return num(a)===num(b); if(typeof a==='string'||typeof b==='string') return a===b;
     if(a instanceof Lista&&b instanceof Lista) return a.a.length===b.a.length&&a.a.every((x,i)=>igual(x,b.a[i])); return a===b; }
-  function menor(a,b,op,l){ if(éInt(a)&&éInt(b)&&(typeof a==='bigint'||typeof b==='bigint')) return B(a)<B(b); if(éNum(a)&&éNum(b)) return num(a)<num(b); if(typeof a==='string'&&typeof b==='string') return a<b;
-    if(a instanceof Lista&&b instanceof Lista){ for(let i=0;i<Math.min(a.a.length,b.a.length);i++){ if(!igual(a.a[i],b.a[i])) return menor(a.a[i],b.a[i],op,l); } return a.a.length<b.a.length; }
-    throw erro('TypeError',`'${op}' not supported between instances of '${tipo(a)}' and '${tipo(b)}'`,l); }
+  // inv: a conta veio de > ou >= (a e b trocados), e a mensagem precisa mostrar os tipos na ordem em que a criança escreveu
+  function menor(a,b,op,l,inv){ if(éInt(a)&&éInt(b)&&(typeof a==='bigint'||typeof b==='bigint')) return B(a)<B(b); if(éNum(a)&&éNum(b)) return num(a)<num(b); if(typeof a==='string'&&typeof b==='string') return a<b;
+    if(a instanceof Lista&&b instanceof Lista){ for(let i=0;i<Math.min(a.a.length,b.a.length);i++){ if(!igual(a.a[i],b.a[i])) return menor(a.a[i],b.a[i],op,l,inv); } return a.a.length<b.a.length; }
+    throw erro('TypeError',`'${op}' not supported between instances of '${tipo(inv?b:a)}' and '${tipo(inv?a:b)}'`,l); }
   function compara(op,a,b,l){ switch(op){
     case '==': return igual(a,b); case '!=': return !igual(a,b);
-    case '<': return menor(a,b,op,l); case '>': return menor(b,a,op,l);
-    case '<=': return menor(a,b,op,l)||igual(a,b); case '>=': return menor(b,a,op,l)||igual(a,b);
+    case '<': return menor(a,b,op,l); case '>': return menor(b,a,op,l,true);
+    case '<=': return menor(a,b,op,l)||igual(a,b); case '>=': return menor(b,a,op,l,true)||igual(a,b);
     case 'is': return a===b||(a===null&&b===null); case 'is not': return !(a===b||(a===null&&b===null));
     case 'in': case 'not in': { let r;
       if(typeof b==='string'){ if(typeof a!=='string') throw erro('TypeError',`'in <string>' requires string as left operand, not ${tipo(a)}`,l); r=b.includes(a); }
@@ -2155,35 +2195,38 @@ const PY=(function(){
       else if(b instanceof Faixa){ const x=num(a); r=Number.isInteger(x)&&(b.p>0?x>=b.i&&x<b.f:x<=b.i&&x>b.f)&&(x-b.i)%b.p===0; }
       else throw erro('TypeError',`argument of type '${tipo(b)}' is not iterable`,l);
       return op==='in'?r:!r; } } }
-  function opera(op,a,b,l){
-    const sem=()=>erro('TypeError',`unsupported operand type(s) for ${op}: '${tipo(a)}' and '${tipo(b)}'`,l);
+  function opera(op,a,b,l,aug){
+    const sem=()=>erro('TypeError',`unsupported operand type(s) for ${op}${aug?'=':''}: '${tipo(a)}' and '${tipo(b)}'`,l);
     if(éNum(a)&&éNum(b)){ const flt=a instanceof Flt||b instanceof Flt;
       if(!flt&&BIG&&op!=='/'&&(typeof a==='bigint'||typeof b==='bigint'||!seguro(op,+a,+b))) return grande(op,B(a),B(b),l);
       const x=num(a), y=num(b);
       switch(op){
         case '+': return mkNum(x+y,flt); case '-': return mkNum(x-y,flt); case '*': return mkNum(x*y,flt);
-        case '/': if(y===0) throw erro('ZeroDivisionError','division by zero',l); return new Flt(x/y);
-        case '//': if(y===0) throw erro('ZeroDivisionError',flt?'float floor division by zero':'integer division or modulo by zero',l); return mkNum(Math.floor(x/y),flt);
-        case '%': if(y===0) throw erro('ZeroDivisionError',flt?'float modulo by zero':'integer modulo by zero',l); { const r=x-y*Math.floor(x/y); return mkNum(flt?r:((x%y)+y)%y,flt); }
-        case '**': if(x===0&&y<0) throw erro('ZeroDivisionError','zero to a negative power',l); return mkNum(Math.pow(x,y),flt||y<0); } }
+        case '/': if(y===0) throw erro('ZeroDivisionError',flt?'float division by zero':'division by zero',l); return new Flt(x/y);
+        case '//': if(y===0) throw erro('ZeroDivisionError',flt?'float floor division by zero':'integer division or modulo by zero',l); return flt?new Flt(divmodF(x,y)[0]):Math.floor(x/y);
+        case '%': if(y===0) throw erro('ZeroDivisionError',flt?'float modulo by zero':'integer modulo by zero',l); return flt?new Flt(divmodF(x,y)[1]):((x%y)+y)%y;
+        case '**': { if(x===0&&y<0) throw erro('ZeroDivisionError','0.0 cannot be raised to a negative power',l); const r=Math.pow(x,y);
+          if(r!==r&&x<0&&isFinite(y)) throw erro('NotImplementedError','Número complexo (como a raiz de um número negativo)'+' ainda não existe no Python do site',l);
+          if(flt&&!isFinite(r)&&isFinite(x)&&isFinite(y)) throw erro('OverflowError',"(34, 'Numerical result out of range')",l);
+          return mkNum(r,flt||y<0); } } }
     if(op==='+'){ if(typeof a==='string'){ if(typeof b==='string') return a+b; throw erro('TypeError',`can only concatenate str (not "${tipo(b)}") to str`,l); }
       if(a instanceof Lista){ if(b instanceof Lista) return new Lista(a.a.concat(b.a)); throw erro('TypeError',`can only concatenate list (not "${tipo(b)}") to list`,l); } throw sem(); }
     if(op==='*'){ const seq=(typeof a==='string'||a instanceof Lista)?a:(typeof b==='string'||b instanceof Lista)?b:null, n=seq===a?b:a;
       if(seq!==null){ if(typeof n==='bigint') throw erro('MemoryError','',l); if(typeof n==='number'||typeof n==='boolean'){ const k=Math.max(0,+n); if(k*(typeof seq==='string'?seq.length:seq.a.length)>1e6) throw erro('MemoryError','',l);
           return typeof seq==='string'?seq.repeat(k):new Lista([].concat(...Array(k).fill(seq.a))); }
         throw erro('TypeError',`can't multiply sequence by non-int of type '${tipo(n)}'`,l); } }
-    if(op==='%'&&typeof a==='string') throw erro('TypeError','not all arguments converted during string formatting',l);
+    if(op==='%'&&typeof a==='string'){ if(/%[-+ #0]*(\d+|\*)?(\.\d+)?[sdifrxXoeEgGc]/.test(a)) throw erro('NotImplementedError','Formatar texto com % ainda não existe no Python do site',l); throw erro('TypeError','not all arguments converted during string formatting',l); }
     throw sem(); }
-  function seguro(op,x,y){ if(op==='//'||op==='%') return true; const r=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='**'?(y<0?0:Math.pow(x,y)):0; return Number.isSafeInteger(r); }
+  function seguro(op,x,y){ if(op==='//'||op==='%') return Math.abs(x)<=4503599627370496&&Math.abs(y)<=4503599627370496; const r=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='**'?(y<0?0:Math.pow(x,y)):0; return Number.isSafeInteger(r); }
   function grande(op,A,Bb,l){ const Z=ZERO;
     switch(op){ case '+': return curto(A+Bb); case '-': return curto(A-Bb); case '*': return curto(A*Bb);
       case '//': { if(Bb===Z) throw erro('ZeroDivisionError','integer division or modulo by zero',l); let q=A/Bb; if(A%Bb!==Z&&((A<Z)!==(Bb<Z))) q-=B(1); return curto(q); }
       case '%': { if(Bb===Z) throw erro('ZeroDivisionError','integer modulo by zero',l); let r=A%Bb; if(r!==Z&&((r<Z)!==(Bb<Z))) r+=Bb; return curto(r); }
-      case '**': { if(Bb<Z){ if(A===Z) throw erro('ZeroDivisionError','zero to a negative power',l); return new Flt(Math.pow(Number(A),Number(Bb))); }
+      case '**': { if(Bb<Z){ if(A===Z) throw erro('ZeroDivisionError','0.0 cannot be raised to a negative power',l); return new Flt(Math.pow(Number(A),Number(Bb))); }
         const bits=Math.abs(Number(A))<=1?1:Number(Bb)*Math.log2(Math.abs(Number(A))); if(bits>300000) throw erro('MemoryError','',l); return curto(A**Bb); } }
     throw erro('TypeError',`unsupported operand type(s) for ${op}: 'int' and 'int'`,l); }
   /* ---- 4. Funções prontas ---- */
-  const nomes={}; const def=(n,fn,kw)=>{ nomes[n]=new Nativa(n,fn,kw); };
+  const nomes=Object.create(null); const def=(n,fn,kw)=>{ nomes[n]=new Nativa(n,fn,kw); };
   const conf=(n,args,min,max,l)=>{ if(args.length>=min&&args.length<=max) return; if(max===1&&min===1) throw erro('TypeError',`${n}() takes exactly one argument (${args.length} given)`,l);
     throw erro('TypeError',args.length<min?`${n}() missing required argument`:max===0?`${n}() takes no arguments (${args.length} given)`:`${n}() takes at most ${max} argument${max>1?'s':''} (${args.length} given)`,l); };
   function inteiro(v,l){ if(typeof v==='number'||typeof v==='boolean') return +v; if(typeof v==='bigint') return v; if(v instanceof Flt){ if(!isFinite(v.v)) throw erro(v.v!==v.v?'ValueError':'OverflowError',v.v!==v.v?'cannot convert float NaN to integer':'cannot convert float infinity to integer',l); const t=Math.trunc(v.v); return Number.isSafeInteger(t)||!BIG?t:curto(B(t)); }
@@ -2196,60 +2239,236 @@ const PY=(function(){
   function itera(v,l){ if(typeof v==='string') return [...v]; if(v instanceof Lista) return v.a; if(v instanceof Faixa){ const out=[]; const n=tamFaixa(v); if(n>1e6) throw erro('MemoryError','',l); for(let k=0;k<n;k++) out.push(v.i+k*v.p); return out; }
     throw erro('TypeError',`'${tipo(v)}' object is not iterable`,l); }
   const inteiroN=(v,l)=>Number(inteiro(v,l));
+  // número inteiro de verdade (como o __index__ do Python): texto e float não servem
+  function indice(v,l){ if(typeof v==='number'||typeof v==='boolean') return +v; if(typeof v==='bigint') return Number(v); throw erro('TypeError',`'${tipo(v)}' object cannot be interpreted as an integer`,l); }
+  const real1=(v,l)=>{ if(!éNum(v)) throw erro('TypeError',`must be real number, not ${tipo(v)}`,l); return num(v); };
+  function paraInt(x,l){ if(x!==x) throw erro('ValueError','cannot convert float NaN to integer',l); if(!isFinite(x)) throw erro('OverflowError','cannot convert float infinity to integer',l); return Number.isSafeInteger(x)||!BIG?x+0:curto(B(x)); }
+  /* Arredondar como o Python: a conta é feita no valor exato guardado no computador, e o empate (…5 exato) vai para o número par.
+     x*2^(n+1) ser ímpar e inteiro quer dizer que x tem um 5 exato na casa n+1 (empate). */
+  function arred(x,n){ if(!isFinite(x)||x===0) return x; const neg=x<0, ax=Math.abs(x); let r;
+    if(n>=0){ if(ax>=4503599627370496||n>100) return x; let s; try{ s=ax.toFixed(n); }catch(_){ return x; }
+      const y=ax*Math.pow(2,n+1); if(Number.isInteger(y)&&y%2===1){ const u=+s[s.length-1]; if(u%2===1) s=s.slice(0,-1)+(u-1); } r=Number(s); }
+    else { const Q=Math.pow(10,-n); if(!(Q<2*ax)) r=0; else { const resto=ax%Q; r=ax-resto; if(2*resto>Q||(2*resto===Q&&(r/Q)%2===1)) r+=Q; } }
+    return neg?-r:r; }
+  function arredInt(x,n){ if(n>=0) return x;
+    if(typeof x==='bigint'){ if(-n>100000) return 0; const Q=B(10)**B(-n), neg=x<ZERO, ax=neg?-x:x, resto=ax%Q; let r=ax-resto; const d=resto*B(2); if(d>Q||(d===Q&&(r/Q)%B(2)!==ZERO)) r+=Q; return curto(neg?-r:r); }
+    const neg=x<0, ax=Math.abs(x), Q=Math.pow(10,-n); if(!(Q<2*ax)) return 0;
+    const resto=ax%Q; let r=ax-resto; if(2*resto>Q||(2*resto===Q&&(r/Q)%2===1)) r+=Q; r=neg?-r:r; return Number.isSafeInteger(r)||!BIG?r:curto(B(r)); }
+  /* format(), f-string com dois-pontos e .format(): [[preenche]alinha][sinal][z][#][0][largura][, ou _][.precisão][tipo], como no Python */
+  function fixo(x,d){ const neg=x<0||(x===0&&1/x<0), ax=Math.abs(x); let s;
+    if(ax>=1e21) s=(BIG?BigInt(ax).toString():String(ax))+(d>0?'.'+'0'.repeat(d):'');
+    else { const dd=Math.min(d,100); try{ s=ax.toFixed(dd); }catch(_){ s=ax.toFixed(20)+'0'.repeat(dd-20); }
+      if(d>dd) s+='0'.repeat(d-dd);
+      const y=ax*Math.pow(2,dd+1); if(d===dd&&Number.isInteger(y)&&y%2===1){ const u=+s[s.length-1]; if(u%2===1) s=s.slice(0,-1)+(u-1); } }
+    return (neg?'-':'')+s; }
+  function expo(ax,p){ if(ax===0) return [p>0?'0.'+'0'.repeat(p):'0',0];
+    const pp=Math.min(p,100); let s; try{ s=ax.toExponential(pp); }catch(_){ s=ax.toExponential(20); }
+    const k=s.indexOf('e'); let m=s.slice(0,k); const e=+s.slice(k+1), e0=+ax.toExponential().split('e')[1], d=pp-e0;
+    let emp=false; if(d>=0){ const y=ax*Math.pow(2,d+1); emp=Number.isInteger(y)&&y%2===1; } else { const Q=Math.pow(10,-d); emp=Number.isInteger(ax)&&ax<9007199254740992&&2*(ax%Q)===Q; }
+    if(emp){ const dg=m.replace('.',''), u=+dg[dg.length-1]; if(u%2===1&&!/^10*$/.test(dg)) m=m.slice(0,-1)+(u-1); }
+    if(p>pp) m+=(m.indexOf('.')<0?'.':'')+'0'.repeat(p-pp);
+    return [m,e]; }
+  const expoTxt=e=>'e'+(e<0?'-':'+')+(Math.abs(e)<10?'0':'')+Math.abs(e);
+  function geral(ax,p,alt,semTipo){ if(p===0) p=1;
+    if(ax===0){ let s=alt?(p>1?'0.'+'0'.repeat(p-1):'0.'):'0'; if(semTipo&&s.indexOf('.')<0) s+='.0'; return s; }
+    const r=expo(ax,p-1), e=r[1];
+    if(e>=-4&&e<(semTipo?p-1:p)){ let s=fixo(ax,p-1-e); if(!alt&&s.indexOf('.')>=0) s=s.replace(/0+$/,'').replace(/\.$/,''); if(semTipo&&s.indexOf('.')<0) s+='.0'; return s; }
+    let m=r[0]; if(!alt&&m.indexOf('.')>=0) m=m.replace(/0+$/,'').replace(/\.$/,''); if(alt&&m.indexOf('.')<0) m+='.';
+    return m+expoTxt(e); }
+  function agrupa(s,n,sep){ let r=''; for(let i=0;i<s.length;i++){ if(i&&(s.length-i)%n===0) r+=sep; r+=s[i]; } return r; }
+  function formata(v,fmt,l){ if(!fmt) return str(v);
+    const T=tipo(v);
+    if(!(éNum(v)||typeof v==='string')) throw erro('TypeError',`unsupported format string passed to ${T}.__format__`,l);
+    const m=/^(?:([\s\S])?([<>=^]))?([-+ ])?(z)?(#)?(0)?(\d+)?([,_])?(?:\.(\d+))?([bcdeEfFgGnosxX%])?$/.exec(fmt);
+    if(!m) throw erro('ValueError',`Invalid format specifier '${fmt}' for object of type '${T}'`,l);
+    let fill=m[1], al=m[2]; const sinal=m[3], z=m[4], alt=m[5], larg=m[7]?+m[7]:0, grupo=m[8], prec=m[9]!==undefined?+m[9]:null, t=m[10]||'';
+    if(m[6]&&!al){ fill='0'; al=typeof v==='string'?'<':'='; } if(fill===undefined) fill=' ';
+    let pre='', corpo;
+    if(typeof v==='string'){
+      if(t&&t!=='s') throw erro('ValueError',`Unknown format code '${t}' for object of type 'str'`,l);
+      if(sinal) throw erro('ValueError','Sign not allowed in string format specifier',l);
+      if(alt) throw erro('ValueError','Alternate form (#) not allowed in string format specifier',l);
+      if(al==='=') throw erro('ValueError',"'=' alignment not allowed in string format specifier",l);
+      if(grupo) throw erro('ValueError',`Cannot specify '${grupo}' with 's'.`,l);
+      corpo=prec!==null?[...v].slice(0,prec).join(''):v; al=al||'<'; }
+    else { let neg;
+      if(!(v instanceof Flt)&&(t===''||'bcdoxXn'.indexOf(t)>=0)){
+        if(prec!==null) throw erro('ValueError','Precision not allowed in integer format specifier',l);
+        let x=typeof v==='bigint'?v:+v; neg=x<0; if(neg) x=-x;
+        if(t==='c'){ if(sinal) throw erro('ValueError',"Sign not allowed with integer format specifier 'c'",l); if(x>1114111) throw erro('OverflowError','%c arg not in range(0x110000)',l); corpo=String.fromCodePoint(Number(x)); }
+        else { const base=t==='b'?2:t==='o'?8:t==='x'||t==='X'?16:10; corpo=x.toString(base); if(t==='X') corpo=corpo.toUpperCase(); if(alt&&base!==10) pre='0'+t;
+          if(grupo){ if(base!==10&&grupo===',') throw erro('ValueError',`Cannot specify ',' with '${t}'.`,l); corpo=agrupa(corpo,base===10?3:4,grupo); } } }
+      else if(t===''||'eEfFgGn%'.indexOf(t)>=0){
+        const x=num(v); if(typeof v==='bigint'&&!isFinite(x)) throw erro('OverflowError','int too large to convert to float',l);
+        neg=x<0||(x===0&&1/x<0&&!z); const ax=Math.abs(x);
+        if(!isFinite(ax)) corpo=(ax!==ax?'nan':'inf')+(t==='%'?'%':'');
+        else if(t===''&&prec===null) corpo=reprF(ax);
+        else if(t==='f'||t==='F') corpo=fixo(ax,prec===null?6:prec);
+        else if(t==='%') corpo=fixo(ax*100,prec===null?6:prec)+'%';
+        else if(t==='e'||t==='E'){ const p=prec===null?6:prec, r=expo(ax,p); corpo=r[0]+(alt&&p===0?'.':'')+expoTxt(r[1]); }
+        else corpo=geral(ax,prec===null?6:prec,!!alt,t==='');
+        if(t==='E'||t==='F'||t==='G') corpo=corpo.toUpperCase();
+        if(grupo){ const k=corpo.search(/[^0-9]/); corpo=agrupa(k<0?corpo:corpo.slice(0,k),3,grupo)+(k<0?'':corpo.slice(k)); } }
+      else throw erro('ValueError',`Unknown format code '${t}' for object of type '${T}'`,l);
+      pre=(neg?'-':sinal==='+'?'+':sinal===' '?' ':'')+pre; }
+    let out=pre+corpo; const falta=larg-[...out].length;
+    if(falta>0){ al=al||'>'; if(al==='<') out+=fill.repeat(falta); else if(al==='>') out=fill.repeat(falta)+out; else if(al==='=') out=pre+fill.repeat(falta)+corpo; else { const e=Math.floor(falta/2); out=fill.repeat(e)+out+fill.repeat(falta-e); } }
+    return out; }
+  // "texto {} e {nome}".format(...)
+  function strFormat(o,args,kws,l){ let out='', i=0, auto=0, modo=null;
+    while(i<o.length){ const c=o[i];
+      if(c==='{'){ if(o[i+1]==='{'){ out+='{'; i+=2; continue; }
+        const j=o.indexOf('}',i); if(j<0) throw erro('ValueError',"Single '{' encountered in format string",l);
+        let campo=o.slice(i+1,j), conv='', spec='';
+        if(campo.indexOf('{')>=0) throw erro('NotImplementedError','Formato com { } dentro de outro { } ainda não existe no Python do site',l);
+        const dp=campo.indexOf(':'); if(dp>=0){ spec=campo.slice(dp+1); campo=campo.slice(0,dp); }
+        const ex=campo.indexOf('!'); if(ex>=0){ conv=campo.slice(ex+1); campo=campo.slice(0,ex); if(!/^[rsa]$/.test(conv)) throw erro('ValueError',conv?`Unknown conversion specifier ${conv}`:'end of string while looking for conversion specifier',l); }
+        let v;
+        if(campo===''){ if(modo==='num') throw erro('ValueError','cannot switch from manual field specification to automatic field numbering',l); modo='auto'; if(auto>=args.length) throw erro('IndexError',`Replacement index ${auto} out of range for positional args tuple`,l); v=args[auto++]; }
+        else if(/^\d+$/.test(campo)){ if(modo==='auto') throw erro('ValueError','cannot switch from automatic field numbering to manual field specification',l); modo='num'; const k=+campo; if(k>=args.length) throw erro('IndexError',`Replacement index ${k} out of range for positional args tuple`,l); v=args[k]; }
+        else { if(!/^[A-Za-z_\u00c0-\uffff][\w\u00c0-\uffff]*$/.test(campo)) throw erro('NotImplementedError',`Esse jeito de escrever {${campo}} ainda não existe no Python do site`,l); if(!tem1(kws,campo)) throw erro('KeyError',repr(campo),l); v=kws[campo]; }
+        if(conv==='r'||conv==='a') v=repr(v); else if(conv==='s') v=str(v);
+        out+=formata(v,spec,l); i=j+1; continue; }
+      if(c==='}'){ if(o[i+1]==='}'){ out+='}'; i+=2; continue; } throw erro('ValueError',"Single '}' encountered in format string",l); }
+      out+=c; i++; }
+    return out; }
+  // fatia [a:b:c] como o slice.indices do Python
+  function fatia(n,v,l){ const ix=x=>{ if(x===null) return null; if(typeof x==='bigint') return x<ZERO?-Infinity:Infinity; if(typeof x==='number'||typeof x==='boolean') return +x; throw erro('TypeError','slice indices must be integers or None or have an __index__ method',l); };
+    let a=ix(v[0]), b=ix(v[1]), c=ix(v[2]); if(c===null) c=1; if(c===0) throw erro('ValueError','slice step cannot be zero',l);
+    if(c>0){ a=a===null?0:a<0?Math.max(0,a+n):Math.min(a,n); b=b===null?n:b<0?Math.max(0,b+n):Math.min(b,n); }
+    else { a=a===null?n-1:a<0?Math.max(-1,a+n):Math.min(a,n-1); b=b===null?-1:b<0?Math.max(-1,b+n):Math.min(b,n-1); }
+    return [a,b,c]; }
+  // // e % com float, como o float_divmod do Python
+  function divmodF(x,y){ let m=x%y, d=(x-m)/y;
+    if(m){ if((y<0)!==(m<0)){ m+=y; d-=1; } } else m=(y<0||1/y<0)?-0:0;
+    let q; if(d){ q=Math.floor(d); if(d-q>0.5) q+=1; } else { const t=x/y; q=(t<0||1/t<0)?-0:0; }
+    return [q,m]; }
+  // random.randrange do Python 3.13 (o randint(a, b) é randrange(a, b+1))
+  function sorteia(a,l,ctx){ const ini=indice(a[0],l);
+    if(a.length<2||a[1]===null){ if(ini>0){ ctx.cont.sorteio++; return Math.floor(Math.random()*ini); } throw erro('ValueError','empty range for randrange()',l); }
+    const fimV=indice(a[1],l), larg=fimV-ini, p=a.length>2?indice(a[2],l):1;
+    if(p===1){ if(larg>0){ ctx.cont.sorteio++; return ini+Math.floor(Math.random()*larg); } throw erro('ValueError',`empty range in randrange(${str(a[0])}, ${str(a[1])})`,l); }
+    if(p===0) throw erro('ValueError','zero step for randrange()',l);
+    const n=p>0?Math.floor((larg+p-1)/p):Math.floor((larg+p+1)/p); if(n<=0) throw erro('ValueError',`empty range in randrange(${str(a[0])}, ${str(a[1])}, ${str(a[2])})`,l);
+    ctx.cont.sorteio++; return ini+p*Math.floor(Math.random()*n); }
+  function modulo(m,l){ if(!tem1(MODULOS,m)){ if(SUG.stdlib.indexOf(m)>=0) throw erro('NotImplementedError',`O módulo ${m} ainda não existe no Python do site`,l); throw erro('ModuleNotFoundError',`No module named '${m}'`,l); } return new Modulo(m,MODULOS[m]()); }
+  const TIPOS=Object.create(null);
+  function classe(n){ const c=nomes[n]; return c&&c.classe===n?c:(TIPOS[n]||(TIPOS[n]=new Tipo(n))); }
+  // sort e sorted com key= e reverse=
+  async function ordenaKw(xs,kw,l,ctx){ kw=kw||{}; for(const k in kw) if(k!=='key'&&k!=='reverse'){ const s=parecido(k,['key','reverse']); throw erro('TypeError',`sort() got an unexpected keyword argument '${k}'`+(s?`. Did you mean '${s}'?`:''),l); }
+    const rev=kw.reverse!==undefined&&verdade(kw.reverse), f=kw.key!==undefined&&kw.key!==null?kw.key:null;
+    let ks=xs; if(f){ ks=[]; for(const x of xs) ks.push(await ctx.chama(f,[x],l)); }
+    const idx=xs.map((_,i)=>i); idx.sort((i,j)=>{ const a=ks[i], b=ks[j]; return menor(a,b,'<',l)?(rev?1:-1):menor(b,a,'<',l)?(rev?-1:1):0; });
+    const out=idx.map(i=>xs[i]); for(let i=0;i<out.length;i++) xs[i]=out[i]; }
   def('int',(a,l)=>{ conf('int',a,0,1,l); return a.length?inteiro(a[0],l):0; });
   def('float',(a,l)=>{ conf('float',a,0,1,l); return a.length?real(a[0],l):new Flt(0); });
   def('str',(a,l)=>{ conf('str',a,0,1,l); return a.length?str(a[0]):''; });
   def('bool',(a,l)=>{ conf('bool',a,0,1,l); return a.length?verdade(a[0]):false; });
   def('len',(a,l)=>{ conf('len',a,1,1,l); const v=a[0]; if(typeof v==='string') return [...v].length; if(v instanceof Lista) return v.a.length; if(v instanceof Faixa) return tamFaixa(v); throw erro('TypeError',`object of type '${tipo(v)}' has no len()`,l); });
   def('abs',(a,l)=>{ conf('abs',a,1,1,l); if(!éNum(a[0])) throw erro('TypeError',`bad operand type for abs(): '${tipo(a[0])}'`,l); if(typeof a[0]==='bigint') return a[0]<ZERO?-a[0]:a[0]; return mkNum(Math.abs(num(a[0])),a[0] instanceof Flt); });
-  def('round',(a,l)=>{ conf('round',a,1,2,l); if(!éNum(a[0])) throw erro('TypeError',`type ${tipo(a[0])} doesn't define __round__ method`,l); const x=num(a[0]);
-    if(typeof a[0]==='bigint') return a[0]; if(a.length<2||a[1]===null){ let r=Math.round(x); if(Math.abs(x%1)===0.5) r=2*Math.round(x/2); return r; }
-    const n=inteiroN(a[1],l); if(!(a[0] instanceof Flt)) return x; return new Flt(Number(x.toFixed(Math.max(0,Math.min(20,n))))); });
-  const minmax=(n,cmp)=>(a,l)=>{ const xs=a.length===1?itera(a[0],l):a; if(!xs.length) throw erro('ValueError',`${n}() iterable argument is empty`,l); let m=xs[0]; for(const x of xs.slice(1)) if(cmp(x,m,l)) m=x; return m; };
-  def('min',minmax('min',(x,m,l)=>menor(x,m,'<',l))); def('max',minmax('max',(x,m,l)=>menor(m,x,'<',l)));
+  def('round',(a,l)=>{ conf('round',a,1,2,l); const v=a[0]; if(!éNum(v)) throw erro('TypeError',`type ${tipo(v)} doesn't define __round__ method`,l);
+    const semN=a.length<2||a[1]===null, n=semN?0:indice(a[1],l);
+    if(!(v instanceof Flt)){ const x=typeof v==='boolean'?+v:v; return semN?x:arredInt(x,n); }
+    const x=v.v; if(!semN) return new Flt(arred(x,n));
+    if(x!==x) throw erro('ValueError','cannot convert float NaN to integer',l); if(!isFinite(x)) throw erro('OverflowError','cannot convert float infinity to integer',l);
+    let r=Math.round(x); if(Math.abs(x%1)===0.5) r=2*Math.round(x/2); r+=0; return Number.isSafeInteger(r)||!BIG?r:curto(B(r)); });
+  const minmax=(n,cmp)=>(a,l)=>{ if(!a.length) throw erro('TypeError',`${n} expected at least 1 argument, got 0`,l); const xs=a.length===1?itera(a[0],l):a; if(!xs.length) throw erro('ValueError',`${n}() iterable argument is empty`,l); let m=xs[0]; for(const x of xs.slice(1)) if(cmp(x,m,l)) m=x; return m; };
+  def('min',minmax('min',(x,m,l)=>menor(x,m,'<',l))); def('max',minmax('max',(x,m,l)=>menor(m,x,'>',l,true)));
   def('sum',(a,l)=>{ conf('sum',a,1,2,l); let t=a.length>1?a[1]:0; for(const x of itera(a[0],l)) t=opera('+',t,x,l); return t; });
-  def('range',(a,l)=>{ conf('range',a,1,3,l); const v=a.map(x=>{ if(typeof x==='bigint') throw erro('OverflowError','Python int too large to convert to C ssize_t',l); if(!(typeof x==='number'||typeof x==='boolean')) throw erro('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`,l); return +x; });
+  def('range',(a,l)=>{ if(!a.length||a.length>3) throw erro('TypeError',a.length?`range expected at most 3 arguments, got ${a.length}`:'range expected at least 1 argument, got 0',l); const v=a.map(x=>{ if(typeof x==='bigint') throw erro('OverflowError','Python int too large to convert to C ssize_t',l); if(!(typeof x==='number'||typeof x==='boolean')) throw erro('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`,l); return +x; });
     if(v.length===1) return new Faixa(0,v[0],1); if(v[2]===0) throw erro('ValueError','range() arg 3 must not be zero',l); return new Faixa(v[0],v[1],v.length>2?v[2]:1); });
   def('list',(a,l)=>{ conf('list',a,0,1,l); return new Lista(a.length?itera(a[0],l).slice():[]); });
-  def('type',(a,l)=>{ conf('type',a,1,1,l); return new Tipo(tipo(a[0])); });
-  def('sorted',(a,l)=>{ conf('sorted',a,1,1,l); const xs=itera(a[0],l).slice(); return new Lista(ordena(xs,l)); });
+  def('type',(a,l)=>{ if(a.length!==1) throw erro('TypeError','type() takes 1 or 3 arguments',l); return classe(tipo(a[0])); });
+  def('sorted',async(a,l,ctx,kw)=>{ if(a.length!==1) throw erro('TypeError',`sorted expected 1 argument, got ${a.length}`,l); const xs=itera(a[0],l).slice(); await ordenaKw(xs,kw,l,ctx); return new Lista(xs); },true);
   def('reversed',(a,l)=>{ conf('reversed',a,1,1,l); return new Lista(itera(a[0],l).slice().reverse()); });
-  def('chr',(a,l)=>{ conf('chr',a,1,1,l); const c=inteiroN(a[0],l); if(!(c>=0&&c<=0x10ffff)) throw erro('ValueError','chr() arg not in range(0x110000)',l); return String.fromCodePoint(c); });
+  def('chr',(a,l)=>{ conf('chr',a,1,1,l); const c=indice(a[0],l); if(!(c>=0&&c<=0x10ffff)) throw erro('ValueError','chr() arg not in range(0x110000)',l); return String.fromCodePoint(c); });
   def('ord',(a,l)=>{ conf('ord',a,1,1,l); if(typeof a[0]!=='string'||[...a[0]].length!==1) throw erro('TypeError','ord() expected a character',l); return a[0].codePointAt(0); });
+  def('isinstance',(a,l)=>{ if(a.length!==2) throw erro('TypeError',`isinstance expected 2 arguments, got ${a.length}`,l); const c=a[1], n=c instanceof Nativa&&c.classe?c.classe:c instanceof Tipo?c.nome:null;
+    if(!n) throw erro('TypeError','isinstance() arg 2 must be a type, a tuple of types, or a union',l); const t=tipo(a[0]); return t===n||(n==='int'&&t==='bool'); });
+  def('pow',(a,l)=>{ if(a.length<2||a.length>3) throw erro('TypeError',a.length<2?`pow() missing required argument '${a.length?'exp':'base'}' (pos ${a.length+1})`:`pow() takes at most 3 arguments (${a.length} given)`,l);
+    if(a.length===2||a[2]===null) return opera('**',a[0],a[1],l);
+    if(!a.every(x=>typeof x==='number'||typeof x==='boolean'||typeof x==='bigint')) throw erro('TypeError','pow() 3rd argument not allowed unless all arguments are integers',l);
+    if(!BIG) throw erro('NotImplementedError','pow com três números ainda não existe neste navegador',l);
+    let b=B(a[0]), e=B(a[1]); const m=B(a[2]); if(m===ZERO) throw erro('ValueError','pow() 3rd argument cannot be 0',l);
+    if(e<ZERO) throw erro('NotImplementedError','pow com expoente negativo e módulo ainda não existe no Python do site',l);
+    const md=x=>((x%m)+m)%m; let r=md(B(1)); b=md(b); while(e>ZERO){ if(e%B(2)===B(1)) r=md(r*b); b=md(b*b); e/=B(2); } return curto(r); });
+  def('map',async(a,l,ctx)=>{ if(a.length<2) throw erro('TypeError','map() must have at least two arguments.',l); const f=a[0], ls=a.slice(1).map(x=>itera(x,l)), n=Math.min(...ls.map(x=>x.length)), out=[];
+    for(let i=0;i<n;i++) out.push(await ctx.chama(f,ls.map(x=>x[i]),l)); return new Lista(out); });
+  def('format',(a,l)=>{ if(a.length<1||a.length>2) throw erro('TypeError',a.length?`format expected at most 2 arguments, got ${a.length}`:"format() missing required argument 'value' (pos 1)",l); if(a.length>1&&typeof a[1]!=='string') throw erro('TypeError',`format() argument 2 must be str, not ${tipo(a[1])}`,l); return formata(a[0],a.length>1?a[1]:'',l); });
+  ['exit','quit'].forEach(n=>def(n,(a,l)=>{ if(a.length>1) throw erro('TypeError',`Quitter.__call__() takes from 1 to 2 positional arguments but ${a.length+1} were given`,l); throw erro('Saida',a.length&&typeof a[0]==='string'?a[0]:'',l); }));
+  ['int','float','str','bool','list','range','type'].forEach(n=>{ nomes[n].classe=n; });
   function ordena(xs,l){ return xs.sort((x,y)=>menor(x,y,'<',l)?-1:menor(y,x,'<',l)?1:0); }
   const MODULOS={
-    random:()=>({ randint:new Nativa('randint',(a,l,ctx)=>{ conf('randint',a,2,2,l); const x=inteiroN(a[0],l), y=inteiroN(a[1],l); if(y<x) throw erro('ValueError',`empty range in randrange(${x}, ${y+1})`,l); ctx.cont.sorteio++; return x+Math.floor(Math.random()*(y-x+1)); }),
-      choice:new Nativa('choice',(a,l,ctx)=>{ conf('choice',a,1,1,l); const xs=itera(a[0],l); if(!xs.length) throw erro('IndexError','Cannot choose from an empty sequence',l); ctx.cont.sorteio++; return xs[Math.floor(Math.random()*xs.length)]; }),
+    random:()=>({ randint:new Nativa('randint',(a,l,ctx)=>{ if(a.length!==2) throw erro('TypeError',a.length>2?`Random.randint() takes 3 positional arguments but ${a.length+1} were given`:a.length?"Random.randint() missing 1 required positional argument: 'b'":"Random.randint() missing 2 required positional arguments: 'a' and 'b'",l); return sorteia([a[0],opera('+',a[1],1,l)],l,ctx); }),
+      randrange:new Nativa('randrange',(a,l,ctx)=>{ if(!a.length||a.length>3) throw erro('TypeError',a.length?`Random.randrange() takes from 2 to 4 positional arguments but ${a.length+1} were given`:"Random.randrange() missing 1 required positional argument: 'start'",l); return sorteia(a,l,ctx); }),
+      choice:new Nativa('choice',(a,l,ctx)=>{ conf('choice',a,1,1,l); const s=a[0]; if(!(typeof s==='string'||s instanceof Lista||s instanceof Faixa)) throw erro('TypeError',`object of type '${tipo(s)}' has no len()`,l); const xs=itera(s,l); if(!xs.length) throw erro('IndexError','Cannot choose from an empty sequence',l); ctx.cont.sorteio++; return xs[Math.floor(Math.random()*xs.length)]; }),
       random:new Nativa('random',(a,l,ctx)=>{ conf('random',a,0,0,l); ctx.cont.sorteio++; return new Flt(Math.random()); }),
       shuffle:new Nativa('shuffle',(a,l,ctx)=>{ conf('shuffle',a,1,1,l); if(!(a[0] instanceof Lista)) throw erro('TypeError',`'${tipo(a[0])}' object is not a list`,l); const xs=a[0].a; for(let i=xs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [xs[i],xs[j]]=[xs[j],xs[i]]; } ctx.cont.sorteio++; return null; }) }),
     math:()=>({ pi:new Flt(Math.PI), e:new Flt(Math.E),
       sqrt:new Nativa('sqrt',(a,l)=>{ conf('sqrt',a,1,1,l); if(!éNum(a[0])) throw erro('TypeError',`must be real number, not ${tipo(a[0])}`,l); if(num(a[0])<0) throw erro('ValueError','math domain error',l); return new Flt(Math.sqrt(num(a[0]))); }),
-      floor:new Nativa('floor',(a,l)=>{ conf('floor',a,1,1,l); return Math.floor(num(a[0])); }), ceil:new Nativa('ceil',(a,l)=>{ conf('ceil',a,1,1,l); return Math.ceil(num(a[0])); }) }),
-    time:()=>({ sleep:new Nativa('sleep',async(a,l)=>{ conf('sleep',a,1,1,l); const s=Math.min(3,Math.max(0,num(a[0]))); await new Promise(r=>setTimeout(r,s*1000)); return null; }) })
+      floor:new Nativa('floor',(a,l)=>{ conf('floor',a,1,1,l); if(éInt(a[0])) return typeof a[0]==='boolean'?+a[0]:a[0]; return paraInt(Math.floor(real1(a[0],l)),l); }),
+      ceil:new Nativa('ceil',(a,l)=>{ conf('ceil',a,1,1,l); if(éInt(a[0])) return typeof a[0]==='boolean'?+a[0]:a[0]; return paraInt(Math.ceil(real1(a[0],l)),l); }),
+      pow:new Nativa('pow',(a,l)=>{ if(a.length!==2) throw erro('TypeError',`pow expected 2 arguments, got ${a.length}`,l); const x=real1(a[0],l), y=real1(a[1],l); if(x===0&&y<0) throw erro('ValueError','math domain error',l);
+        const r=Math.pow(x,y); if(r!==r&&x===x&&y===y) throw erro('ValueError','math domain error',l); if(!isFinite(r)&&isFinite(x)&&isFinite(y)) throw erro('OverflowError','math range error',l); return new Flt(r); }) }),
+    time:()=>({ sleep:new Nativa('sleep',async(a,l)=>{ conf('sleep',a,1,1,l); const s=Math.min(3,Math.max(0,num(a[0]))); await new Promise(r=>setTimeout(r,s*1000)); return null; }),
+      time:new Nativa('time',(a,l)=>{ conf('time',a,0,0,l); return new Flt(Date.now()/1000); }) })
   };
   function metodo(o,n,l){
-    const tem=(fn)=>new Nativa(n,fn);
-    if(typeof o==='string'){ const M={ upper:()=>o.toUpperCase(), lower:()=>o.toLowerCase(), strip:()=>o.trim(), lstrip:()=>o.replace(/^\s+/,''), rstrip:()=>o.replace(/\s+$/,''),
+    const tem=(fn,kw)=>new Nativa(n,fn,kw,tipo(o)+'.'+n);
+    if(o instanceof Nativa&&(o.classe==='str'||o.classe==='list')&&SUG.dirs[o.classe].indexOf(n)>=0){ const c=o.classe;   // str.lower, list.append...
+      return new Nativa(n,async(a,l2,ctx,kw)=>{ if(!a.length) throw erro('TypeError',`unbound method ${c}.${n}() needs an argument`,l2); if(tipo(a[0])!==c) throw erro('TypeError',`descriptor '${n}' for '${c}' objects doesn't apply to a '${tipo(a[0])}' object`,l2); return ctx.chama(metodo(a[0],n,l2),a.slice(1),l2,kw); },true,c+'.'+n); }
+    if(typeof o==='string'){
+      const M={ upper:()=>o.toUpperCase(), lower:()=>o.toLowerCase(), casefold:()=>o.toLowerCase(), swapcase:()=>[...o].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join(''),
         capitalize:()=>o.charAt(0).toUpperCase()+o.slice(1).toLowerCase(), title:()=>o.toLowerCase().replace(/(^|[^a-zà-ÿ])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()),
-        isdigit:()=>o.length>0&&/^\d+$/.test(o), isalpha:()=>o.length>0&&/^[A-Za-zÀ-ÿ]+$/.test(o), isupper:()=>/[A-ZÀ-Þ]/.test(o)&&o===o.toUpperCase(), islower:()=>/[a-zß-ÿ]/.test(o)&&o===o.toLowerCase() };
-      if(M[n]) return tem((a,l2)=>{ conf(n,a,0,0,l2); return M[n](); });
-      if(n==='replace') return tem((a,l2)=>{ conf(n,a,2,2,l2); return o.split(str(a[0])).join(str(a[1])); });
-      if(n==='split') return tem((a,l2)=>{ conf(n,a,0,1,l2); return new Lista(a.length&&a[0]!==null?o.split(str(a[0])):o.trim().split(/\s+/).filter(Boolean)); });
-      if(n==='join') return tem((a,l2)=>{ conf(n,a,1,1,l2); const xs=itera(a[0],l2); xs.forEach(x=>{ if(typeof x!=='string') throw erro('TypeError',`sequence item 0: expected str instance, ${tipo(x)} found`,l2); }); return xs.join(o); });
-      if(n==='startswith'||n==='endswith') return tem((a,l2)=>{ conf(n,a,1,1,l2); return n==='startswith'?o.startsWith(str(a[0])):o.endsWith(str(a[0])); });
-      if(n==='count') return tem((a,l2)=>{ conf(n,a,1,1,l2); const s=str(a[0]); return s?o.split(s).length-1:o.length+1; });
-      if(n==='find') return tem((a,l2)=>{ conf(n,a,1,1,l2); return o.indexOf(str(a[0])); });
+        isdigit:()=>o.length>0&&/^\d+$/.test(o), isnumeric:()=>o.length>0&&/^\d+$/.test(o), isdecimal:()=>o.length>0&&/^\d+$/.test(o),
+        isalpha:()=>o.length>0&&[...o].every(c=>c!=='_'&&letra(c,false)), isalnum:()=>o.length>0&&[...o].every(c=>/[0-9]/.test(c)||(c!=='_'&&letra(c,false))), isspace:()=>o.length>0&&/^\s+$/.test(o),
+        isupper:()=>/[A-ZÀ-Þ]/.test(o)&&o===o.toUpperCase(), islower:()=>/[a-zß-ÿ]/.test(o)&&o===o.toLowerCase() };
+      if(tem1(M,n)) return tem((a,l2)=>{ if(a.length) throw erro('TypeError',`str.${n}() takes no arguments (${a.length} given)`,l2); return M[n](); });
+      if(n==='strip'||n==='lstrip'||n==='rstrip') return tem((a,l2)=>{ if(a.length>1) throw erro('TypeError',`${n} expected at most 1 argument, got ${a.length}`,l2); const c=a.length?a[0]:null; if(c!==null&&typeof c!=='string') throw erro('TypeError',`${n} arg must be None or str`,l2);
+        const xs=[...o], sai=c===null?(ch=>/\s/.test(ch)):(ch=>c.indexOf(ch)>=0); let i=0, j=xs.length; if(n!=='rstrip') while(i<j&&sai(xs[i])) i++; if(n!=='lstrip') while(j>i&&sai(xs[j-1])) j--; return xs.slice(i,j).join(''); });
+      if(n==='replace') return tem((a,l2,ctx,kw)=>{ kw=kw||{}; const args=a.slice(); for(const k in kw){ if(k==='count') args[2]=kw.count; else throw erro('TypeError',`replace() got an unexpected keyword argument '${k}'`,l2); }
+        if(args.length<2) throw erro('TypeError',`replace() takes at least 2 positional arguments (${a.length} given)`,l2); if(args.length>3) throw erro('TypeError',`replace() takes at most 3 arguments (${args.length} given)`,l2);
+        for(let k=0;k<2;k++) if(typeof args[k]!=='string') throw erro('TypeError',`replace() argument ${k+1} must be str, not ${tipo(args[k])}`,l2);
+        const v=args[0], nv=args[1], lim=args.length>2?indice(args[2],l2):-1; let out='', c=0;
+        if(v===''){ const xs=[...o]; for(let i=0;i<=xs.length;i++){ if(lim<0||c<lim){ out+=nv; c++; } if(i<xs.length) out+=xs[i]; } return out; }
+        let i=0; for(;;){ const j=o.indexOf(v,i); if(j<0||(lim>=0&&c>=lim)) break; out+=o.slice(i,j)+nv; i=j+v.length; c++; } return out+o.slice(i); },true);
+      if(n==='split') return tem((a,l2,ctx,kw)=>{ kw=kw||{}; const args=a.slice(); for(const k in kw){ if(k==='sep') args[0]=kw.sep; else if(k==='maxsplit') args[1]=kw.maxsplit; else throw erro('TypeError',`split() got an unexpected keyword argument '${k}'`,l2); }
+        if(args.length>2) throw erro('TypeError',`split() takes at most 2 arguments (${args.length} given)`,l2);
+        const sep=args[0]===undefined?null:args[0], mx=args[1]===undefined?-1:indice(args[1],l2);
+        if(sep!==null&&typeof sep!=='string') throw erro('TypeError',`must be str or None, not ${tipo(sep)}`,l2); if(sep==='') throw erro('ValueError','empty separator',l2);
+        const out=[];
+        if(sep===null){ let s=o.replace(/^\s+/,''); while(s.length){ if(mx>=0&&out.length>=mx){ out.push(s.replace(/\s+$/,'')); break; } const m=/\s+/.exec(s); if(!m){ out.push(s); break; } out.push(s.slice(0,m.index)); s=s.slice(m.index+m[0].length); } return new Lista(out); }
+        let i=0; for(;;){ if(mx>=0&&out.length>=mx) break; const j=o.indexOf(sep,i); if(j<0) break; out.push(o.slice(i,j)); i=j+sep.length; } out.push(o.slice(i)); return new Lista(out); },true);
+      if(n==='join') return tem((a,l2)=>{ if(a.length!==1) throw erro('TypeError',`str.join() takes exactly one argument (${a.length} given)`,l2); const s=a[0]; if(!(typeof s==='string'||s instanceof Lista||s instanceof Faixa)) throw erro('TypeError','can only join an iterable',l2);
+        const xs=itera(s,l2); xs.forEach((x,i)=>{ if(typeof x!=='string') throw erro('TypeError',`sequence item ${i}: expected str instance, ${tipo(x)} found`,l2); }); return xs.join(o); });
+      if(n==='format') return tem((a,l2,ctx,kw)=>strFormat(o,a,kw||Object.create(null),l2),true);
+      if(['startswith','endswith','find','rfind','count','index'].indexOf(n)>=0) return tem((a,l2)=>{ if(!a.length) throw erro('TypeError',`${n} expected at least 1 argument, got 0`,l2); if(a.length>3) throw erro('TypeError',`${n} expected at most 3 arguments, got ${a.length}`,l2);
+        const sub=a[0]; if(typeof sub!=='string') throw erro('TypeError',n==='startswith'||n==='endswith'?`${n} first arg must be str or a tuple of str, not ${tipo(sub)}`:`must be str, not ${tipo(sub)}`,l2);
+        const xs=[...o], N=xs.length, pos=(v,d)=>{ if(v===undefined||v===null) return d; let k=indice(v,l2); if(k<0) k=Math.max(0,k+N); return Math.min(k,N); };
+        const i0=pos(a[1],0), i1=pos(a[2],N), seg=xs.slice(i0,Math.max(i0,i1)).join('');
+        if(n==='startswith') return seg.startsWith(sub); if(n==='endswith') return seg.endsWith(sub);
+        if(n==='count'){ if(sub==='') return [...seg].length+1; let c=0, k=0; for(;;){ const j=seg.indexOf(sub,k); if(j<0) break; c++; k=j+sub.length; } return c; }
+        const j=n==='rfind'?seg.lastIndexOf(sub):seg.indexOf(sub); if(j<0){ if(n==='index') throw erro('ValueError','substring not found',l2); return -1; } return i0+[...seg.slice(0,j)].length; });
+      if(n==='zfill') return tem((a,l2)=>{ if(a.length!==1) throw erro('TypeError',`str.zfill() takes exactly one argument (${a.length} given)`,l2); const w=indice(a[0],l2), xs=[...o]; if(xs.length>=w) return o; const s0=xs[0]==='+'||xs[0]==='-'?xs[0]:''; return s0+'0'.repeat(w-xs.length)+o.slice(s0.length); });
+      if(n==='center'||n==='ljust'||n==='rjust') return tem((a,l2)=>{ if(!a.length||a.length>2) throw erro('TypeError',`${n} expected ${a.length?'at most 2 arguments':'at least 1 argument'}, got ${a.length}`,l2); const w=indice(a[0],l2), f=a.length>1?a[1]:' ';
+        if(typeof f!=='string'||[...f].length!==1) throw erro('TypeError','The fill character must be exactly one character long',l2); const falta=w-[...o].length; if(falta<=0) return o;
+        if(n==='ljust') return o+f.repeat(falta); if(n==='rjust') return f.repeat(falta)+o; const esq=Math.floor(falta/2)+(falta&w&1); return f.repeat(esq)+o+f.repeat(falta-esq); });
     }
     if(o instanceof Lista){ const xs=o.a;
-      const M={ append:[1,1,a=>{ xs.push(a[0]); return null; }], pop:[0,1,(a,l2)=>{ if(!xs.length) throw erro('IndexError','pop from empty list',l2); let i=a.length?inteiroN(a[0],l2):xs.length-1; if(i<0) i+=xs.length; if(i<0||i>=xs.length) throw erro('IndexError','pop index out of range',l2); return xs.splice(i,1)[0]; }],
-        insert:[2,2,(a,l2)=>{ let i=inteiroN(a[0],l2); if(i<0) i=Math.max(0,i+xs.length); xs.splice(Math.min(i,xs.length),0,a[1]); return null; }],
-        remove:[1,1,(a,l2)=>{ const i=xs.findIndex(x=>igual(x,a[0])); if(i<0) throw erro('ValueError','list.remove(x): x not in list',l2); xs.splice(i,1); return null; }],
-        index:[1,1,(a,l2)=>{ const i=xs.findIndex(x=>igual(x,a[0])); if(i<0) throw erro('ValueError',`${repr(a[0])} is not in list`,l2); return i; }],
-        count:[1,1,a=>xs.filter(x=>igual(x,a[0])).length], sort:[0,0,(a,l2)=>{ ordena(xs,l2); return null; }], reverse:[0,0,()=>{ xs.reverse(); return null; }], clear:[0,0,()=>{ xs.length=0; return null; }] };
-      if(M[n]) return tem((a,l2)=>{ conf(n,a,M[n][0],M[n][1],l2); return M[n][2](a,l2); });
+      const um=f=>tem((a,l2)=>{ if(a.length!==1) throw erro('TypeError',`list.${n}() takes exactly one argument (${a.length} given)`,l2); return f(a[0],l2); });
+      const nada=f=>tem((a,l2)=>{ if(a.length) throw erro('TypeError',`list.${n}() takes no arguments (${a.length} given)`,l2); return f(); });
+      if(n==='append') return um(v=>{ xs.push(v); return null; });
+      if(n==='extend') return um((v,l2)=>{ const ys=itera(v,l2).slice(); for(const y of ys) xs.push(y); return null; });
+      if(n==='remove') return um((v,l2)=>{ const i=xs.findIndex(x=>igual(x,v)); if(i<0) throw erro('ValueError','list.remove(x): x not in list',l2); xs.splice(i,1); return null; });
+      if(n==='count') return um(v=>xs.filter(x=>igual(x,v)).length);
+      if(n==='reverse') return nada(()=>{ xs.reverse(); return null; }); if(n==='clear') return nada(()=>{ xs.length=0; return null; }); if(n==='copy') return nada(()=>new Lista(xs.slice()));
+      if(n==='pop') return tem((a,l2)=>{ if(a.length>1) throw erro('TypeError',`pop expected at most 1 argument, got ${a.length}`,l2); let i=a.length?indice(a[0],l2):-1; if(!xs.length) throw erro('IndexError','pop from empty list',l2); if(i<0) i+=xs.length; if(i<0||i>=xs.length) throw erro('IndexError','pop index out of range',l2); return xs.splice(i,1)[0]; });
+      if(n==='insert') return tem((a,l2)=>{ if(a.length!==2) throw erro('TypeError',`insert expected 2 arguments, got ${a.length}`,l2); let i=indice(a[0],l2); if(i<0) i=Math.max(0,i+xs.length); xs.splice(Math.min(i,xs.length),0,a[1]); return null; });
+      if(n==='index') return tem((a,l2)=>{ if(!a.length||a.length>3) throw erro('TypeError',a.length?`index expected at most 3 arguments, got ${a.length}`:'index expected at least 1 argument, got 0',l2); const i=xs.findIndex(x=>igual(x,a[0])); if(i<0) throw erro('ValueError',`${repr(a[0])} is not in list`,l2); return i; });
+      if(n==='sort') return tem(async(a,l2,ctx,kw)=>{ if(a.length) throw erro('TypeError','sort() takes no positional arguments',l2); await ordenaKw(xs,kw,l2,ctx); return null; },true);
     }
     const real=o instanceof Modulo?SUG.mods[o.nome]:SUG.dirs[tipo(o)];
-    if(o instanceof Modulo&&n in o.m) return o.m[n];
+    if(o instanceof Modulo&&tem1(o.m,n)) return o.m[n];
     if(real&&real.indexOf(n)>=0) throw erro('NotImplementedError',(o instanceof Modulo?`${o.nome}.${n}`:`O ${tipo(o)}.${n}`)+' ainda não existe no Python do site',l);
     const s=n[0]!=='_'&&real?parecido(n,real):null, dm=s?`. Did you mean: '${s}'?`:'';
     if(o instanceof Modulo) throw erro('AttributeError',`module '${o.nome}' has no attribute '${n}'`+dm,l);
@@ -2278,13 +2497,19 @@ const PY=(function(){
   /* ---- 5. Execução ---- */
   async function roda(codigo,io){
     const ctx={cont:{print:0,input:0,inputLaco:0,if:0,while:0,for:0,atrib:0,sorteio:0,def:0,voltas:0,maxVoltas:0},passos:0,prof:0,saida:'',entradas:[],laco:0};
-    const G=Object.create(null), est={G};
+    const G=Object.create(null), est={G}; G.__name__='__main__';
+    ctx.chama=(f,args,l,kws)=>chama(f,args,kws||Object.create(null),l,null);
     const fim=(extra)=>Object.assign({cont:ctx.cont,saida:ctx.saida,entradas:ctx.entradas,passos:ctx.passos},extra);
-    const escreve=t=>{ ctx.saida+=t; if(ctx.saida.length>200000) throw erro('MemoryError','saída grande demais',null); io.escreve(t); };
+    const escreve=t=>{ ctx.saida+=t; if(ctx.saida.length>1000000) throw erro('Parou','saida',null); io.escreve(t); };
+    const agora=()=>(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();   // relógio que só anda para a frente
+    let marco=agora();   // de tempos em tempos devolve a vez ao navegador, para a tela não travar
     async function passo(l){ ctx.passos++; if(io.parar&&io.parar()) throw erro('Parado','',l);
-      if(ctx.passos>200000) throw erro('Parou','',l); if(ctx.passos%400===0) await new Promise(r=>setTimeout(r,0)); }
+      if(ctx.passos>1000000) throw erro('Parou','',l); if(ctx.passos%200===0&&(agora()-marco>=25||ctx.passos%20000===0)){ await new Promise(r=>setTimeout(r,0)); marco=agora(); } }
     function busca(n,amb,l){ if(amb.L&&!(amb.glob&&amb.glob.has(n))&&n in amb.L) return amb.L[n];
-      if(amb.locais&&amb.locais.has(n)) throw erro('UnboundLocalError',`cannot access local variable '${n}' where it is not associated with a value`,l); if(n in G) return G[n]; if(n in nomes) return nomes[n];
+      if(amb.locais&&amb.locais.has(n)) throw erro('UnboundLocalError',`cannot access local variable '${n}' where it is not associated with a value`,l);
+      if(!(amb.glob&&amb.glob.has(n))) for(let p=amb.pai;p;p=p.pai){ if(n in p.L) return p.L[n]; }   // variável da função de fora
+      if(n in G) return G[n]; if(n in nomes) return nomes[n];
+      if(SUG.nomes.indexOf(n)>=0&&n[0]!=='_') throw erro('NotImplementedError',`${n} ainda não existe no Python do site`,l);
       const cand=Object.keys(amb.L||{}).concat(SUG.glob0,Object.keys(G),SUG.nomes), s=parecido(n,cand), imp=SUG.stdlib.indexOf(n)>=0;
       throw erro('NameError',`name '${n}' is not defined`+(s?`. Did you mean: '${s}'?`:'')+(imp?(s?' Or did':'. Did')+` you forget to import '${n}'?`:''),l); }
     function guarda(n,v,amb){ if(amb.L&&!(amb.glob&&amb.glob.has(n))) amb.L[n]=v; else G[n]=v; }
@@ -2292,8 +2517,8 @@ const PY=(function(){
       switch(e.k){
         case 'num': return e.v; case 'str': return e.v; case 'const': return e.v;
         case 'nome': return busca(e.n,amb,e.l);
-        case 'fstr': { let s=''; for(const pt of e.partes){ if(pt.k==='str') s+=pt.v; else s+=formata(await ev(pt.e,amb),pt.fmt,pt.l); } return s; }
-        case 'fmt': return formata(await ev(e.e,amb),e.fmt,e.l);
+        case 'fstr': { let s=''; for(const pt of e.partes){ if(pt.k==='str') s+=pt.v; else s+=await fmtParte(pt,amb); } return s; }
+        case 'fmt': return await fmtParte(e,amb);
         case 'lista': { const a=[]; for(const x of e.itens) a.push(await ev(x,amb)); return new Lista(a); }
         case 'bin': return opera(e.op,await ev(e.a,amb),await ev(e.b,amb),e.l);
         case 'un': { const v=await ev(e.a,amb); if(!éNum(v)) throw erro('TypeError',`bad operand type for unary ${e.op}: '${tipo(v)}'`,e.l); if(typeof v==='bigint') return e.op==='-'?curto(-v):v; return e.op==='-'?mkNum(-num(v),v instanceof Flt):mkNum(num(v),v instanceof Flt); }
@@ -2302,20 +2527,25 @@ const PY=(function(){
         case 'e': { const a=await ev(e.a,amb); return verdade(a)?await ev(e.b,amb):a; }
         case 'ou': { const a=await ev(e.a,amb); return verdade(a)?a:await ev(e.b,amb); }
         case 'cmp': { let a=await ev(e.itens[0],amb); for(let i=0;i<e.ops.length;i++){ const b=await ev(e.itens[i+1],amb); if(!compara(e.ops[i],a,b,e.l)) return false; a=b; } return true; }
-        case 'ind': { const o=await ev(e.o,amb), i=await ev(e.i,amb);
-          if(typeof o==='string'||o instanceof Lista){ if(typeof i==='bigint') throw erro('IndexError',`cannot fit 'int' into an index-sized integer`,e.l); if(!(typeof i==='number'||typeof i==='boolean')) throw erro('TypeError',`${tipo(o)} indices must be integers or slices, not ${tipo(i)}`,e.l);
-            const xs=typeof o==='string'?[...o]:o.a; let k=+i; if(k<0) k+=xs.length; if(k<0||k>=xs.length) throw erro('IndexError',`${tipo(o)} index out of range`,e.l); return xs[k]; }
+        case 'ind': { const o=await ev(e.o,amb), i=await ev(e.i,amb), tx=typeof o==='string';
+          if(tx||o instanceof Lista){ if(typeof i==='bigint') throw erro('IndexError',`cannot fit 'int' into an index-sized integer`,e.l); if(!(typeof i==='number'||typeof i==='boolean')) throw erro('TypeError',tx?`string indices must be integers, not '${tipo(i)}'`:`list indices must be integers or slices, not ${tipo(i)}`,e.l);
+            const xs=tx?[...o]:o.a; let k=+i; if(k<0) k+=xs.length; if(k<0||k>=xs.length) throw erro('IndexError',`${tx?'string':'list'} index out of range`,e.l); return xs[k]; }
           throw erro('TypeError',`'${tipo(o)}' object is not subscriptable`,e.l); }
+        case 'fatia': { const o=await ev(e.o,amb), vs=[]; for(const x of e.f) vs.push(x?await ev(x,amb):null);
+          if(!(typeof o==='string'||o instanceof Lista)) throw erro('TypeError',`'${tipo(o)}' object is not subscriptable`,e.l);
+          const xs=typeof o==='string'?[...o]:o.a, r=fatia(xs.length,vs,e.l), out=[]; for(let k=r[0];r[2]>0?k<r[1]:k>r[1];k+=r[2]) out.push(xs[k]);
+          return typeof o==='string'?out.join(''):new Lista(out); }
         case 'attr': { const o=await ev(e.o,amb); return metodo(o,e.n,e.l); }
-        case 'chamada': { const f=await ev(e.f,amb), args=[], kws={};
-          for(const a of e.args) args.push(await ev(a,amb)); for(const [n,a] of e.kws) kws[n]=await ev(a,amb);
+        case 'chamada': { const f=await ev(e.f,amb), args=[], kws=Object.create(null);
+          for(const a of e.args){ if(a.k==='estrela'){ const v=await ev(a.e,amb); if(!(typeof v==='string'||v instanceof Lista||v instanceof Faixa)) throw erro('TypeError',(f instanceof Func||f instanceof Nativa?`${f.qual||f.nome}() argument after *`:'Value after *')+` must be an iterable, not ${tipo(v)}`,a.l); for(const x of itera(v,a.l)) args.push(x); }
+            else args.push(await ev(a,amb)); }
+          for(const [n,a] of e.kws){ if(n in kws) throw erro('SyntaxError',`keyword argument repeated: ${n}`,e.l); kws[n]=await ev(a,amb); }
           return chama(f,args,kws,e.l,amb); }
       }
       throw erro('SyntaxError','invalid syntax',e.l); }
-    function formata(v,fmt,l){ if(!fmt) return str(v); const m=/^([<>^])?(\d+)?(?:\.(\d+))?([dfs%])?$/.exec(fmt); if(!m) throw erro('ValueError',`Invalid format specifier '${fmt}' for object of type '${tipo(v)}'`,l);
-      let s; if(m[4]==='f'||m[4]==='%'||(m[3]!==undefined&&!m[4])){ if(!éNum(v)) throw erro('ValueError',`Unknown format code '${m[4]||'f'}' for object of type '${tipo(v)}'`,l); const x=num(v)*(m[4]==='%'?100:1); s=m[3]!==undefined||m[4]?x.toFixed(m[3]!==undefined?+m[3]:6):str(v); if(m[4]==='%') s+='%'; }
-      else if(m[4]==='d'){ if(!(typeof v==='number'||typeof v==='boolean'||typeof v==='bigint')) throw erro('ValueError',`Unknown format code 'd' for object of type '${tipo(v)}'`,l); s=typeof v==='bigint'?String(v):String(+v); } else s=str(v);
-      if(m[2]){ const w=+m[2], al=m[1]||(éNum(v)?'>':'<'); if(s.length<w){ const f=w-s.length; s=al==='<'?s+' '.repeat(f):al==='>'?' '.repeat(f)+s:' '.repeat(Math.floor(f/2))+s+' '.repeat(Math.ceil(f/2)); } } return s; }
+    async function fmtParte(pt,amb){ let v=await ev(pt.e,amb); const c=pt.conv||(pt.eco&&!pt.fmt?'r':'');   // {x!r}, {x=} e {x:formato}
+      if(c==='r'||c==='a') v=repr(v); else if(c==='s') v=str(v);
+      return (pt.eco||'')+formata(v,pt.fmt,pt.l); }
     async function chama(f,args,kws,l,amb){
       if(f instanceof Nativa){
         if(f.nome==='print'&&f===nomes.print){ ctx.cont.print++; const sep='sep' in kws&&kws.sep!==null?kws.sep:' ', end='end' in kws&&kws.end!==null?kws.end:'\n';
@@ -2324,19 +2554,20 @@ const PY=(function(){
           escreve(args.map(str).join(sep)+end); return null; }
         if(f.nome==='input'&&f===nomes.input){ if(args.length>1) throw erro('TypeError',`input expected at most 1 argument, got ${args.length}`,l); if(args.length) escreve(str(args[0]));
           ctx.cont.input++; if(ctx.laco>0) ctx.cont.inputLaco++; const t=await io.le(); if(io.parar&&io.parar()) throw erro('Parado','',l); ctx.entradas.push(t); ctx.saida+=t+'\n'; return t; }
-        if(Object.keys(kws).length) throw erro('TypeError',`${f.nome}() takes no keyword arguments`,l);
-        return await f.fn(args,l,ctx); }
+        if(Object.keys(kws).length&&!f.kw) throw erro('TypeError',`${f.qual}() takes no keyword arguments`,l);
+        return await f.fn(args,l,ctx,kws); }
       if(f instanceof Func){
         const L=Object.create(null), ps=f.params;
         for(const k in kws){ if(!ps.includes(k)) throw erro('TypeError',`${f.nome}() got an unexpected keyword argument '${k}'`,l); }
         if(args.length>ps.length) throw erro('TypeError',`${f.nome}() takes ${ps.length} positional argument${ps.length===1?'':'s'} but ${args.length} ${args.length===1?'was':'were'} given`,l);
         ps.forEach((n,i)=>{ if(i<args.length){ if(n in kws) throw erro('TypeError',`${f.nome}() got multiple values for argument '${n}'`,l); L[n]=args[i]; } else if(n in kws) L[n]=kws[n]; });
         const falta=ps.filter(n=>!(n in L)); if(falta.length) throw erro('TypeError',`${f.nome}() missing ${falta.length} required positional argument${falta.length>1?'s':''}: `+falta.map(n=>`'${n}'`).join(falta.length===2?' and ':', ').replace(/, ([^,]*)$/,falta.length>2?', and $1':', $1'),l);
-        if(++ctx.prof>100) throw erro('RecursionError','maximum recursion depth exceeded',l);
-        try{ await bloco(f.corpo,{L,glob:f.glob,locais:f.locais}); } catch(x){ if(x instanceof Volta){ ctx.prof--; return x.v; } ctx.prof--; throw x; }
+        if(++ctx.prof>1000) throw erro('RecursionError','maximum recursion depth exceeded',l);
+        try{ await bloco(f.corpo,{L,glob:f.glob,locais:f.locais,pai:f.fecho}); } catch(x){ if(x instanceof Volta){ ctx.prof--; return x.v; } ctx.prof--; throw x; }
         ctx.prof--; return null; }
       throw erro('TypeError',`'${tipo(f)}' object is not callable`,l); }
     async function atribui(alvo,v,amb){ if(alvo.k==='nome'){ guarda(alvo.n,v,amb); return; }
+      if(alvo.k==='fatia') throw erro('NotImplementedError','Trocar um pedaço da lista com [a:b] = ... ainda não existe no Python do site',alvo.l);
       const o=await ev(alvo.o,amb), i=await ev(alvo.i,amb);
       if(o instanceof Lista){ if(!(typeof i==='number'||typeof i==='boolean')) throw erro('TypeError',`list indices must be integers or slices, not ${tipo(i)}`,alvo.l); let k=+i; if(k<0) k+=o.a.length; if(k<0||k>=o.a.length) throw erro('IndexError','list assignment index out of range',alvo.l); o.a[k]=v; return; }
       throw erro('TypeError',`'${tipo(o)}' object does not support item assignment`,alvo.l); }
@@ -2350,7 +2581,10 @@ const PY=(function(){
           if(vs.length>s.alvos.length) throw erro('ValueError',`too many values to unpack (expected ${s.alvos.length})`,s.l);
           if(vs.length<s.alvos.length) throw erro('ValueError',`not enough values to unpack (expected ${s.alvos.length}, got ${vs.length})`,s.l);
           for(let i=0;i<vs.length;i++) await atribui(s.alvos[i],vs[i],amb); ctx.cont.atrib++; return; }
-        case 'atribop': { const atual=await ev(s.alvo,amb), v=opera(s.op,atual,await ev(s.e,amb),s.l); await atribui(s.alvo,v,amb); ctx.cont.atrib++; return; }
+        case 'atribop': { const atual=await ev(s.alvo,amb), d=await ev(s.e,amb); let v;
+          if(s.op==='+'&&atual instanceof Lista){ const ys=itera(d,s.l).slice(); for(const y of ys) atual.a.push(y); v=atual; }   // lista += ... muda a própria lista
+          else v=opera(s.op,atual,d,s.l,true);
+          await atribui(s.alvo,v,amb); ctx.cont.atrib++; return; }
         case 'if': ctx.cont.if++; for(const [c,corpo] of s.ramos){ if(verdade(await ev(c,amb))){ await bloco(corpo,amb); return; } } if(s.senao) await bloco(s.senao,amb); return;
         case 'while': { ctx.cont.while++; ctx.laco++; let n=0; try{ while(verdade(await ev(s.c,amb))){ n++; ctx.cont.voltas++; ctx.cont.maxVoltas=Math.max(ctx.cont.maxVoltas,n); await passo(s.l);
             try{ await bloco(s.corpo,amb); } catch(x){ if(x===PARA) break; if(x===SEGUE) continue; throw x; } } } finally{ ctx.laco--; } return; }
@@ -2360,11 +2594,13 @@ const PY=(function(){
         case 'break': if(!ctx.laco) throw erro('SyntaxError',"'break' outside loop",s.l); throw PARA;
         case 'continue': if(!ctx.laco) throw erro('SyntaxError',"'continue' not properly in loop",s.l); throw SEGUE;
         case 'pass': case 'global': return;
-        case 'def': ctx.cont.def++; guarda(s.nome,new Func(s.nome,s.ps,s.corpo),amb); return;
+        case 'def': ctx.cont.def++; guarda(s.nome,new Func(s.nome,s.ps,s.corpo,amb.L?amb:null),amb); return;
         case 'return': if(!amb.L) throw erro('SyntaxError',"'return' outside function",s.l); throw new Volta(s.e?await ev(s.e,amb):null);
-        case 'import': case 'from': { const fab=MODULOS[s.m]; if(!fab) throw erro('ModuleNotFoundError',`No module named '${s.m}'`,s.l); const mod=new Modulo(s.m,fab());
-          if(s.k==='import'){ guarda(s.m,mod,amb); return; }
-          for(const n of s.ns){ if(n==='*'){ for(const k in mod.m) guarda(k,mod.m[k],amb); continue; } if(!(n in mod.m)) throw erro('ImportError',`cannot import name '${n}' from '${s.m}'`,s.l); guarda(n,mod.m[n],amb); } return; }
+        case 'import': for(const x of s.ms) guarda(x[1],modulo(x[0],s.l),amb); return;
+        case 'from': { const mod=modulo(s.m,s.l);
+          for(const [n,a] of s.ns){ if(n==='*'){ for(const k in mod.m) guarda(k,mod.m[k],amb); continue; }
+            if(!tem1(mod.m,n)){ const real=SUG.mods[s.m]; if(real&&real.indexOf(n)>=0) throw erro('NotImplementedError',`${s.m}.${n} ainda não existe no Python do site`,s.l); const sg=real?parecido(n,real):null; throw erro('ImportError',`cannot import name '${n}' from '${s.m}'`+(sg?`. Did you mean: '${sg}'?`:''),s.l); }
+            guarda(a,mod.m[n],amb); } return; }
       } }
     // print e input são especiais (mexem na tela)
     nomes.print=new Nativa('print',null); nomes.input=new Nativa('input',null);
@@ -2375,24 +2611,32 @@ const PY=(function(){
     try{ await bloco(arvore,est); return fim({ok:true}); }
     catch(x){ if(x===PARA||x===SEGUE) x=erro('SyntaxError',x===PARA?"'break' outside loop":"'continue' not properly in loop",null);
       if(x instanceof Volta) x=erro('SyntaxError',"'return' outside function",null);
-      if(x instanceof PyErr){ if(x.tipo==='Parado') return fim({ok:false,parado:true}); return fim({ok:false,erro:x,fase:'execucao'}); }
+      if(x instanceof PyErr){ if(x.tipo==='Parado') return fim({ok:false,parado:true}); if(x.tipo==='Saida'){ if(x.msg){ try{ escreve(x.msg+'\n'); }catch(_){} } return fim({ok:true}); } return fim({ok:false,erro:x,fase:'execucao'}); }
       if(x instanceof RangeError) return fim({ok:false,erro:erro('RecursionError','maximum recursion depth exceeded',null),fase:'execucao'});
       return fim({ok:false,erro:erro('SystemError','erro interno do Python do site: '+(x&&x.message||x),null),fase:'execucao'}); }
   }
   /* ---- 6. Dicas em português ---- */
-  function dica(e){ const m=e.msg||'';
+  function dica(e){ if(e.dica) return e.dica; const m=e.msg||'';
     if(e.tipo==='NameError'){ const n=(/name '([^']+)'/.exec(m)||[])[1], s=(/Did you mean: '([^']+)'/.exec(m)||[])[1];
       if(/forget to import/.test(m)&&!s) return `${n} é um módulo do Python. Para usar, escreva import ${n} na primeira linha do programa.`;
       return `O Python não conhece o nome ${n}. Confira se escreveu igualzinho (maiúscula e minúscula contam) e se a variável foi criada antes desta linha.`+(s?` Será que você quis escrever ${s}?`:'')+(n&&/^[A-ZÁ-Ú]/.test(n)&&!s?' Os comandos do Python são com letra minúscula.':''); }
     if(e.tipo==='IndentationError') return /expected an indented/.test(m)?'Depois dos dois-pontos, as linhas de dentro precisam de recuo: 4 espaços no começo da linha.':/unexpected indent/.test(m)?'Esta linha tem espaço sobrando no começo. Tire o recuo, ou coloque a linha dentro de um if, while, for ou def.':'O recuo desta linha não combina com o das linhas de cima. Use sempre 4 espaços para cada nível.';
     if(e.tipo==='SyntaxError'){
       if(/expected ':'/.test(m)) return 'Faltam os dois-pontos (:) no fim da linha do if, elif, else, while, for ou def.';
+      if(/expected '\('/.test(m)) return 'Depois do nome da função vêm os parênteses e os dois-pontos, assim: def nome():';
+      if(/cannot assign to (True|False|None)/.test(m)) return 'True, False e None são palavras do Python e não podem virar nome de variável.';
+      if(/escaped the end quote/.test(m)) return 'A barra \\ logo antes da aspa faz a aspa virar parte do texto, e aí o texto não fecha. Para escrever uma barra no fim do texto, use duas: "C:\\\\".';
+      if(/unicode error/.test(m)) return 'Dentro do texto, a barra \\ junto com uma letra vira um código especial. Para escrever a barra mesmo, use duas: "C:\\\\Nova pasta".';
+      if(/^f-string/.test(m)) return 'Confira as chaves { } do f-string: dentro delas vai um nome de variável ou uma conta, como {idade + 1}.';
       if(/Maybe you meant '=='/.test(m)) return 'Para comparar, use == (dois iguais). Um = só serve para guardar um valor na variável.';
       if(/was never closed/.test(m)) return 'Um parêntese ou colchete abriu e não fechou. Conte os ( e os ) da linha.';
       if(/unmatched|does not match/.test(m)) return 'Tem um parêntese fechando sem ter aberto, ou de outro tipo. Confira os pares ( ) e [ ].';
       if(/unterminated/.test(m)) return 'Uma aspa abriu e não fechou. O texto precisa de aspas dos dois lados: "assim".';
       if(/Missing parentheses/.test(m)) return 'No Python 3, o print usa parênteses: print("oi").';
-      if(/invalid character/.test(m)) return 'Tem um caractere que o Python não aceita. Se for uma aspa curva (“ ou ”), troque pela aspa reta (").';
+      if(/invalid character/.test(m)){ const c=(/invalid character '(.+)' \(U\+/.exec(m)||[])[1]||'', tr={'×':'*','÷':'/','–':'-','—':'-','−':'-','≥':'>=','≤':'<=','≠':'!=','·':'*'};
+        if(tr[c]) return `O Python não conhece o sinal ${c}. Use ${tr[c]} no lugar dele.`+(c==='×'||c==='·'?' No Python, o sinal de vezes é o asterisco (*).':c==='÷'?' No Python, o sinal de dividir é a barra (/).':/[–—−]/.test(c)?' Esse traço parece o sinal de menos, mas é outro caractere: apague e digite o - do teclado.':'');
+        if(/[\u2018-\u201f]/.test(c)) return 'Esta é uma aspa curva (“ ou ”), que aparece quando o texto vem copiado de outro lugar. Troque pela aspa reta do teclado (").';
+        return 'Tem um caractere que o Python não aceita fora das aspas, como um emoji ou um símbolo. Emoji só pode ficar dentro do texto entre aspas.'; }
       if(/forgot a comma/.test(m)) return 'Parece que falta uma vírgula entre dois valores.';
       if(/outside (loop|function)|not properly in loop/.test(m)) return 'O break e o continue só funcionam dentro de while ou for, e o return só dentro de def.';
       if(/leading zeros/.test(m)) return 'Número inteiro não começa com zero no Python: escreva 7, e não 07.';
@@ -2403,23 +2647,35 @@ const PY=(function(){
       if(/can't multiply sequence/.test(m)) return 'Texto só pode ser multiplicado por número inteiro, como "oi" * 3. Para fazer conta, transforme o texto em número com int().';
       if(/not callable/.test(m)) return 'Você usou parênteses depois de algo que não é função. Será que uma variável ganhou o nome de um comando, como print ou input?';
       if(/has no len/.test(m)) return 'O len só mede texto e lista, não número.';
+      if(/object is not iterable/.test(m)) return 'Aqui precisa de algo com vários itens, como uma lista, um texto ou um range. Um número sozinho não serve. Para pôr um número numa lista, use lista.append(numero).';
+      if(/cannot be interpreted as an integer/.test(m)) return 'Aqui o Python precisa de um número inteiro. Se o valor veio do input, use int(...) para transformar o texto em número.';
+      if(/indices must be integers/.test(m)) return 'A posição entre colchetes precisa ser um número inteiro, como lista[0]. Se veio do input, use int(...).';
       if(/missing .* required|takes .* argument|positional argument/.test(m)) return 'A quantidade de valores dentro dos parênteses não bate com o que a função espera.';
       if(/unsupported operand/.test(m)) return 'Essa conta não funciona com esses tipos de valor. Confira se as variáveis são números de verdade (use int()).';
       return 'Um valor de um tipo foi usado como se fosse de outro tipo. Confira se é texto ou número.'; }
     if(e.tipo==='ValueError'){ if(/invalid literal for int/.test(m)) return 'O int só transforma em número um texto que tem um número inteiro, como "12". Digite só algarismos.';
-      if(/could not convert string to float/.test(m)) return 'O float só transforma em número um texto como "3.5". Use ponto, e não vírgula.'; return 'O valor não serve para esta operação.'; }
+      if(/could not convert string to float/.test(m)) return 'O float só transforma em número um texto como "3.5". Use ponto, e não vírgula.';
+      if(/empty range/.test(m)) return 'No randint, o primeiro número precisa ser menor ou igual ao segundo, como randint(1, 6).';
+      if(/Unknown format code|Invalid format specifier|not allowed in/.test(m)) return 'O que vem depois dos dois-pontos não combina com o valor. Por exemplo: :.2f é para número (mostra 2 casas depois do ponto) e :d é só para número inteiro.';
+      return 'O valor não serve para esta operação.'; }
+    if(e.tipo==='KeyError') return 'O nome entre chaves no texto não foi passado no .format(). Escreva, por exemplo, "{nome}".format(nome=valor).';
+    if(e.tipo==='OverflowError') return 'O número ficou grande demais para o Python guardar.';
+    if(e.tipo==='IndexError'&&/Replacement index/.test(m)) return 'Tem mais { } no texto do que valores dentro do .format().';
     if(e.tipo==='ZeroDivisionError') return 'Não existe divisão por zero. Confira o valor de baixo da divisão.';
     if(e.tipo==='IndexError') return 'Você pediu uma posição que não existe. A primeira posição é 0 e a última é o tamanho menos 1.';
     if(e.tipo==='AttributeError'){ const s=(/Did you mean: '([^']+)'/.exec(m)||[])[1]; return 'Esse valor não tem esse comando depois do ponto. Confira o nome e se o valor é do tipo certo.'+(s?` Será que você quis escrever ${s}?`:''); }
-    if(e.tipo==='ModuleNotFoundError'||e.tipo==='ImportError') return 'No Python do site só existem os módulos random, math e time.';
+    if(e.tipo==='ImportError'){ const s=(/Did you mean: '([^']+)'/.exec(m)||[])[1]; return 'Esse nome não existe dentro do módulo. Confira se escreveu igualzinho.'+(s?` Será que você quis escrever ${s}?`:''); }
+    if(e.tipo==='ModuleNotFoundError') return 'No Python do site só existem os módulos random, math e time.';
     if(e.tipo==='UnboundLocalError') return 'Dentro da função, esta variável é tratada como nova, porque recebe um valor ali dentro. Para mudar a variável de fora, escreva global e o nome dela no começo da função.';
-    if(e.tipo==='RecursionError') return 'Uma função chamou a si mesma sem parar.';
+    if(e.tipo==='RecursionError') return 'Uma função chamou a si mesma sem parar (mais de 1000 vezes). Confira se existe um caso em que ela para de se chamar.';
+    if(e.tipo==='NotImplementedError'&&/Formatar texto com %/.test(m)) return 'Use f-string, o jeito que a aula ensina: f"Você tem {idade} anos" ou f"Preço: {preco:.2f}".';
+    if(e.tipo==='NotImplementedError'&&/Tupla/.test(m)) return 'Se você quis escrever um número com vírgula, como 3,5, no Python se usa ponto: 3.5. Valores separados por vírgula formam uma tupla, que o Python do site ainda não tem.';
     if(e.tipo==='NotImplementedError') return 'Isso existe no Python de verdade, mas o Python do site é menor e ainda não tem. Tente de outro jeito.';
-    if(e.tipo==='Parou') return 'O programa repetiu demais e foi parado. Será que o while nunca fica falso? Confira se a variável da condição muda dentro do laço.';
+    if(e.tipo==='Parou') return e.msg==='saida'?'O programa escreveu coisa demais na tela e foi parado. Será que um print está dentro de um laço que não acaba?':'O programa repetiu demais e foi parado. Será que o while nunca fica falso? Confira se a variável da condição muda dentro do laço. O Python de verdade não para sozinho: continuaria rodando até alguém fechar o programa.';
     if(e.tipo==='MemoryError') return 'O programa escreveu ou guardou coisa demais.';
     return '';
   }
-  function texto(e){ if(e.tipo==='Parou') return 'O programa passou de 200 mil passos e foi parado (laço infinito?)'; if(e.tipo==='MemoryError') return 'MemoryError'; return e.tipo+(e.msg?': '+e.msg:''); }
+  function texto(e){ if(e.tipo==='Parou') return e.msg==='saida'?'O Python do site parou o programa depois de 1 milhão de letras na tela':'O Python do site parou o programa depois de 1 milhão de passos (laço infinito?)'; if(e.tipo==='MemoryError') return 'MemoryError'; return e.tipo+(e.msg?': '+e.msg:''); }
   return {roda,dica,texto,str,repr};
 })();
 /* ---------- Metas do passo de Python: r = resultado do PY.roda; antes = a rodada anterior deu erro ---------- */
@@ -2563,7 +2819,7 @@ const EXPLORA={
     if(REP){ bRep.onclick=()=>edita(()=>{ if(aberto()>=REP){ falar('fala-a',REP===1?'Feche este REPITA com FIM DO REPITA antes de abrir outro.':`Aqui cabem no máximo ${REP} REPITA, um dentro do outro. Feche um com FIM DO REPITA.`); return; } if(!cheio()) prog.push('P'+sel.value); });
       bFim.onclick=()=>edita(()=>{ if(!aberto()){ falar('fala-a','Não tem nenhum REPITA aberto para fechar.'); return; } if(prog[prog.length-1][0]==='P'){ falar('fala-a','Coloque pelo menos um comando dentro do REPITA antes de fechar.'); return; } prog.push('E'); }); }
     bApaga.onclick=()=>edita(()=>{ prog.pop(); }); bLimpa.onclick=()=>edita(()=>{ prog=[]; });
-    const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala) falar('fala-a',fala); };
+    const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala&&!A.travada) falar('fala-a',fala); };   // depois do Guardar, não cobre a fala do Guardar
     bRodar.onclick=()=>{ if(rodando) return; if(!prog.length){ falar('fala-a','Primeiro monte o programa: toque nos comandos.'); return; }
       if(prog.some((t,i)=>t[0]==='P'&&(i===prog.length-1||prog[i+1]==='E'))){ falar('fala-a','Tem um REPITA sem nada dentro. Coloque comandos dentro dele ou apague.'); return; }
       const passos=[]; expande(arvore(),passos);
@@ -2596,7 +2852,8 @@ const EXPLORA={
     const VALE={pf:s=>s.f,lf:s=>!s.f,pd:s=>s.d,ld:s=>!s.d,pe:s=>s.e,le:s=>!s.e,pfd:s=>s.f&&s.d,pfod:s=>s.f||s.d};
     const ACOES=[['F','ANDE 1'],['R','VIRE À DIREITA'],['L','VIRE À ESQUERDA']].concat(B?[['RF','VIRE À DIREITA E ANDE 1'],['LF','VIRE À ESQUERDA E ANDE 1']]:[],[['B','DÊ MEIA-VOLTA']]);
     const INI=B?[['pf','R'],['pd','L'],[null,'F']]:[['pf','B'],[null,'F']];
-    let s=0, rodando=false, parar=false, pos=null, limpas=null, passos=0, linha=-1; const venceu=new Set(), ganhou={};
+    let s=0, rodando=false, parar=false, pos=null, limpas=null, passos=0, linha=-1, iniRod=0;
+    const pl=(n,um,vs)=>`${n} ${n===1?um:vs}`; const venceu=new Set(), ganhou={};
     const fb=el('div','robo-fases'); fb.id='regra-fases';
     const grade=el('div','robo-grade'); grade.id='regra-grade'; grade.setAttribute('role','img');
     const caixa=el('div','regra'); caixa.id='regra-linhas';
@@ -2624,13 +2881,14 @@ const EXPLORA={
       vars.textContent=`passos = ${passos}   casas_limpas = ${limpas.size}`;
       fb.querySelectorAll('button').forEach((b,i)=>{ b.textContent=`Sala ${i+1}${venceu.has(i)?' ✓':''}`; b.classList.toggle('on',i===s); b.setAttribute('aria-pressed',i===s?'true':'false'); }); };
     const trava=on=>{ sels.forEach(([c,a])=>{ if(c) c.disabled=on; a.disabled=on; }); fb.querySelectorAll('button').forEach(b=>{ b.disabled=on; }); bRodar.textContent=on?'■ Parar':'▶ Rodar'; };
-    const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala) falar('fala-a',fala); };
+    const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala&&!A.travada) falar('fala-a',fala); };
     sels.forEach(par=>par.forEach(x=>{ if(x) x.onchange=()=>{ if(rodando) return; zera(); desenha(); res.textContent='Regra mudada. Toque em Rodar.'; }; }));
-    bRodar.onclick=()=>{ if(rodando){ parar=true; return; }
-      rodando=true; parar=false; trava(true); zera(); desenha(); res.textContent='Rodando...';
+    const agora=()=>(window.performance&&performance.now)?performance.now():Date.now();
+    bRodar.onclick=()=>{ if(rodando){ if(agora()-iniRod>500) parar=true; return; }   // toque duplo no Rodar não para na hora
+      rodando=true; parar=false; iniRod=agora(); trava(true); zera(); desenha(); res.textContent='Rodando...';
       const R=regra(), chave=JSON.stringify(R), vistos=new Set();
       const anda=()=>{ if(!grade.isConnected) return; // a criança saiu deste passo
-        if(parar){ acaba(`Você parou o aspirador depois de ${passos} passos.`); return; }
+        if(parar){ acaba(`Você parou o aspirador depois de ${pl(passos,'passo','passos')}.`); return; }
         const k=pos.join(',');
         if(vistos.has(k)){ linha=-1; acaba('O aspirador voltou para a mesma casa, olhando para o mesmo lado. Com essa regra ele vai repetir o mesmo caminho para sempre: é um laço infinito.','Laço infinito! Mude a regra e tente de novo.'); return; }
         if(passos>=LIM){ acaba(`Passou de ${LIM} passos e não chegou. Mude a regra.`); return; }
@@ -2641,7 +2899,7 @@ const EXPLORA={
           pos[0]=nr; pos[1]=nc; limpas.add(nr+','+nc);
           if(nr===Sa().fim[0]&&nc===Sa().fim[1]){ venceu.add(s); (ganhou[chave]=ganhou[chave]||new Set()).add(s); const todas=ganhou[chave].size===salas.length;
             const novo=metas.map((m,j)=>m[1]===s||(m[1]==='todas'&&todas)?marca(j):false).some(Boolean);
-            acaba(`Chegou à estrela em ${passos} passos e limpou ${limpas.size} casas! ⭐`,(novo?'Chegou! Meta cumprida. ':'Chegou de novo! ')+(metas.some(m=>m[1]==='todas')&&!todas?'Será que essa mesma regra vence as outras salas?':s<salas.length-1?'Agora tente a próxima sala.':'Você venceu a última sala!')); return; } }
+            acaba(`Chegou à estrela em ${pl(passos,'passo','passos')} e limpou ${pl(limpas.size,'casa','casas')}! ⭐`,(novo?'Chegou! Meta cumprida. ':'Chegou de novo! ')+(metas.some(m=>m[1]==='todas')&&!todas?'Será que essa mesma regra vence as outras salas?':s<salas.length-1?'Agora tente a próxima sala.':'Você venceu a última sala!')); return; } }
         desenha(); setTimeout(anda,VEL); };
       setTimeout(anda,VEL); };
     salas.forEach((_,i)=>{ const b=el('button','btn sec'); b.onclick=()=>{ if(rodando) return; s=i; zera(); desenha(); res.textContent=`Sala ${i+1}: leve o aspirador até a estrela.`; }; fb.appendChild(b); });
@@ -2658,7 +2916,7 @@ const EXPLORA={
     const bt=(id,txt,cls)=>{ const b=el('button',cls||'btn sec',txt); b.id=id; return b; };
     const exb=el('div','py-exs'); exb.id='py-exs';
     const ta=document.createElement('textarea'); ta.id='py-cod'; ta.className='py-cod'; ta.rows=10; ta.spellcheck=false; ta.setAttribute('wrap','off');
-    ['autocapitalize','autocorrect','autocomplete'].forEach(x=>ta.setAttribute(x,'off')); ta.setAttribute('aria-label','Código em Python');
+    ['autocapitalize','autocorrect','autocomplete'].forEach(x=>ta.setAttribute(x,'off')); ta.setAttribute('aria-label','Código em Python. A tecla Tab põe recuo; para sair da caixa, aperte Esc e depois Tab.');
     const bRodar=bt('py-rodar','▶ Rodar','btn'), bParar=bt('py-parar','■ Parar'), bRecuo=bt('py-recuo','⇥ Recuo'), bVolta=bt('py-volta','↺ Original');
     const ctl=el('div','py-ctl'); ctl.append(bRodar,bParar,bRecuo,bVolta); bParar.disabled=true;
     const out=el('div','py-saida'); out.id='py-saida'; out.setAttribute('role','log'); out.setAttribute('aria-live','polite');
@@ -2668,8 +2926,9 @@ const EXPLORA={
     const res=el('p','bits-res'); res.id='py-res'; res.setAttribute('aria-live','polite');
     const salva=()=>{ cod[ex]=ta.value; guarda(ex,ta.value); };
     const insere=t=>{ const a=ta.selectionStart, b=ta.selectionEnd; ta.value=ta.value.slice(0,a)+t+ta.value.slice(b); ta.selectionStart=ta.selectionEnd=a+t.length; salva(); };
-    ta.addEventListener('keydown',e=>{
-      if(e.key==='Tab'&&!e.shiftKey){ e.preventDefault(); insere('    '); }
+    let esc=false;   // Esc e depois Tab: sai da caixa de código (o Tab sozinho põe recuo)
+    ta.addEventListener('keydown',e=>{ const foiEsc=esc; esc=e.key==='Escape';
+      if(e.key==='Tab'&&!e.shiftKey&&!foiEsc){ e.preventDefault(); insere('    '); }
       else if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ const a=ta.selectionStart, ini=ta.value.lastIndexOf('\n',a-1)+1, lin=ta.value.slice(ini,a), rec=(lin.match(/^ */)||[''])[0];
         e.preventDefault(); insere('\n'+rec+(/:\s*$/.test(lin)?'    ':'')); } });
     ta.addEventListener('input',()=>{ const v=ta.value, n=v.replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/ /g,' ').replace(/\t/g,'    '); // aspas "curvas" do celular viram aspas do Python
@@ -2677,24 +2936,32 @@ const EXPLORA={
     const mostraEx=()=>{ ta.value=cod[ex]; exb.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===ex); b.setAttribute('aria-pressed',k===ex?'true':'false'); }); };
     exs.forEach((e,k)=>{ const b=bt('py-ex-'+k,e[0]); b.onclick=()=>{ if(rodando) return; salva(); ex=k; mostraEx(); out.textContent=''; res.textContent=`Exemplo "${e[0]}". Toque em Rodar.`; }; exb.appendChild(b); });
     if(exs.length<2) exb.hidden=true;
-    const poe=(t,cls)=>{ out.appendChild(cls?el('span',cls,t):document.createTextNode(t)); while(out.childNodes.length>400) out.removeChild(out.firstChild); out.scrollTop=out.scrollHeight; };
+    // o que o programa escreve vai sendo juntado e aparece na tela no máximo uma vez por volta do navegador:
+    // assim um while True com print não deixa a tela lenta. A tela guarda só o fim da saída (30 mil letras).
+    let pend='', agendado=false;
+    const apara=()=>{ while(out.childNodes.length>400) out.removeChild(out.firstChild); let tam=out.textContent.length;
+      while(tam>30000&&out.firstChild){ const f=out.firstChild; if(f.nodeType===3&&f.data.length>tam-30000){ const k=f.data.indexOf('\n',tam-30000); f.data=f.data.slice(k<0?tam-30000:k+1); break; } tam-=f.textContent.length; out.removeChild(f); }
+      out.scrollTop=out.scrollHeight; };
+    const descarrega=()=>{ agendado=false; if(!pend) return; const t=pend; pend=''; out.appendChild(document.createTextNode(t)); apara(); };
+    const poe=(t,cls)=>{ if(!cls){ pend+=t; if(pend.length>60000) pend=pend.slice(-40000); if(!agendado){ agendado=true; setTimeout(descarrega,0); } return; }
+      descarrega(); out.appendChild(el('span',cls,t)); apara(); };
     const envia=()=>{ if(!espera) return; const v=ent.value, ok=espera; espera=null; entBox.hidden=true; poe(v+'\n','py-eco'); res.textContent='Rodando...'; ok(v); };
     bEnv.onclick=envia; ent.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); envia(); } });
     const trava=on=>{ rodando=on; bRodar.disabled=on; bParar.disabled=!on; bVolta.disabled=on; bRecuo.disabled=on; ta.readOnly=on; exb.querySelectorAll('button').forEach(b=>{ b.disabled=on; }); };
     bParar.onclick=()=>{ parar=true; if(espera){ const ok=espera; espera=null; entBox.hidden=true; ok(''); } };
     bRecuo.onclick=()=>{ if(rodando) return; insere('    '); try{ ta.focus(); }catch(e){} };
     bVolta.onclick=()=>{ if(rodando) return; ta.value=exs[ex][1]; salva(); out.textContent=''; res.textContent='O código voltou a ser o original.'; };
-    const mostraErro=(e,codigo)=>{ const L=e.linha, lin=L?(codigo.split('\n')[L-1]||'').trim():'', d=el('div','py-erro');
+    const mostraErro=(e,codigo)=>{ descarrega(); const L=e.linha, lin=L?(codigo.split('\n')[L-1]||'').trim():'', d=el('div','py-erro');
       if(L) d.appendChild(el('div','',`Erro na linha ${L}: ${lin}`)); d.appendChild(el('div','py-msg',PY.texto(e))); d.appendChild(el('div','py-dica','💡 '+PY.dica(e)));
       out.appendChild(d); out.scrollTop=out.scrollHeight;
       res.textContent=L?`Parou com erro na linha ${L}. Leia a dica, conserte e rode de novo.`:'Parou com erro. Leia a dica, conserte e rode de novo.';
-      falar('fala-a','Deu erro, e tudo bem: todo programador vê erro o tempo todo. Leia a dica, conserte e rode de novo.'); };
+      if(!A.travada) falar('fala-a','Deu erro, e tudo bem: todo programador vê erro o tempo todo. Leia a dica, conserte e rode de novo.'); };
     bRodar.onclick=async()=>{ if(rodando) return; const codigo=ta.value; if(!codigo.trim()){ falar('fala-a','Escreva algum código primeiro.'); return; }
       parar=false; trava(true); ta.scrollLeft=0; out.textContent=''; res.textContent='Rodando...'; // mostra o começo das linhas enquanto roda
       const r=await PY.roda(codigo,{escreve:t=>poe(t),
-        le:()=>new Promise(ok=>{ espera=ok; ent.value=''; entBox.hidden=false; try{ ent.focus(); }catch(e){} res.textContent='O programa está esperando: digite a resposta e toque em Enviar.'; }),
+        le:()=>new Promise(ok=>{ descarrega(); espera=ok; ent.value=''; entBox.hidden=false; try{ ent.focus(); }catch(e){} res.textContent='O programa está esperando: digite a resposta e toque em Enviar.'; }),
         parar:()=>parar||!out.isConnected});
-      espera=null; entBox.hidden=true; trava(false);
+      descarrega(); espera=null; entBox.hidden=true; trava(false);
       if(!out.isConnected) return; // a criança saiu deste passo
       if(r.parado){ poe('\n[programa parado]\n','py-info'); res.textContent='Você parou o programa.'; return; }
       if(!r.ok){ errou=true; mostraErro(r.erro,codigo); return; }
@@ -2702,7 +2969,7 @@ const EXPLORA={
       if(!r.saida) poe('[o programa rodou, mas não mostrou nada na tela: use print]\n','py-info');
       res.textContent='O programa terminou sem erro. ✓';
       const novo=metas.map((m,k)=>CONFERE_PY[m[1]]&&CONFERE_PY[m[1]](r,antes)?marca(k):false).some(Boolean);
-      falar('fala-a',novo?'Rodou! Meta cumprida. ⭐':'Rodou sem erro! Agora mude alguma coisa e rode de novo.'); };
+      if(!A.travada) falar('fala-a',novo?'Rodou! Meta cumprida. ⭐':'Rodou sem erro! Agora mude alguma coisa e rode de novo.'); };
     mostraEx(); res.textContent=exs.length>1?`Exemplo "${exs[0][0]}". Toque em Rodar.`:'Escreva o código e toque em Rodar.';
     const box=el('div','py'); box.id='py'; box.append(exb,ta,ctl,out,entBox,res); C.appendChild(box);
   }}
