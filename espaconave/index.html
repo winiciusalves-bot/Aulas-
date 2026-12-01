@@ -248,6 +248,46 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 .robo-prog li.atual{border-color:var(--gold);color:var(--txt)}
 .robo-prog li.erro{border-color:var(--bad);color:var(--bad)}
 .robo-prog li.vazio{border-style:dashed}
+.robo-prog.rep{display:block}
+.robo-prog.rep li{display:table;margin-top:4px}
+.robo-prog li.fim{border-style:dashed}
+.robo-sel{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#0a1230;color:var(--txt);padding:6px 8px;font:inherit;font-size:16px;max-width:100%;min-width:0}
+.regra{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.regra-lin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:#0a1230}
+.regra-lin.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.25)}
+.regra-lin b{color:var(--cy);font-size:14px;letter-spacing:.04em}
+.regra-lin .robo-sel{flex:1 1 180px}
+.regra-cond{font-weight:600}
+.regra-var{font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold);margin:0 0 10px}
+.regra-var[hidden]{display:none}
+.regra-ctl{display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 10px}
+.cod{background:#060b1f;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d7e6ff;white-space:pre;overflow-x:auto;max-width:100%;box-sizing:border-box}
+.blocos{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0 0 14px;max-width:100%;overflow-x:auto}
+.bl{padding:7px 12px;border-radius:8px;font-size:14px;font-weight:600;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);white-space:nowrap}
+.bl-ev{background:#ffbf00;color:#2a1d00;border-radius:16px 16px 8px 8px}
+.bl-mov{background:#4c97ff}
+.bl-apa{background:#9966ff}
+.bl-som{background:#cf63cf}
+.bl-con{background:#ffab19;color:#2a1d00}
+.bl-fim{width:46px;height:12px;padding:0}
+a.btn.link{text-decoration:none;margin:0 0 14px}
+.py-exs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.py-exs[hidden]{display:none}
+.py-exs .btn{min-height:40px;padding:6px 12px;font-size:14px}
+.py-exs .btn.on{border-color:var(--gold);color:var(--gold)}
+.py-cod{display:block;width:100%;box-sizing:border-box;min-height:210px;font:16px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;border-radius:12px;border:1.5px solid var(--blue);background:#060b1f;color:#e9f1ff;resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+.py-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+@media (min-width:560px){.py-ctl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.py-ctl .btn{padding:8px 4px;font-size:14px}
+.py-saida{min-height:96px;max-height:320px;overflow:auto;background:#02040c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7ffe6;box-sizing:border-box}
+.py-eco{color:var(--gold)}
+.py-info{color:var(--mut)}
+.py-erro{color:var(--bad);margin-top:6px}
+.py-msg{font-weight:700}
+.py-dica{color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:4px}
+.py-ent{display:flex;gap:8px;margin:10px 0 0}
+.py-ent[hidden]{display:none}
+.py-ent input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1.5px solid var(--gold);background:#0a1230;color:var(--txt);padding:8px 12px;font:16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 #cor-r{accent-color:#ff5d73}
 #cor-g{accent-color:#3fd18c}
 #cor-b{accent-color:#3d8bff}
@@ -604,8 +644,9 @@ function pintarMapa(){
 }
 
 /* ---------- Conteúdo das aulas ----------
-   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto, bits, cor, cofre, cesar, robo). lab = mão na massa no computador ou no celular.
-   bits, cor, cofre, cesar e robo = explorar no próprio site, sem nota (veja EXPLORA); metas = desafios da lista. onde = como o mapa diz onde a aula é feita.
+   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto, bits, cor, cofre, cesar, robo, regra, python). lab = mão na massa no computador ou no celular.
+   bits, cor, cofre, cesar, robo, regra e python = explorar no próprio site, sem nota (veja EXPLORA); metas = desafios da lista.
+   cod = código mostrado como está (info, papel, lab e perguntas); blocos = blocos do Scratch [categoria, texto, nível]; link = [texto do botão, endereço]. onde = como o mapa diz onde a aula é feita.
    g:'A' ou g:'B' = só aquele grupo. B:{...} = troca campos para o Grupo B.
    c = conceito medido (aparece no painel do professor). */
 const AULAS={
@@ -997,6 +1038,109 @@ const AULAS={
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que é um algoritmo e por que a ordem dos passos importa. Dê um exemplo.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que é um algoritmo, dê um exemplo de bug que você achou hoje e diga como consertou. Use as palavras sequência, instrução precisa e depurar.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+9:{titulo:'Lógica 2: decisão e repetição',curto:'Lógica 2',ap:'📝 Papel e tela',onde:'papel e na tela',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🔁',h:'Hoje: repetir e decidir',txt:['Na aula passada você programou o robô com comandos em sequência, um depois do outro. Hoje você vai aprender dois poderes novos.','O primeiro é REPETIR: em vez de escrever ANDE 1 quatro vezes, você escreve REPITA 4 VEZES e coloca o ANDE 1 dentro.','O segundo é DECIDIR: SE tiver parede na frente, vire; SENÃO, ande. É assim que um robô aspirador desvia dos móveis.'],robo:'O seu robô também decide: SE o sensor vê um obstáculo, ele desvia.',
+  B:{txt:['Na aula 8 o programa do robô ficou comprido: 17 comandos na fase 3. Hoje você vai aprender as duas ferramentas que deixam os programas curtos e espertos: repetição e decisão.','Repetição, o laço, faz um pedaço do programa rodar várias vezes. Decisão, o SE, escolhe o que fazer conforme uma condição.','Você também vai ver variável, que é uma caixa com nome que guarda um valor, e condições combinadas com E e OU. No fim, vai escrever as regras de um robô aspirador.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: pense em uma coisa que você repete todo dia e em uma decisão que você toma. Escreva as duas.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: como você acha que um robô aspirador sabe para onde ir sem ninguém controlar? Escreva o que você imagina.'}},
+ {s:'Início',t:'q',q:'Revisão: na aula passada, o que acontecia quando o programa do robô tinha um passo faltando?',o:['O robô parava no lugar errado','O robô adivinhava o passo','O robô andava mais rápido'],a:0,e:'O robô faz só o que está no programa. Se falta um passo, ele não adivinha e para no lugar errado. Isso é um bug.',c:'revisão da aula 8',
+  B:{q:'Revisão: qual é o jeito mais rápido de achar um número de 1 a 100 que alguém pensou, ouvindo só "é maior" ou "é menor"?',o:['Chutar sempre o meio do que sobrou','Chutar 1, 2, 3, 4... em ordem','Chutar números ao acaso'],a:0,e:'Chutando o meio, cada erro corta as possibilidades pela metade: 7 chutes bastam. Esse jogo usa repetição e decisão, e você vai programá-lo na aula 10.'}},
+ {s:'Explicação',t:'info',ic:'🔁',h:'Repetir: o REPITA',txt:['Quando um comando se repete, não precisa escrever de novo. Para andar 4 casas, em vez de ANDE 1, ANDE 1, ANDE 1, ANDE 1, você escreve REPITA 4 VEZES com o ANDE 1 dentro.','Tudo o que fica dentro do REPITA acontece de novo, quantas vezes você mandar. Dentro dele pode ter mais de um comando.','Na vida também é assim: "bata palmas 3 vezes", "dê 10 voltas na quadra". O programa fica mais curto e mais fácil de ler.'],cod:'REPITA 4 VEZES:\n    ANDE 1',
+  B:{txt:['Repetição, ou laço, faz um bloco de comandos rodar várias vezes. Em vez de escrever 4 vezes ANDE 1, escrevemos REPITA 4 VEZES e colocamos ANDE 1 dentro.','O que está dentro do laço é o corpo. O corpo pode ter vários comandos: REPITA 4 VEZES com ANDE 1 e VIRE À DIREITA dentro faz o robô dar a volta num quadrado.','Existem dois tipos de laço: o que repete um número certo de vezes (REPITA 4 VEZES) e o que repete enquanto uma condição for verdadeira (REPITA ENQUANTO tiver caminho livre). Em Python, eles se chamam for e while.'],cod:'REPITA 4 VEZES:\n    ANDE 1\n    VIRE À DIREITA'}},
+ {s:'Explicação',t:'q',q:'Qual programa faz o robô andar 5 casas para a frente?',o:['REPITA 5 VEZES: ANDE 1','REPITA 5 VEZES: VIRE À DIREITA','ANDE 1'],a:0,e:'O REPITA 5 VEZES faz o ANDE 1 acontecer 5 vezes: 5 casas.',c:'repetição',
+  B:{q:'Quantas casas o robô anda com REPITA 3 VEZES: ANDE 1, ANDE 1?',o:['6','3','5'],a:0,e:'O corpo tem 2 comandos ANDE 1 e roda 3 vezes: 3 × 2 = 6 casas.'}},
+ {s:'Explicação',t:'info',ic:'🧩',h:'Achar o padrão',txt:['Para usar o REPITA, procure o pedaço que se repete. Esse pedaço é o padrão.','Numa escada, o robô faz ANDE 1, VIRE À DIREITA, ANDE 1, VIRE À ESQUERDA, e de novo, e de novo. O padrão tem 4 comandos.','Com o REPITA, a escada de 4 degraus fica assim:'],cod:'REPITA 4 VEZES:\n    ANDE 1\n    VIRE À DIREITA\n    ANDE 1\n    VIRE À ESQUERDA',
+  B:{h:'Padrões e laço dentro de laço',txt:['Para usar laço, procure o padrão: a sequência que se repete. Numa escada, o padrão é ANDE 1, VIRE À DIREITA, ANDE 1, VIRE À ESQUERDA.','Um laço pode ficar dentro de outro: é o laço aninhado. O laço de dentro roda inteiro a cada volta do laço de fora. No exemplo abaixo, o robô anda 3 casas e vira, 4 vezes.','Conta do laço aninhado: o de fora roda 4 vezes e o de dentro roda 3 vezes em cada volta. O ANDE 1 acontece 4 × 3 = 12 vezes.'],cod:'REPITA 4 VEZES:\n    REPITA 3 VEZES:\n        ANDE 1\n    VIRE À DIREITA'}},
+ {s:'Explicação',t:'q',q:'Qual é o padrão que se repete? ANDE 1, VIRE À DIREITA, ANDE 1, VIRE À DIREITA, ANDE 1, VIRE À DIREITA',o:['ANDE 1, VIRE À DIREITA','ANDE 1, ANDE 1','VIRE À DIREITA, VIRE À ESQUERDA'],a:0,e:'O pedaço ANDE 1, VIRE À DIREITA aparece 3 vezes. Então dá para escrever REPITA 3 VEZES com ANDE 1 e VIRE À DIREITA dentro.',c:'padrão',
+  B:{q:'Com REPITA 2 VEZES: (REPITA 3 VEZES: BATA PALMA), PULE, quantas palmas e quantos pulos acontecem?',o:['6 palmas e 2 pulos','5 palmas e 2 pulos','6 palmas e 1 pulo'],a:0,e:'O laço de fora roda 2 vezes. Em cada volta: 3 palmas e 1 pulo. Total: 6 palmas e 2 pulos.'}},
+ {s:'Prática',t:'robo',ic:'🤖',h:'Programe o robô com REPITA',txt:['O robô ganhou um comando novo: 🔁 REPITA. Escolha quantas vezes, toque em REPITA, ponha os comandos de dentro e toque em FIM DO REPITA.','Use o REPITA para vencer as 3 fases com poucos comandos. O FIM DO REPITA não conta como comando.'],rep:1,
+  fases:[{n:5,ini:[4,2,0],fim:[0,2],paredes:[]},{n:5,ini:[4,0,0],fim:[0,4],paredes:[]},{n:5,ini:[4,0,0],fim:[0,4],paredes:[[0,0],[0,1],[0,2],[1,0],[1,1],[1,4],[2,0],[2,3],[2,4],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]]}],
+  metas:[['Chegue à estrela na fase 1',0],['Fase 1 com só 2 comandos',0,2],['Fase 2 com só 5 comandos',1,5],['Chegue à estrela na fase 3',2],['Fase 3 com só 5 comandos',2,5]],c:'repetição',
+  B:{txt:['O robô agora tem 🔁 REPITA, e um REPITA pode ficar dentro de outro (no máximo 2). Escolha as vezes, toque em REPITA, ponha o corpo e feche com FIM DO REPITA.','Desafio: cada fase com o menor programa possível. O FIM DO REPITA não conta como comando, e o REPITA que ficar aberto no fim fecha sozinho.'],rep:2,
+   fases:[{n:6,ini:[5,0,0],fim:[0,5],paredes:[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,5],[2,0],[2,1],[2,4],[2,5],[3,0],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5],[5,1],[5,2],[5,3],[5,4],[5,5]]},{n:6,ini:[5,0,0],fim:[5,2],paredes:[[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4],[5,1]]},{n:7,ini:[6,0,0],fim:[0,6],paredes:[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[1,4],[1,5],[1,6],[2,0],[2,1],[2,2],[2,4],[2,5],[2,6],[3,4],[3,5],[3,6],[4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]]}],
+   metas:[['Chegue à estrela na fase 1',0],['Fase 1 com só 5 comandos',0,5],['Fase 2 com só 6 comandos',1,6],['Fase 3 com só 7 comandos',2,7]]}},
+ {s:'Prática',t:'q',q:'O robô deve andar 4 casas. O programa é REPITA 3 VEZES: ANDE 1. Qual é o erro?',o:['O número de vezes: era 4, não 3','Falta um VIRE À DIREITA','Não tem erro'],a:0,e:'Com REPITA 3 VEZES o robô anda só 3 casas. Número de vezes errado é um bug comum no laço.',c:'repetição',
+  B:{q:'O robô deve contornar um quadrado de lado 2 e voltar ao começo. O programa é REPITA 3 VEZES: ANDE 1, ANDE 1, VIRE À DIREITA. Qual é o erro?',o:['Eram 4 vezes: o quadrado tem 4 lados','O ANDE 1 devia ficar fora do laço','Não tem erro'],a:0,e:'Um quadrado tem 4 lados e 4 cantos. Com 3 voltas, falta o último lado.'}},
+ {s:'Explicação',t:'info',ic:'🔀',h:'Decidir: SE e SENÃO',txt:['Às vezes o programa precisa escolher. Para isso existe o SE: SE estiver chovendo, leve o guarda-chuva.','O SENÃO diz o que fazer quando a condição não acontece: SE estiver chovendo, leve o guarda-chuva; SENÃO, leve o boné.','A condição é uma pergunta com só duas respostas: sim ou não. O robô usa os sensores para responder: tem parede na frente? Sim ou não?'],cod:'SE tem parede à frente:\n    VIRE À DIREITA\nSENÃO:\n    ANDE 1',robo:'O sensor do seu robô responde à pergunta, e o SE escolhe o que o robô faz.',
+  B:{txt:['A decisão escolhe entre caminhos conforme uma condição. Condição é uma pergunta que vale verdadeiro ou falso, como "a bateria está abaixo de 20%?".','SE a condição for verdadeira, roda um bloco; SENÃO, roda outro. Dá para encadear: SE... SENÃO SE... SENÃO. O programa confere de cima para baixo e faz só o primeiro caso verdadeiro.','Repetição e decisão juntas são o coração dos programas. O robô aspirador repete a regra a cada passo, e a regra decide o que fazer.'],cod:'SE bateria < 20:\n    VOLTE PARA A BASE\nSENÃO SE tem sujeira:\n    ASPIRE\nSENÃO:\n    ANDE 1'}},
+ {s:'Explicação',t:'q',q:'SE estiver chovendo, leve o guarda-chuva; SENÃO, leve o boné. Hoje está sol. O que você leva?',o:['O boné','O guarda-chuva','Os dois'],a:0,e:'Não está chovendo, então vale o SENÃO: leve o boné.',c:'decisão',
+  B:{q:'SE nota >= 7: "passou"; SENÃO SE nota >= 5: "reforço"; SENÃO: "refaz". Qual é a resposta para a nota 6?',o:['reforço','passou','refaz'],a:0,e:'6 >= 7 é falso. 6 >= 5 é verdadeiro: "reforço". O programa para no primeiro caso verdadeiro.'}},
+ {s:'Explicação',g:'B',t:'info',ic:'📦',h:'Variável: uma caixa com nome',txt:['Variável é uma caixa com nome que guarda um valor. A caixa pontos pode guardar 0 no começo do jogo e ir mudando.','pontos = 0 coloca 0 na caixa. pontos = pontos + 10 pega o que está na caixa, soma 10 e guarda de volta. O nome fica; o valor muda.','O robô aspirador pode ter as variáveis bateria e casas_limpas. A cada passo, casas_limpas aumenta e a bateria diminui um pouco.'],cod:'pontos = 0\npontos = pontos + 10\npontos = pontos + 5\n# agora pontos vale 15'},
+ {s:'Explicação',g:'B',t:'q',q:'O robô começa com bateria = 100. A cada casa que anda, bateria = bateria - 5. Depois de andar 6 casas, quanto vale bateria?',o:['70','94','30'],a:0,e:'6 casas × 5 = 30 a menos. 100 - 30 = 70.',c:'variável'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔗',h:'Comparar e juntar condições: E, OU e NÃO',txt:['Para comparar números usamos > (maior), < (menor), >= (maior ou igual), <= (menor ou igual), == (igual) e != (diferente). O igual tem dois sinais, porque um = só serve para guardar valor na variável.','Com E, as duas condições precisam ser verdadeiras: "parede à frente E parede à direita" só vale se as duas paredes existirem. Com OU, basta uma ser verdadeira. NÃO inverte: troca verdadeiro por falso.','Exemplo do aspirador: SE bateria < 20 OU a caixa de sujeira está cheia: volte para a base.']},
+ {s:'Explicação',g:'B',t:'q',q:'A regra é: SE bateria < 20 OU caixa cheia: volte para a base. A bateria está em 50 e a caixa está cheia. O aspirador volta?',o:['Sim, porque com OU basta uma condição verdadeira','Não, porque a bateria está acima de 20','Não, porque com OU as duas precisam ser verdadeiras'],a:0,e:'bateria < 20 é falso, mas caixa cheia é verdadeiro. Com OU, uma verdadeira basta.',c:'E, OU e NÃO'},
+ {s:'Explicação',t:'info',ic:'🧹',h:'O robô aspirador',txt:['Um robô aspirador simples não sabe o mapa da casa. Ele segue uma regra, de novo e de novo: SE tem parede na frente, vire; SENÃO, ande.','Na tela, você vai escolher a regra do aspirador. Ele repete a regra a cada passo até chegar à estrela.','Cuidado: com uma regra ruim, o aspirador fica indo e voltando para sempre. Isso se chama laço infinito.'],
+  B:{txt:['Um robô aspirador simples não tem o mapa da casa: ele repete as mesmas regras a cada passo, lendo os sensores. Na tela, você escreve a regra com SE, SENÃO SE e SENÃO.','A regra é conferida de cima para baixo, e o aspirador faz só a primeira linha que vale. Depois ele lê os sensores de novo e repete.','Um truque famoso para sair de labirintos é a regra da mão direita: andar sempre com a mão encostada na parede da direita. Será que você consegue escrever essa regra?']}},
+ {s:'Explicação',t:'q',q:'O aspirador repete: SE tem parede na frente, VIRE À DIREITA; SENÃO, ANDE 1. Ele está com parede na frente. O que ele faz agora?',o:['Vira à direita','Anda 1','Para de vez'],a:0,e:'A condição é verdadeira (tem parede), então ele faz a primeira parte: vira à direita.',c:'repetir e decidir',
+  B:{q:'Regra: SE parede à frente E parede à direita: VIRE À ESQUERDA; SENÃO SE parede à frente: VIRE À DIREITA; SENÃO: ANDE 1. O aspirador tem parede à frente e nada à direita. O que ele faz?',o:['Vira à direita','Vira à esquerda','Anda 1'],a:0,e:'A primeira linha pede as duas paredes: falso. A segunda pede só parede à frente: verdadeiro. Ele vira à direita.'}},
+ {s:'Prática',t:'regra',ic:'🧹',h:'Programe o robô aspirador',txt:['Escolha o que o aspirador faz quando tem parede na frente e o que ele faz quando não tem. Depois toque em Rodar.','A mesma regra vale para o caminho inteiro. Se ele ficar indo e voltando, é laço infinito: mude a regra. Vença as 3 salas.'],
+  salas:[{n:5,ini:[4,0,0],fim:[4,4],paredes:[[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[3,1],[3,2],[3,3],[4,1],[4,2],[4,3]]},{n:5,ini:[4,0,1],fim:[0,0],paredes:[[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,2],[3,3]]},{n:5,ini:[4,0,0],fim:[2,2],paredes:[[1,1],[1,2],[1,3],[2,1],[2,3],[3,1],[3,3],[4,1]]}],
+  metas:[['Chegue à estrela na sala 1',0],['Chegue à estrela na sala 2',1],['Chegue à estrela na sala 3',2]],c:'repetir e decidir',
+  B:{txt:['Monte a regra com SE, SENÃO SE e SENÃO e toque em Rodar. A cada passo, o aspirador confere as linhas de cima para baixo e faz a primeira que vale.','Vença as 3 salas. O desafio final é achar uma regra só que vença as 3 salas sem mudar nada. Repare nas variáveis passos e casas_limpas.'],b:true,
+   salas:[{n:6,ini:[5,0,0],fim:[0,5],paredes:[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,5],[2,0],[2,1],[2,4],[2,5],[3,0],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5],[5,1],[5,2],[5,3],[5,4],[5,5]]},{n:6,ini:[5,0,0],fim:[0,5],paredes:[[0,1],[0,2],[0,3],[0,4],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,4],[4,1],[4,2],[5,1],[5,2],[5,3],[5,4],[5,5]]},{n:6,ini:[5,0,0],fim:[0,5],paredes:[[0,3],[1,1],[1,3],[1,5],[2,1],[2,5],[3,1],[3,2],[3,3],[3,5],[4,3],[5,1],[5,5]]}],
+   metas:[['Chegue à estrela na sala 1',0],['Chegue à estrela na sala 2',1],['Chegue à estrela na sala 3',2],['Uma regra só que vence as 3 salas','todas']]}},
+ {s:'Prática',g:'A',t:'classe',h:'Repete ou decide?',txt:'Toque em uma frase e depois na caixa certa. Diga o porquê antes de tocar.',cats:{r:'É repetição',d:'É decisão'},c:'repete ou decide',
+  itens:[['bata palmas 5 vezes','r'],['se chover, leve o guarda-chuva','d'],['dê 3 voltas na quadra','r'],['se o sinal estiver vermelho, pare','d'],['pule corda 10 vezes','r'],['se estiver com fome, coma uma fruta','d'],['cante o refrão 2 vezes','r'],['se a porta estiver fechada, bata','d']]},
+ {s:'Prática',g:'B',t:'classe',h:'Verdadeiro ou falso?',txt:'Toque em uma condição e depois na caixa certa. Resolva cada comparação antes de juntar com E, OU e NÃO.',cats:{v:'Verdadeiro',f:'Falso'},c:'verdadeiro ou falso',
+  itens:[['5 > 3','v'],['2 > 7','f'],['5 > 3 E 2 > 7','f'],['5 > 3 OU 2 > 7','v'],['NÃO (4 == 4)','f'],['10 >= 10','v'],['3 < 3','f'],['1 < 2 E 2 < 3','v'],['7 == 7 OU 7 == 8','v'],['NÃO (6 > 9)','v'],['8 != 8','f'],['4 > 1 E NÃO (4 > 2)','f'],['0 > 1 OU 0 > 2','f']]},
+ {s:'Prática',t:'papel',ic:'🃏',h:'Labirinto de cartas',txt:['Recorte 12 cartas de papel e escreva nelas: 5 cartas ANDE 1, 3 cartas VIRE À DIREITA, 2 cartas VIRE À ESQUERDA e 2 cartas REPITA 2 VEZES.','Desenhe no chão ou numa folha grande um labirinto de 4 por 4 quadrados, com o robô (um boneco ou uma tampinha) e uma estrela.','Monte o programa com as cartas, em fila. Quem usar o REPITA para gastar menos cartas ganha. O professor confere andando com o boneco.'],
+  B:{h:'Cartas de decisão',txt:['Faça cartas de condição (SE tem parede à frente, SE tem parede à direita, SE bateria < 20) e cartas de ação (ANDE 1, VIRE À DIREITA, VIRE À ESQUERDA, VOLTE PARA A BASE).','Desenhe uma sala de 5 por 5 com móveis. Monte com as cartas uma regra com pelo menos 3 linhas: SE..., SENÃO SE..., SENÃO.','O professor faz o papel do aspirador e segue a regra ao pé da letra, com uma variável bateria que começa em 30 e perde 5 a cada passo. Ele chegou ao fim ou voltou para a base?']}},
+ {s:'Prática',t:'q',q:'O robô faz REPITA 4 VEZES: ANDE 1, VIRE À DIREITA. Onde ele termina?',o:['No mesmo lugar onde começou','4 casas à frente','Na casa da direita'],a:0,e:'Ele anda e vira 4 vezes: dá a volta num quadradinho e volta ao começo, olhando para o mesmo lado.',c:'repetição',
+  B:{q:'Sem REPITA, quantos comandos são precisos para o robô contornar um quadrado de lado 3, virando à direita em cada canto? E com REPITA?',o:['16 sem REPITA e 4 com REPITA','12 sem REPITA e 4 com REPITA','16 sem REPITA e 8 com REPITA'],a:0,e:'Cada lado tem 3 ANDE 1 e 1 VIRE: 4 comandos × 4 lados = 16. Com laço aninhado, REPITA 4 VEZES: (REPITA 3 VEZES: ANDE 1), VIRE À DIREITA, são 4 comandos.',c:'padrão'}},
+ {s:'Prática',g:'B',t:'q',q:'bateria = 10. REPITA ENQUANTO bateria > 0: ANDE 1. O que acontece?',o:['O robô anda para sempre: a bateria nunca muda','O robô anda 10 casas e para','O robô não anda nada'],a:0,e:'Dentro do laço ninguém diminui a bateria, então bateria > 0 é sempre verdadeiro: laço infinito. Faltou bateria = bateria - 1 dentro do laço.',c:'laço infinito'},
+ {s:'Desafio',t:'papel',ic:'🧹',h:'Desafio no papel: as regras do aspirador',txt:['Desenhe o seu quarto visto de cima, numa grade, com a cama, o armário e a porta.','Escreva as regras do seu robô aspirador usando SE e REPITA. Exemplo: REPITA 20 VEZES: SE tem móvel na frente, VIRE À DIREITA; SENÃO, ANDE 1.','Siga as regras com o dedo no desenho. O aspirador passou pelo quarto todo? Ficou preso em algum canto? Mostre ao professor e conte o que você mudaria.'],
+  B:{h:'Desafio no papel: o programa do aspirador',txt:['Escreva o programa de um robô aspirador com as variáveis bateria e sujeira (quanta sujeira já tem na caixa), um laço e decisões com E e OU.','Ele deve aspirar quando achar sujeira, desviar dos móveis, voltar para a base quando a bateria estiver abaixo de 20 OU a caixa estiver cheia, e parar na base.','Desenhe também o fluxograma, com os losangos das decisões e a seta que volta para o começo do laço. Depois faça o teste de mesa: simule 5 passos no papel, anotando os valores das variáveis, e apresente ao professor.']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras para que serve o REPITA e para que serve o SE. Dê um exemplo de cada um.',c:'explicação final',min:20,
+  B:{q:'Explique com as suas palavras a diferença entre repetição e decisão, o que é uma variável e o que é um laço infinito. Use um exemplo do robô aspirador.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+10:{titulo:'Programação 1',curto:'Programação 1',ap:'💻 Computador',onde:'computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'💻',h:'Hoje: programar de verdade',txt:['Até agora você deu ordens para o robô da tela e para o professor. Hoje você vai programar num programa de verdade, o Scratch.','No Scratch, você monta o programa encaixando blocos coloridos, como peças de montar. Não precisa digitar comandos.','No fim, você vai fazer uma animação com 3 cenas, com um personagem que anda, fala e reage a uma tecla.'],robo:'O programa do seu robô também poderia ser feito com blocos assim.',
+  B:{txt:['Até agora você escreveu algoritmos no papel e programou o robô com botões. Hoje você vai programar numa linguagem de verdade: Python.','Python é usado em sites, ciência, inteligência artificial e robôs. Ele foi criado por Guido van Rossum, num instituto de pesquisa da Holanda, e a primeira versão saiu em 1991. O nome vem de um programa de humor da TV britânica dos anos 1970, o Monty Python.','Hoje você vai usar o Python do site, que roda aqui mesmo, sem instalar nada. No fim, vai programar um jogo de adivinhar número.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: se você pudesse fazer um desenho animado no computador, qual seria a história? Quem seriam os personagens?',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: que programa ou jogo você gostaria de saber programar? O que ele faria?'}},
+ {s:'Início',t:'q',q:'Revisão: o que o REPITA 3 VEZES: ANDE 1 faz o robô fazer?',o:['Andar 3 casas','Andar 1 casa','Virar 3 vezes'],a:0,e:'O ANDE 1 fica dentro do REPITA e acontece 3 vezes: 3 casas.',c:'revisão da aula 9',
+  B:{q:'Revisão: com bateria = 15, qual condição é verdadeira?',o:['bateria < 20 OU bateria > 90','bateria < 10 E bateria > 5','NÃO (bateria == 15)'],a:0,e:'bateria < 20 é verdadeiro, e com OU basta um. bateria < 10 é falso, e NÃO (15 == 15) também é falso.'}},
+ {s:'Explicação',t:'info',ic:'🗣️',h:'Programar é falar a língua do computador',txt:['Programar é escrever o algoritmo numa língua que o computador entende. Essa língua se chama linguagem de programação.','Existem linguagens de blocos, como o Scratch, e linguagens escritas, como o Python. As duas fazem o computador seguir passos, repetir e decidir, como você fez com o robô.','O programa roda de cima para baixo, um bloco depois do outro. Se tiver bug, você conserta e roda de novo.'],
+  B:{txt:['Programar é escrever o algoritmo numa linguagem de programação: um jeito de escrever com regras rígidas, que o computador consegue seguir sem dúvida.','O computador lê o código de cima para baixo, uma linha por vez. Em Python, o recuo (os 4 espaços no começo da linha) mostra o que está dentro de um if ou de um laço, como o corpo do REPITA da aula 9.','Erro faz parte. Quando o Python não entende uma linha, ele para e mostra uma mensagem de erro com o número da linha. Ler o erro é a primeira coisa que um programador faz.']}},
+ {s:'Explicação',t:'q',q:'O que é uma linguagem de programação?',o:['Um jeito de escrever ordens que o computador entende','Uma língua falada, como o inglês','Uma peça de dentro do computador'],a:0,e:'Linguagem de programação é como a gente escreve o algoritmo para o computador seguir. Scratch e Python são exemplos.',c:'linguagem de programação',
+  B:{q:'Em que ordem o Python roda as linhas do programa?',o:['De cima para baixo, uma linha por vez','De baixo para cima','Todas ao mesmo tempo'],a:0,e:'O Python roda uma linha depois da outra, de cima para baixo. Um laço ou um if pode mandar repetir ou pular linhas.'}},
+ {s:'Explicação',g:'A',t:'info',ic:'🐱',h:'Conheça o Scratch',txt:['O Scratch é gratuito e é um projeto do MIT, uma universidade dos Estados Unidos. Ele funciona no navegador. Não crie conta: para guardar um projeto, peça ajuda ao professor.','A tela tem 3 partes: o palco, onde a animação aparece; os atores, que são os personagens, como o gato; e os blocos, que você arrasta para montar o programa.','Cada cor de bloco faz um tipo de coisa: Movimento é azul, Aparência é roxo, Som é rosa, Eventos é amarelo e Controle é laranja.'],blocos:[['mov','Movimento: mova 10 passos'],['apa','Aparência: diga Olá!'],['som','Som: toque o som Miau'],['ev','Eventos: quando ⚑ for clicado'],['con','Controle: espere 1 seg']]},
+ {s:'Explicação',g:'A',t:'info',ic:'🚩',h:'Eventos: quando o programa começa',txt:['Todo programa do Scratch começa com um bloco amarelo de Eventos. Ele diz QUANDO o programa roda.','"quando ⚑ for clicado" roda quando você clica na bandeira verde, em cima do palco. "quando a tecla espaço for pressionada" roda quando você aperta a tecla espaço.','Embaixo dele você encaixa os outros blocos, que rodam de cima para baixo.'],blocos:[['ev','quando ⚑ for clicado'],['mov','mova 10 passos'],['apa','diga Olá! por 2 segundos']]},
+ {s:'Explicação',g:'A',t:'q',q:'O programa tem só "mova 10 passos" e "diga Olá!", sem nenhum bloco amarelo. O que acontece quando você clica na bandeira verde?',o:['Nada: falta o bloco "quando ⚑ for clicado"','O gato anda e fala','O gato pula'],a:0,e:'Sem o bloco de evento em cima, o Scratch não sabe que aqueles blocos devem rodar quando a bandeira é clicada.',c:'eventos'},
+ {s:'Explicação',g:'A',t:'q',q:'Qual bloco faz o personagem falar num balão?',o:['diga Olá! por 2 segundos','mova 10 passos','espere 1 seg'],a:0,e:'O bloco roxo "diga" é de Aparência: ele mostra um balão de fala.',c:'blocos do Scratch'},
+ {s:'Explicação',g:'A',t:'info',ic:'🎬',h:'Animação: fantasias, espera e cenário',txt:['Para parecer que o personagem anda de verdade, troque a fantasia dele. Cada fantasia é um desenho um pouco diferente, como as folhas de um livrinho animado.','O bloco "espere 1 seg" dá uma pausa. Sem ele, tudo acontece rápido demais para a gente ver.','O cenário é o fundo do palco. Mudar de cenário é mudar de cena: da floresta para o castelo, por exemplo.'],blocos:[['ev','quando ⚑ for clicado'],['con','repita 10 vezes'],['mov','mova 10 passos',1],['apa','próxima fantasia',1],['con','espere 1 seg',1],['apa','mude para o cenário Castelo']]},
+ {s:'Explicação',g:'A',t:'q',q:'Você quer que o gato primeiro diga "Oi" e depois ande. Qual é a ordem certa dos blocos?',o:['quando ⚑ for clicado, diga Oi por 2 segundos, mova 10 passos','mova 10 passos, quando ⚑ for clicado, diga Oi por 2 segundos','diga Oi por 2 segundos, mova 10 passos, quando ⚑ for clicado'],a:0,e:'O bloco de evento fica em cima. Depois os blocos rodam de cima para baixo: primeiro diga, depois mova.',c:'ordem dos blocos'},
+ {s:'Prática',g:'A',t:'classe',h:'Que tipo de bloco é?',txt:'Toque em um bloco e depois na cor certa. Diga em voz alta o que o bloco faz.',cats:{m:'Movimento (azul)',a:'Aparência (roxo)',e:'Eventos (amarelo)',c:'Controle (laranja)'},c:'blocos do Scratch',
+  itens:[['mova 10 passos','m'],['diga Olá!','a'],['quando ⚑ for clicado','e'],['espere 1 seg','c'],['gire 15 graus','m'],['próxima fantasia','a'],['quando a tecla espaço for pressionada','e'],['repita 10 vezes','c']]},
+ {s:'Prática',g:'A',t:'lab',ic:'🐱',h:'Mão na massa: o gato que anda e fala',txt:['Com o professor, abra o Scratch no computador pelo botão abaixo. Ele abre o editor do Scratch em outra aba.','Missão 1: monte "quando ⚑ for clicado", "mova 10 passos" e "diga Olá! por 2 segundos". Clique na bandeira verde.','Missão 2: troque o texto do "diga" pelo seu nome e mude o número de passos. Missão 3: coloque "mova 10 passos" e "próxima fantasia" dentro de um "repita 10 vezes" e veja o gato andar.','Quem só tem celular faz em dupla, no computador de um colega. Para guardar o projeto, peça ajuda ao professor: no menu Arquivo, baixe para o computador.'],link:['Abrir o Scratch','https://scratch.mit.edu/projects/editor/']},
+ {s:'Prática',g:'A',t:'q',q:'Qual bloco faz o gato pular quando você aperta a tecla espaço?',o:['quando a tecla espaço for pressionada','quando ⚑ for clicado','espere 1 seg'],a:0,e:'O evento da tecla espaço faz os blocos de baixo rodarem toda vez que a tecla é apertada.',c:'eventos'},
+ {s:'Prática',g:'A',t:'q',q:'O gato devia andar só um pouquinho, mas foi parar na beirada do palco. O programa é: repita 30 vezes: mova 10 passos. Qual é o bug?',o:['Repete demais: 30 vezes 10 passos dá 300 passos','Falta um bloco de Aparência','O bloco mova está com a cor errada'],a:0,e:'30 × 10 = 300 passos. Diminuindo o número de vezes, o gato anda menos. Achar o número certo é depurar.',c:'achar o erro no Scratch'},
+ {s:'Desafio',g:'A',t:'lab',ic:'🎬',h:'Desafio: animação em 3 cenas',txt:['Invente uma história curta com 3 cenas. Exemplo: o gato acorda em casa, vai para a floresta e encontra um amigo.','Para cada cena, use um cenário diferente ("mude para o cenário") e faça o personagem andar e falar. Use "espere 1 seg" entre as cenas.','Faça o personagem reagir a uma tecla: quando apertar espaço, ele pula ou fala alguma coisa. Mostre a animação ao professor e conte a história.'],link:['Abrir o Scratch','https://scratch.mit.edu/projects/editor/']},
+ {s:'Explicação',g:'B',t:'info',ic:'🖨️',h:'print: mostrar na tela',txt:['print mostra uma coisa na tela. O texto vai entre aspas: print("Olá, mundo!") mostra Olá, mundo!','Sem aspas, o Python faz a conta: print(7 + 1) mostra 8. Com aspas, é só texto: print("7 + 1") mostra 7 + 1.','Dá para mostrar várias coisas separadas por vírgula, e o Python põe um espaço entre elas: print("Tenho", 12, "anos") mostra Tenho 12 anos.'],cod:'print("Olá, mundo!")\nprint(7 + 1)\nprint("7 + 1")\nprint("Tenho", 12, "anos")'},
+ {s:'Explicação',g:'B',t:'q',q:'O que aparece na tela com print("7 + 1")?',o:['7 + 1','8','"7 + 1"'],a:0,e:'Entre aspas é texto: o Python mostra exatamente o que está escrito, sem fazer a conta e sem as aspas.',c:'print'},
+ {s:'Explicação',g:'B',t:'info',ic:'📦',h:'Variáveis em Python',txt:['Em Python, a variável nasce quando você guarda um valor nela com =. nome = "Ana" guarda um texto; pontos = 10 guarda um número.','O = não é o "igual" da matemática: quer dizer "guarde na caixa". pontos = pontos + 5 pega o valor que estava, soma 5 e guarda de novo.','Regras do nome: sem espaço (use o tracinho baixo, como em casas_limpas) e sem começar com número. É melhor evitar acentos. Maiúscula e minúscula são diferentes: Pontos e pontos são duas caixas.'],cod:'nome = "Ana"\npontos = 10\npontos = pontos + 5\nprint(nome, "tem", pontos, "pontos")'},
+ {s:'Explicação',g:'B',t:'q',q:'Depois de rodar x = 4, depois x = x * 2 e depois x = x + 1, quanto vale x?',o:['9','4','10'],a:0,e:'x começa com 4. x * 2 dá 8 e guarda. 8 + 1 dá 9 e guarda. A variável guarda só o último valor.',c:'variável'},
+ {s:'Explicação',g:'B',t:'info',ic:'⌨️',h:'input: perguntar e ler a resposta',txt:['input mostra uma pergunta e espera a pessoa digitar. O que ela digitar vira o valor: nome = input("Qual é o seu nome? ")','Atenção: o input sempre devolve texto. Se a pessoa digita 12, o Python guarda "12", um texto. Para fazer conta, transforme em número com int: idade = int(input("Quantos anos você tem? "))','No Python do site, quando o programa chega no input, aparece uma caixa embaixo para você digitar e tocar em Enviar.'],cod:'nome = input("Qual é o seu nome? ")\nidade = int(input("Quantos anos você tem? "))\nprint("Olá,", nome)\nprint("Daqui a 5 anos você terá", idade + 5, "anos")'},
+ {s:'Explicação',g:'B',t:'q',q:'O que acontece com idade = input("Idade? ") e depois print(idade + 1), se a pessoa digitar 12?',o:['Dá erro: idade é texto, e o Python não soma texto com número','Mostra 13','Mostra 121'],a:0,e:'O input devolve o texto "12". Texto mais número dá TypeError. O certo é idade = int(input("Idade? ")).',c:'input e int'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔀',h:'if, elif e else: o SE do Python',txt:['O SE do Python é o if. Depois da condição vêm dois-pontos, e as linhas de dentro ficam com recuo de 4 espaços.','elif é o SENÃO SE, e else é o SENÃO. O Python confere de cima para baixo e roda só o primeiro bloco verdadeiro.','Para comparar: == é igual (dois sinais), != é diferente, e também >, <, >= e <=. Para juntar condições: and (E), or (OU) e not (NÃO).'],cod:'nota = int(input("Nota: "))\nif nota >= 7:\n    print("Passou!")\nelif nota >= 5:\n    print("Reforço")\nelse:\n    print("Refaz")'},
+ {s:'Explicação',g:'B',t:'q',q:'Qual linha está escrita certo em Python?',o:['if pontos == 10:','if pontos = 10:','if pontos == 10'],a:0,e:'Comparar é com == e a linha do if termina com dois-pontos. Com um = só, ou sem os dois-pontos, o Python dá SyntaxError.',c:'if'},
+ {s:'Prática',g:'B',t:'python',ic:'🐍',h:'Python do site: rode os exemplos',txt:['Escolha um exemplo, toque em Rodar e veja o resultado embaixo. Depois mude o código: troque textos, números e condições, e rode de novo.','O exemplo "Com erro" tem um bug de propósito. Rode, leia a mensagem de erro e a dica, conserte e rode de novo.'],
+  exemplos:[['Olá','print("Olá, mundo!")\nprint(7 + 1)\nprint("7 + 1")'],['Variável','nome = "Ana"\npontos = 10\npontos = pontos + 5\nprint(nome, "tem", pontos, "pontos")'],['Pergunta','nome = input("Qual é o seu nome? ")\nprint("Olá, " + nome + "!")'],['Decisão','idade = int(input("Quantos anos você tem? "))\nif idade >= 16:\n    print("Já pode votar no Brasil.")\nelif idade == 15:\n    print("Falta 1 ano para poder votar.")\nelse:\n    print("Faltam", 16 - idade, "anos para poder votar.")'],['Com erro','idade = input("Quantos anos você tem? ")\nprint("Daqui a 5 anos você terá", idade + 5, "anos")']],
+  metas:[['Rode um programa que mostra algo na tela','mostra'],['Use uma variável e mostre o valor dela','variavel'],['Faça o programa perguntar com input','pergunta'],['Use um if','decide'],['Conserte um programa com erro e rode sem erro','conserta']],c:'if'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔁',h:'while e random: repetir e sortear',txt:['while é o REPITA ENQUANTO: o bloco com recuo roda de novo enquanto a condição for verdadeira. Se nada mudar a condição lá dentro, vira laço infinito.','Para sortear um número, escreva import random no começo. Depois, random.randint(1, 100) sorteia um número inteiro de 1 a 100, incluindo o 1 e o 100.','No Python do site, se um programa ficar preso num laço infinito, toque em Parar.'],cod:'import random\nn = 0\nwhile n < 3:\n    print("Volta", n)\n    n = n + 1\nprint("Sorteado:", random.randint(1, 100))'},
+ {s:'Explicação',g:'B',t:'q',q:'O que este programa mostra no fim?',cod:'n = 1\nwhile n < 10:\n    n = n * 2\nprint(n)',o:['16','8','10'],a:0,e:'n vale 1, 2, 4, 8 e 16. Quando chega a 16, n < 10 fica falso e o laço para. Depois o print mostra 16.',c:'while'},
+ {s:'Prática',g:'B',t:'q',q:'O Python mostrou: NameError: name \'pontoz\' is not defined. Did you mean: \'pontos\'? O que aconteceu?',o:['O nome da variável foi digitado errado','A conta está errada','Faltou o import random'],a:0,e:'NameError é um nome que o Python não conhece. A variável se chama pontos, e na linha estava pontoz. Ele até sugere o nome certo.',c:'ler o erro'},
+ {s:'Prática',g:'B',t:'classe',h:'Que erro o Python mostra?',txt:'Toque em um código e depois no erro que o Python mostra. Pense: é escrita errada, nome que não existe, tipo errado ou recuo errado?',cats:{s:'SyntaxError',n:'NameError',t:'TypeError',i:'IndentationError'},c:'ler o erro',
+  itens:[['print("oi"','s'],['if x > 3','s'],['print(nome) sem ter criado nome','n'],['"idade: " + 15','t'],['print("Olá") com 2 espaços antes, sem if nem laço','i'],['Print("oi"), com P maiúsculo','n'],['if x = 3:','s'],['int("5") + "1"','t'],['if x > 3: e a linha de baixo sem recuo','i'],['print(pontoz) quando a variável é pontos','n'],['len(10)','t'],['print("oi"))','s']]},
+ {s:'Prática',g:'B',t:'q',q:'Qual palavra este programa mostra?',cod:'x = 3\nif x > 5:\n    print("grande")\nelif x > 2:\n    print("médio")\nelse:\n    print("pequeno")',o:['médio','grande','pequeno'],a:0,e:'x > 5 é falso. x > 2 é verdadeiro, então mostra "médio" e pula o else.',c:'if'},
+ {s:'Desafio',g:'B',t:'python',ic:'🎯',h:'Desafio: jogo de adivinhar número',txt:['Programe o jogo da aula 8: o computador sorteia um número de 1 a 100 e a pessoa tenta adivinhar. A cada chute, o programa diz "é maior" ou "é menor".','O começo já está pronto. Siga os comentários (as linhas com #) e escreva o resto. Teste o jogo usando a busca binária: quantos chutes você precisou?'],
+  exemplos:[['Jogo','import random\nnumero = random.randint(1, 100)\ntentativas = 0\nchute = 0\n# 1. Repita enquanto o chute for diferente do número: while chute != numero:\n# 2. Dentro do laço, leia o chute com int(input("Seu chute: "))\n#    e some 1 em tentativas\n# 3. Se o chute for menor que o número, mostre "É maior!"\n#    Senão, se for maior, mostre "É menor!"\n# 4. Depois do laço, mostre em quantas tentativas a pessoa acertou\n']],
+  metas:[['Sorteie o número secreto com random','sorteia'],['Dê a dica "é maior" ou "é menor"','dica'],['Repita os chutes até acertar','repete'],['Mostre no fim quantas tentativas foram','conta']],c:'while'},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras como funciona o Scratch: para que servem os blocos amarelos de Eventos e como você fez o personagem andar e falar.',c:'explicação final',min:20,
+  B:{q:'Explique com as suas palavras o que fazem print, input, if e while, e conte um erro que apareceu hoje e como você consertou.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]}
 };
 
@@ -1293,7 +1437,73 @@ const ALT_Q={
 'Para chegar a uma casa à direita, o robô que olha para cima precisa de...':[
  {q:'Para chegar a uma casa à esquerda, o robô que olha para cima precisa de...',o:['VIRE À ESQUERDA e ANDE 1','ANDE 1 e VIRE À ESQUERDA','Só ANDE 1'],a:0,e:'Primeiro virar para olhar para a esquerda, depois andar. A ordem importa.'}],
 'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 2 casas acima e 1 casa à direita?':[
- {q:'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 1 casa acima e 2 casas à esquerda?',o:['4','3','5'],a:0,e:'ANDE 1, VIRE À ESQUERDA, ANDE 1, ANDE 1: 4 comandos. São 3 casas para andar e pelo menos 1 virada.'}]
+ {q:'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 1 casa acima e 2 casas à esquerda?',o:['4','3','5'],a:0,e:'ANDE 1, VIRE À ESQUERDA, ANDE 1, ANDE 1: 4 comandos. São 3 casas para andar e pelo menos 1 virada.'}],
+'Revisão: na aula passada, o que acontecia quando o programa do robô tinha um passo faltando?':[
+ {q:'Revisão: na aula passada, o que acontecia quando dois comandos do robô estavam fora de ordem?',o:['O robô ia para outro lugar','O robô arrumava a ordem sozinho','Nada mudava'],a:0,e:'O robô segue a ordem do programa. Trocar a ordem muda o caminho: é um bug.'}],
+'Revisão: qual é o jeito mais rápido de achar um número de 1 a 100 que alguém pensou, ouvindo só "é maior" ou "é menor"?':[
+ {q:'Revisão: na busca binária, o número está entre 1 e 100. Você chutou 50 e ouviu "é maior". Qual é o próximo chute?',o:['75','51','100'],a:0,e:'Sobraram os números de 51 a 100, e o meio deles é 75. Na aula 8 era assim: 50, depois 75 ou 25.'}],
+'Qual programa faz o robô andar 5 casas para a frente?':[
+ {q:'Qual programa faz o robô andar 3 casas para a frente?',o:['REPITA 3 VEZES: ANDE 1','REPITA 3 VEZES: VIRE À ESQUERDA','ANDE 1, ANDE 1'],a:0,e:'O REPITA 3 VEZES faz o ANDE 1 acontecer 3 vezes: 3 casas.'}],
+'Quantas casas o robô anda com REPITA 3 VEZES: ANDE 1, ANDE 1?':[
+ {q:'Quantas casas o robô anda com REPITA 4 VEZES: ANDE 1, ANDE 1, ANDE 1?',o:['12','7','4'],a:0,e:'O corpo tem 3 comandos ANDE 1 e roda 4 vezes: 4 × 3 = 12 casas.'}],
+'Qual é o padrão que se repete? ANDE 1, VIRE À DIREITA, ANDE 1, VIRE À DIREITA, ANDE 1, VIRE À DIREITA':[
+ {q:'Qual é o padrão que se repete? ANDE 1, ANDE 1, VIRE À ESQUERDA, ANDE 1, ANDE 1, VIRE À ESQUERDA',o:['ANDE 1, ANDE 1, VIRE À ESQUERDA','ANDE 1, VIRE À ESQUERDA','VIRE À ESQUERDA, VIRE À ESQUERDA'],a:0,e:'O pedaço ANDE 1, ANDE 1, VIRE À ESQUERDA aparece 2 vezes: um REPITA 2 VEZES resolve.'}],
+'Com REPITA 2 VEZES: (REPITA 3 VEZES: BATA PALMA), PULE, quantas palmas e quantos pulos acontecem?':[
+ {q:'Com REPITA 3 VEZES: (REPITA 2 VEZES: PULE), GIRE, quantos pulos e quantos giros acontecem?',o:['6 pulos e 3 giros','5 pulos e 3 giros','6 pulos e 1 giro'],a:0,e:'O laço de fora roda 3 vezes. Em cada volta: 2 pulos e 1 giro. Total: 6 pulos e 3 giros.'}],
+'O robô deve andar 4 casas. O programa é REPITA 3 VEZES: ANDE 1. Qual é o erro?':[
+ {q:'O robô deve andar 2 casas. O programa é REPITA 2 VEZES: VIRE À DIREITA. Qual é o erro?',o:['Dentro do REPITA devia estar ANDE 1','O número de vezes devia ser 3','Não tem erro'],a:0,e:'VIRE À DIREITA só gira o robô. Para andar, o corpo do REPITA precisa do ANDE 1.'}],
+'O robô deve contornar um quadrado de lado 2 e voltar ao começo. O programa é REPITA 3 VEZES: ANDE 1, ANDE 1, VIRE À DIREITA. Qual é o erro?':[
+ {q:'O robô deve andar 3 casas e virar à direita, 4 vezes, contornando um quadrado. O programa é REPITA 4 VEZES: (REPITA 3 VEZES: ANDE 1, VIRE À DIREITA). Qual é o erro?',o:['O VIRE À DIREITA devia ficar fora do laço de dentro','O laço de fora devia repetir 3 vezes','Não tem erro'],a:0,e:'Com o VIRE dentro do laço de dentro, o robô vira a cada casa e anda num quadradinho. O VIRE vai depois do laço de dentro, uma vez por lado.'}],
+'SE estiver chovendo, leve o guarda-chuva; SENÃO, leve o boné. Hoje está sol. O que você leva?':[
+ {q:'SE o sinal estiver vermelho, pare; SENÃO, atravesse com cuidado. O sinal está verde para você. O que você faz?',o:['Atravessa com cuidado','Para','Volta para casa'],a:0,e:'A condição "sinal vermelho" é falsa, então vale o SENÃO: atravessar com cuidado.'}],
+'SE nota >= 7: "passou"; SENÃO SE nota >= 5: "reforço"; SENÃO: "refaz". Qual é a resposta para a nota 6?':[
+ {q:'SE temperatura > 30: "calor"; SENÃO SE temperatura > 18: "agradável"; SENÃO: "frio". Qual é a resposta para 30 graus?',o:['agradável','calor','frio'],a:0,e:'30 > 30 é falso, porque 30 não é maior que 30. 30 > 18 é verdadeiro: "agradável".'}],
+'O robô começa com bateria = 100. A cada casa que anda, bateria = bateria - 5. Depois de andar 6 casas, quanto vale bateria?':[
+ {q:'O jogo começa com pontos = 0. A cada moeda, pontos = pontos + 10. Depois de 7 moedas, quanto vale pontos?',o:['70','17','10'],a:0,e:'Cada moeda soma 10 na caixa pontos: 7 × 10 = 70.'}],
+'A regra é: SE bateria < 20 OU caixa cheia: volte para a base. A bateria está em 50 e a caixa está cheia. O aspirador volta?':[
+ {q:'A regra é: SE bateria > 50 E tem sujeira: aspire. A bateria está em 80 e não tem sujeira. O aspirador aspira?',o:['Não, porque com E as duas condições precisam ser verdadeiras','Sim, porque a bateria está acima de 50','Sim, porque com E basta uma'],a:0,e:'bateria > 50 é verdadeiro, mas tem sujeira é falso. Com E, uma falsa já deixa tudo falso.'}],
+'O aspirador repete: SE tem parede na frente, VIRE À DIREITA; SENÃO, ANDE 1. Ele está com parede na frente. O que ele faz agora?':[
+ {q:'O aspirador repete: SE tem parede na frente, VIRE À ESQUERDA; SENÃO, ANDE 1. A frente dele está livre. O que ele faz agora?',o:['Anda 1','Vira à esquerda','Dá meia-volta'],a:0,e:'Sem parede na frente, a condição é falsa e vale o SENÃO: ANDE 1.'}],
+'Regra: SE parede à frente E parede à direita: VIRE À ESQUERDA; SENÃO SE parede à frente: VIRE À DIREITA; SENÃO: ANDE 1. O aspirador tem parede à frente e nada à direita. O que ele faz?':[
+ {q:'Regra: SE parede à frente E parede à direita: VIRE À ESQUERDA; SENÃO SE parede à frente: VIRE À DIREITA; SENÃO: ANDE 1. O aspirador tem parede à frente e à direita. O que ele faz?',o:['Vira à esquerda','Vira à direita','Anda 1'],a:0,e:'As duas paredes existem: a primeira linha vale, e ele vira à esquerda. As outras linhas nem são conferidas.'}],
+'O robô faz REPITA 4 VEZES: ANDE 1, VIRE À DIREITA. Onde ele termina?':[
+ {q:'O robô olha para cima e faz REPITA 2 VEZES: VIRE À DIREITA. Para onde ele fica olhando?',o:['Para baixo','Para cima','Para a direita'],a:0,e:'Duas viradas à direita dão meia-volta: de cima para baixo.'}],
+'Sem REPITA, quantos comandos são precisos para o robô contornar um quadrado de lado 3, virando à direita em cada canto? E com REPITA?':[
+ {q:'Sem REPITA, quantos comandos são precisos para o robô contornar um quadrado de lado 2, virando à direita em cada canto? E com REPITA?',o:['12 sem REPITA e 4 com REPITA','8 sem REPITA e 4 com REPITA','12 sem REPITA e 6 com REPITA'],a:0,e:'Cada lado tem 2 ANDE 1 e 1 VIRE: 3 comandos × 4 lados = 12. Com REPITA 4 VEZES: (REPITA 2 VEZES: ANDE 1), VIRE À DIREITA, são 4 comandos.'}],
+'bateria = 10. REPITA ENQUANTO bateria > 0: ANDE 1. O que acontece?':[
+ {q:'passos = 0. REPITA ENQUANTO passos < 5: ANDE 1, passos = passos + 1. O que acontece?',o:['O robô anda 5 casas e para','O robô anda para sempre','O robô anda 6 casas'],a:0,e:'passos vale 0, 1, 2, 3 e 4 dentro do laço: 5 voltas. Quando chega a 5, passos < 5 fica falso e o laço para.'}],
+'Revisão: o que o REPITA 3 VEZES: ANDE 1 faz o robô fazer?':[
+ {q:'Revisão: na aula 9, qual destas frases é uma decisão?',o:['SE estiver frio, vista o casaco','Bata palmas 3 vezes','Ande 5 passos'],a:0,e:'Decisão tem SE: a pessoa faz uma coisa só quando a condição acontece.'}],
+'Revisão: com bateria = 15, qual condição é verdadeira?':[
+ {q:'Revisão: com pontos = 40, qual condição é verdadeira?',o:['pontos > 30 E pontos < 50','pontos < 30 OU pontos > 50','NÃO (pontos == 40)'],a:0,e:'40 > 30 e 40 < 50 são verdadeiros, então o E é verdadeiro. As outras são falsas.'}],
+'O que é uma linguagem de programação?':[
+ {q:'Qual destes é uma linguagem de programação?',o:['Scratch','Teclado','Internet'],a:0,e:'Scratch é uma linguagem de programação com blocos. Teclado é uma peça, e internet é a rede.'}],
+'Em que ordem o Python roda as linhas do programa?':[
+ {q:'O programa tem print("A") na linha 1 e print("B") na linha 2. O que aparece?',o:['A e depois B','B e depois A','Só B'],a:0,e:'O Python roda de cima para baixo: primeiro a linha 1, depois a linha 2.'}],
+'O programa tem só "mova 10 passos" e "diga Olá!", sem nenhum bloco amarelo. O que acontece quando você clica na bandeira verde?':[
+ {q:'Qual bloco precisa ficar em cima de tudo para o programa rodar quando você clica na bandeira verde?',o:['quando ⚑ for clicado','mova 10 passos','diga Olá!'],a:0,e:'O bloco amarelo "quando ⚑ for clicado" é o evento que começa o programa.'}],
+'Qual bloco faz o personagem falar num balão?':[
+ {q:'Qual bloco faz o personagem andar?',o:['mova 10 passos','diga Olá! por 2 segundos','próxima fantasia'],a:0,e:'O bloco azul "mova" é de Movimento: ele faz o ator andar.'}],
+'Você quer que o gato primeiro diga "Oi" e depois ande. Qual é a ordem certa dos blocos?':[
+ {q:'Você quer que o gato primeiro ande e depois diga "Cheguei!". Qual é a ordem certa dos blocos?',o:['quando ⚑ for clicado, mova 10 passos, diga Cheguei! por 2 segundos','diga Cheguei! por 2 segundos, quando ⚑ for clicado, mova 10 passos','mova 10 passos, diga Cheguei! por 2 segundos, quando ⚑ for clicado'],a:0,e:'O evento fica em cima, e os blocos rodam de cima para baixo: primeiro mova, depois diga.'}],
+'Qual bloco faz o gato pular quando você aperta a tecla espaço?':[
+ {q:'Qual bloco faz alguma coisa acontecer quando você aperta a tecla seta para a direita?',o:['quando a tecla seta para a direita for pressionada','quando ⚑ for clicado','mova 10 passos'],a:0,e:'Os eventos de tecla rodam os blocos de baixo toda vez que aquela tecla é apertada.'}],
+'O gato devia andar só um pouquinho, mas foi parar na beirada do palco. O programa é: repita 30 vezes: mova 10 passos. Qual é o bug?':[
+ {q:'O gato devia falar "Oi", mas não falou nada. O programa é: quando ⚑ for clicado, mova 10 passos. Qual é o bug?',o:['Falta o bloco diga Oi','O mova devia ser amarelo','Faltou clicar duas vezes'],a:0,e:'O programa só tem o mova. Para falar, precisa do bloco roxo "diga". Passo faltando é bug.'}],
+'O que aparece na tela com print("7 + 1")?':[
+ {q:'O que aparece na tela com print(7 + 1)?',o:['8','7 + 1','"8"'],a:0,e:'Sem aspas, o Python faz a conta: 7 + 1 é 8.'}],
+'Depois de rodar x = 4, depois x = x * 2 e depois x = x + 1, quanto vale x?':[
+ {q:'Depois de rodar x = 10, depois x = x - 3 e depois x = x * 2, quanto vale x?',o:['14','17','10'],a:0,e:'x começa com 10. 10 - 3 dá 7 e guarda. 7 * 2 dá 14 e guarda.'}],
+'O que acontece com idade = input("Idade? ") e depois print(idade + 1), se a pessoa digitar 12?':[
+ {q:'O que mostra print(int("12") + 1)?',o:['13','121','Dá erro'],a:0,e:'int("12") transforma o texto "12" no número 12. 12 + 1 = 13.'}],
+'Qual linha está escrita certo em Python?':[
+ {q:'Qual destas linhas dá erro no Python?',o:['if nome = "Ana":','if nome == "Ana":','if idade >= 12:'],a:0,e:'Para comparar é == (dois sinais). Com um = só, o Python dá SyntaxError e sugere o ==.'}],
+'O que este programa mostra no fim?':[
+ {q:'Quantas vezes este programa mostra "oi"?',cod:'n = 0\nwhile n < 4:\n    print("oi")\n    n = n + 1',o:['4','3','5'],a:0,e:'n vale 0, 1, 2 e 3 dentro do laço: 4 voltas. Quando n chega a 4, n < 4 fica falso.'}],
+'O Python mostrou: NameError: name \'pontoz\' is not defined. Did you mean: \'pontos\'? O que aconteceu?':[
+ {q:'O Python mostrou: TypeError: can only concatenate str (not "int") to str. O que aconteceu?',o:['O programa tentou juntar texto com número','O nome da variável está errado','Faltou fechar um parêntese'],a:0,e:'TypeError é tipo errado: somar texto com número. Transforme com int() ou str().'}],
+'Qual palavra este programa mostra?':[
+ {q:'Qual palavra este programa mostra agora?',cod:'x = 8\nif x > 5:\n    print("grande")\nelif x > 2:\n    print("médio")\nelse:\n    print("pequeno")',o:['grande','médio','pequeno'],a:0,e:'x > 5 é verdadeiro, então mostra "grande" e pula o resto, mesmo com x > 2 também verdadeiro.'}]
 };
 const ALT_C={
 'Entrada, processamento ou saída?':[
@@ -1311,7 +1521,11 @@ const ALT_C={
 'Pode ou não pode?':[
  [['usar uma frase comprida como senha','p'],['dar a senha para o colega do jogo','n'],['abrir o link de um "celular grátis"','n'],['contar o nome da escola para um desconhecido','n'],['entrar numa rede social nova','a'],['contar para um adulto que alguém assustou você','p'],['comprar moedas no jogo','a'],['sair de um grupo que só briga','p']]],
 'Precisa ou dá dúvida?':[
- [['dê 2 pulos','p'],['pule bastante','d'],['abra a porta do quarto','p'],['abra aquilo','d'],['vire à esquerda','p'],['ande até mais ou menos ali','d'],['desenhe um quadrado vermelho','p'],['desenhe uma coisa bonita','d']]]
+ [['dê 2 pulos','p'],['pule bastante','d'],['abra a porta do quarto','p'],['abra aquilo','d'],['vire à esquerda','p'],['ande até mais ou menos ali','d'],['desenhe um quadrado vermelho','p'],['desenhe uma coisa bonita','d']]],
+'Repete ou decide?':[
+ [['dê 4 pulos','r'],['se estiver frio, vista o casaco','d'],['ande 10 passos','r'],['se o copo estiver vazio, encha','d'],['ouça a música 3 vezes','r'],['se o celular apitar, olhe a mensagem','d'],['dê 2 voltas no pátio','r'],['se tiver parede na frente, vire','d']]],
+'Que tipo de bloco é?':[
+ [['gire 90 graus','m'],['pense Hmm...','a'],['quando este ator for clicado','e'],['sempre','c'],['vá para posição aleatória','m'],['mostre','a'],['quando a tecla seta para cima for pressionada','e'],['espere 2 seg','c']]]
 };
 /* Grupo B tem listas maiores. Sem isto, quem é do B e refaz a aula receberia a lista curta do A. */
 const ALT_C_B={
@@ -1330,14 +1544,18 @@ const ALT_C_B={
 'Protege, arrisca ou é golpe?':[
  [['bloqueio de tela com senha','s'],['senha anotada num papel colado no monitor','r'],['"seu pacote está retido, pague a taxa neste link"','g'],['cópia automática das fotos','s'],['perfil aberto com o nome da escola','r'],['"amigo" de número novo pedindo dinheiro','g'],['uma senha diferente para cada conta','s'],['entrar no banco pelo Wi-Fi público','r'],['vaga de emprego que cobra para você se inscrever','g'],['revisar as permissões dos aplicativos','s'],['instalar jogo pirata de um site qualquer','r'],['sorteio que pede a sua senha para participar','g'],['sair da conta no computador dos outros','s']]],
 'Que tipo de erro?':[
- [['pôr o pão na torradeira depois de comer','o'],['coloque farinha até ficar bom','a'],['ligar o notebook sem tomada e sem bateria','f'],['vire um tanto','a'],['vestir a camiseta por cima do casaco','o'],['ir à padaria sem levar dinheiro','f'],['espere um tempinho','a'],['fechar o pote antes de pôr a comida','o'],['jogar online sem ligar a internet','f'],['ande mais ou menos 10 passos','a'],['apagar a luz antes de entrar no quarto','o'],['fazer o dever sem abrir o caderno','f'],['pegue a coisa de sempre','a']]]
+ [['pôr o pão na torradeira depois de comer','o'],['coloque farinha até ficar bom','a'],['ligar o notebook sem tomada e sem bateria','f'],['vire um tanto','a'],['vestir a camiseta por cima do casaco','o'],['ir à padaria sem levar dinheiro','f'],['espere um tempinho','a'],['fechar o pote antes de pôr a comida','o'],['jogar online sem ligar a internet','f'],['ande mais ou menos 10 passos','a'],['apagar a luz antes de entrar no quarto','o'],['fazer o dever sem abrir o caderno','f'],['pegue a coisa de sempre','a']]],
+'Verdadeiro ou falso?':[
+ [['9 > 4','v'],['3 > 8','f'],['9 > 4 E 3 > 8','f'],['9 > 4 OU 3 > 8','v'],['NÃO (5 == 5)','f'],['7 <= 7','v'],['6 < 6','f'],['2 < 5 E 5 < 9','v'],['1 == 1 OU 1 == 2','v'],['NÃO (3 > 10)','v'],['4 != 4','f'],['6 > 2 E NÃO (6 > 3)','f'],['5 < 0 OU 5 < 1','f']]],
+'Que erro o Python mostra?':[
+ [['print("tchau"','s'],['while n < 10','s'],['print(total) sem ter criado total','n'],['"pontos: " + 7','t'],['x = 5 com 4 espaços antes, sem if nem laço','i'],['Input("Nome? "), com I maiúsculo','n'],['if nome = "Ana":','s'],['"3" * "2"','t'],['for i in range(3): e a linha de baixo sem recuo','i'],['print(idadee) quando a variável é idade','n'],['abs("dez")','t'],['print "oi"','s']]]
 };
 function variante(p,v,g){
   if(!v) return p;
   if(p.t==='q'&&ALT_Q[p.q]){
     const lista=ALT_Q[p.q], alt=lista[(v-1)%lista.length];
     const n=alt.o.length, rot=v%n;
-    return Object.assign({},p,{q:alt.q,qs:alt.qs,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
+    return Object.assign({},p,{q:alt.q,qs:alt.qs,cod:alt.cod,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
   }
   if(p.t==='classe'&&(ALT_C[p.h]||(g==='B'&&ALT_C_B[p.h]))){
     const lista=(g==='B'&&ALT_C_B[p.h])?ALT_C_B[p.h]:ALT_C[p.h], itens=lista[(v-1)%lista.length];
@@ -1383,7 +1601,9 @@ const AGENDA={
  5:{B:'2026-12-08T15:00:00-03:00',A:'2026-12-08T16:00:00-03:00'},
  6:{B:'2026-12-10T15:00:00-03:00',A:'2026-12-10T16:00:00-03:00'},
  7:{B:'2026-12-15T15:00:00-03:00',A:'2026-12-15T16:00:00-03:00'},
- 8:{B:'2026-12-17T15:00:00-03:00',A:'2026-12-17T16:00:00-03:00'}};
+ 8:{B:'2026-12-17T15:00:00-03:00',A:'2026-12-17T16:00:00-03:00'},
+ 9:{B:'2026-12-22T15:00:00-03:00',A:'2026-12-22T16:00:00-03:00'},
+ 10:{B:'2026-12-24T15:00:00-03:00',A:'2026-12-24T16:00:00-03:00'}};
 function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBERA==='agenda'&&AGENDA[n]&&AGENDA[n][g]; return d?new Date(d):null; }
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
@@ -1465,7 +1685,28 @@ const RESUMOS={
  'precisa ou dá dúvida':'Precisa: diz exatamente o que fazer, com número, cor ou lugar, como "bata palmas 2 vezes". Dá dúvida: usa palavras como "um pouco", "bastante", "aquilo" e "lá".',
  'tipos de erro':'Os três bugs mais comuns: passo fora de ordem (o tênis antes da meia), passo faltando (fazer o bolo sem ligar o forno) e instrução ambígua (sal a gosto, espere um pouquinho).',
  'algoritmos diferentes':'Dois algoritmos podem resolver o mesmo problema com esforço diferente. Na busca binária, cada chute errado corta as possibilidades pela metade: 7 chutes bastam de 1 a 100, e 10 chutes de 1 a 1.000.',
- 'fluxograma':'Fluxograma é o algoritmo em desenho. O oval marca o início e o fim, o retângulo é uma ação e o losango é uma pergunta, com setas para sim e não. As setas mostram a ordem.'
+ 'fluxograma':'Fluxograma é o algoritmo em desenho. O oval marca o início e o fim, o retângulo é uma ação e o losango é uma pergunta, com setas para sim e não. As setas mostram a ordem.',
+ 'revisão da aula 8':'Na aula 8 você viu que algoritmo é uma lista de passos em ordem, que o computador faz só o que está escrito e que achar e consertar o erro se chama depurar.',
+ 'repetição':'REPITA faz o que está dentro dele acontecer várias vezes. REPITA 4 VEZES com ANDE 1 dentro anda 4 casas. Para contar, multiplique: vezes × comandos de dentro.',
+ 'padrão':'Padrão é o pedaço que se repete. Ache o padrão e coloque dentro do REPITA. Um REPITA dentro de outro multiplica: 3 vezes 2 dá 6.',
+ 'decisão':'SE a condição for verdadeira, faz uma coisa; SENÃO, faz outra. Com SENÃO SE, o programa confere de cima para baixo e faz só o primeiro caso verdadeiro.',
+ 'variável':'Variável é uma caixa com nome que guarda um valor. pontos = pontos + 10 pega o valor da caixa, soma 10 e guarda de novo. A caixa guarda só o último valor.',
+ 'E, OU e NÃO':'Com E, as duas condições precisam ser verdadeiras. Com OU, basta uma. NÃO troca verdadeiro por falso.',
+ 'repetir e decidir':'O robô aspirador repete a mesma regra a cada passo: SE tem parede na frente, vira; SENÃO, anda. Se ele volta à mesma casa olhando para o mesmo lado, é laço infinito.',
+ 'repete ou decide':'Repetição é fazer de novo um número de vezes: "dê 3 voltas". Decisão tem SE: "se chover, leve o guarda-chuva".',
+ 'verdadeiro ou falso':'Resolva cada comparação primeiro. Depois: E só é verdadeiro se as duas forem; OU é verdadeiro se uma for; NÃO inverte.',
+ 'laço infinito':'Laço infinito é o laço que nunca acaba, porque a condição nunca fica falsa. Dentro do laço, alguma coisa precisa mudar a condição, como bateria = bateria - 1.',
+ 'revisão da aula 9':'Na aula 9 você viu repetição (REPITA), decisão (SE e SENÃO) e, no Grupo B, variáveis e condições com E, OU e NÃO.',
+ 'linguagem de programação':'Linguagem de programação é o jeito de escrever o algoritmo para o computador. O Scratch usa blocos, e o Python usa texto. O programa roda de cima para baixo.',
+ 'eventos':'Os blocos amarelos de Eventos dizem quando o programa começa: quando a bandeira verde é clicada ou quando uma tecla é apertada. Eles ficam em cima de tudo.',
+ 'blocos do Scratch':'Cada cor é um tipo de bloco: Movimento é azul (mova), Aparência é roxo (diga, fantasia), Eventos é amarelo (quando...) e Controle é laranja (espere, repita).',
+ 'ordem dos blocos':'O evento fica em cima, e os blocos rodam de cima para baixo, na ordem em que estão encaixados.',
+ 'achar o erro no Scratch':'Quando a animação não faz o que você queria, procure o bloco que falta, o que sobra ou o que está com o número errado. Mude e teste de novo.',
+ 'print':'print mostra na tela. Com aspas, mostra o texto do jeito que está; sem aspas, o Python faz a conta: print(7 + 1) mostra 8.',
+ 'input e int':'input pergunta e devolve sempre texto. Para fazer conta, transforme em número: int(input("Idade? ")).',
+ 'if':'if é o SE do Python, elif é o SENÃO SE e else é o SENÃO. A linha termina com dois-pontos, o que fica dentro leva 4 espaços de recuo, e para comparar se usa ==.',
+ 'while':'while repete enquanto a condição for verdadeira. Dentro do laço, alguma coisa precisa mudar, senão vira laço infinito.',
+ 'ler o erro':'A mensagem de erro diz a linha e o tipo: SyntaxError é escrita errada, NameError é nome que não existe, TypeError é tipo errado (como texto com número) e IndentationError é recuo errado.'
 };
 function amostra(itens,max){ // reforço: pega itens de todas as caixas, um de cada vez, para nenhuma caixa ficar vazia
   const por={}, filas=[], esc=[];
@@ -1606,7 +1847,25 @@ const EXTRAS={
   B:{q:'Escreva um algoritmo para achar o maior número numa lista de 10 números, como se fosse para um robô. Use passos numerados.'}},
  {t:'q',q:'O robô olha para cima. Depois de VIRE À DIREITA e VIRE À DIREITA, para onde ele olha?',o:['Para baixo','Para cima','Para a esquerda'],a:0,e:'Duas viradas à direita dão meia-volta: de cima para baixo.',c:'extra'},
  {t:'papel',ic:'🗺️',h:'Labirinto para um amigo',txt:['Desenhe um labirinto numa grade de 6 por 6, com o robô, a estrela e várias paredes.','Escreva, num papel separado, o programa que resolve o seu labirinto. Confira com o dedo, passo a passo.','Entregue só o labirinto ao professor e veja se ele consegue resolver. Quem fez o programa mais curto?'],
-  B:{h:'Labirinto com dois caminhos',txt:['Desenhe um labirinto numa grade de 6 por 6, com o robô, a estrela e paredes, de um jeito que existam dois caminhos diferentes até a estrela.','Escreva o programa de cada caminho e conte os comandos. Qual algoritmo é melhor? Por quê?','Entregue o labirinto ao professor e desafie: ele consegue achar o caminho mais curto?']}}]
+  B:{h:'Labirinto com dois caminhos',txt:['Desenhe um labirinto numa grade de 6 por 6, com o robô, a estrela e paredes, de um jeito que existam dois caminhos diferentes até a estrela.','Escreva o programa de cada caminho e conte os comandos. Qual algoritmo é melhor? Por quê?','Entregue o labirinto ao professor e desafie: ele consegue achar o caminho mais curto?']}}],
+9:[
+ {t:'papel',ic:'💃',h:'Dança do REPITA',txt:['Invente uma dança com 3 movimentos, como bater palmas, pular e girar. Escreva o programa da dança usando REPITA.','Exemplo: REPITA 3 VEZES: bata palmas 2 vezes, pule 1 vez. Quantas palmas e quantos pulos são no total?','Ensine a dança ao professor lendo o programa. Ele dança ao pé da letra!'],
+  B:{h:'Coreografia com laço aninhado',txt:['Escreva uma coreografia com 12 palmas e 3 pulos usando só 4 comandos, com um laço dentro do outro.','Dica: REPITA 3 VEZES: (REPITA 4 VEZES: PALMA), PULO. Confira: são mesmo 12 palmas e 3 pulos? Quantos comandos tem?','Agora invente a sua, com 3 movimentos e um laço aninhado. Calcule quantas vezes cada movimento acontece e apresente ao professor.']}},
+ {t:'aberta',q:'Escreva 3 regras com SE e SENÃO para o seu dia. Exemplo: SE estiver frio, vista o casaco; SENÃO, vista camiseta.',c:'extra',min:15,
+  B:{q:'Escreva as regras de um semáforo com SE, SENÃO SE e SENÃO: o que o carro faz no verde, no amarelo e no vermelho? E o pedestre?'}},
+ {t:'q',q:'O robô faz REPITA 2 VEZES: ANDE 1, ANDE 1, ANDE 1. Quantas casas ele anda?',o:['6','3','2'],a:0,e:'O corpo tem 3 ANDE 1 e roda 2 vezes: 2 × 3 = 6 casas.',c:'extra',
+  B:{q:'Com REPITA 3 VEZES: (REPITA 2 VEZES: VIRE À DIREITA), ANDE 1, quantas viradas à direita o robô faz?',o:['6','3','5'],a:0,e:'O laço de fora roda 3 vezes, e em cada volta há 2 viradas: 3 × 2 = 6.'}},
+ {t:'papel',ic:'✋',h:'Jogo do SE',txt:['Brinque com o professor: ele fala uma regra com SE, como "SE eu levantar a mão, você pula; SENÃO, você bate palma".','Depois ele levanta ou não a mão, e você faz o que a regra manda. Errou? Troca: agora você inventa a regra.','Desafio: invente uma regra com SE, SENÃO SE e SENÃO, com 3 casos diferentes.'],
+  B:{h:'Fluxograma do jogo de adivinhar',txt:['Desenhe o fluxograma do jogo de adivinhar número: sorteia, lê o chute, compara com o número e dá a dica "é maior" ou "é menor", até acertar.','Use um losango para cada decisão e uma seta que volta para o começo do laço. Marque onde a variável tentativas aumenta.','Faça o teste de mesa: o número secreto é 42 e os chutes são 50, 25, 40 e 42. Escreva o valor de tentativas e a dica de cada volta.']}}],
+10:[
+ {g:'A',t:'lab',ic:'⌨️',h:'Scratch: o gato anda com as setas',txt:['No Scratch, faça o gato andar com as setas do teclado: "quando a tecla seta para a direita for pressionada" e, embaixo, "mova 10 passos".','Faça o mesmo com a seta para a esquerda, usando "mova -10 passos". O número negativo faz o gato andar para trás.','Desafio: faça o gato pular com a seta para cima. Procure, nos blocos azuis de Movimento, um que muda o y, que é a altura.'],link:['Abrir o Scratch','https://scratch.mit.edu/projects/editor/']},
+ {g:'B',t:'python',ic:'✖️',h:'Python: a tabuada',txt:['Escreva um programa que mostre a tabuada do 7, de 7 x 1 = 7 até 7 x 10 = 70, uma conta por linha.','Depois mude o programa para perguntar, com input, qual tabuada a pessoa quer ver.'],exemplos:[['Tabuada','# Mostre a tabuada do 7, de 7 x 1 = 7 até 7 x 10 = 70\n# Dica: use while, ou for i in range(1, 11):\n']],metas:[['Mostre a tabuada do 7 inteira, até 7 x 10 = 70','tabuada']],c:'extra'},
+ {t:'aberta',q:'Escreva a história da sua animação de 3 cenas: o que acontece em cada cena, quem fala e o que fala.',c:'extra',min:15,
+  B:{q:'Invente um jogo simples que você gostaria de programar em Python. Escreva o que o jogo pergunta, o que ele decide e o que ele mostra.'}},
+ {t:'q',q:'Qual bloco faz uma coisa se repetir para sempre?',o:['sempre','espere 1 seg','diga Olá!'],a:0,e:'O bloco laranja "sempre" é de Controle: repete o que está dentro sem parar, até você clicar no sinal vermelho de parar.',c:'extra',
+  B:{q:'O que aparece com print(3 * "ha")?',o:['hahaha','3ha','Dá erro'],a:0,e:'Multiplicar um texto por um número inteiro repete o texto: 3 * "ha" dá hahaha.'}},
+ {t:'papel',ic:'🎞️',h:'Roteiro da animação',txt:['Antes de programar, desenhe o roteiro: 3 quadrinhos, um para cada cena, como numa história em quadrinhos.','Embaixo de cada quadrinho, escreva os blocos que vai usar: qual evento começa, o que o personagem diz e para onde ele anda.','Depois programe no Scratch e confira se ficou igual ao roteiro.'],
+  B:{h:'Teste de mesa do while',txt:['No papel, siga este programa linha por linha e anote o valor de cada variável a cada volta: total = 0, n = 1; enquanto n <= 5: total = total + n e n = n + 1; no fim, mostre total.','Faça uma tabela com as colunas n e total. Quantas voltas o laço dá? Qual valor aparece no fim?','Depois confira no Python do site, na missão da tabuada, digitando o programa e rodando.']}}]
 };
 function passosExtra(n,g){
   const ps=(EXTRAS[n]||[]).filter(p=>!p.g||p.g===g).map(p=>Object.assign({s:'Missão extra'},p,(g==='B'&&p.B)?p.B:{}));
@@ -1663,6 +1922,529 @@ function grandeza(base,tam){ // quantas senhas existem: base elevado a tam, com 
   if(r>=1000&&i<GRANDES.length-1){ i++; r=1; }
   const g=GRANDES[i], cerca=pot?Math.abs(r-10**(L-g[0]))>1e-6:!(seguro&&exato===Math.round(r*10**g[0]));
   return {L,txt:`${cerca?'cerca de ':''}${nf(r)} ${r<2?g[1]:g[2]}${g[1]==='mil'?'':' de'} combinações`,num:seguro?nf(exato):'',conta};
+}
+/* ---------- Python do site (aula 10, Grupo B) ----------
+   Um Python pequeno, escrito aqui mesmo, para rodar no navegador sem instalar nada e sem conta.
+   Tem: print, input, variáveis, int, float, str, len, abs, round, min, max, sum, range, type, listas,
+   if/elif/else, while, for, break, continue, pass, def/return, and/or/not, f-strings e os módulos random, math e time.
+   As mensagens de erro imitam as do Python 3.13 e vêm com uma dica em português.
+   PY.roda(codigo, io) nunca lança erro: devolve {ok, erro, parado, cont, saida, entradas}. */
+const PY=(function(){
+  function PyErr(tipo,msg,linha){ this.tipo=tipo; this.msg=msg; this.linha=linha; }
+  function Flt(v){ this.v=v; }
+  function Lista(a){ this.a=a; }
+  function Faixa(i,f,p){ this.i=i; this.f=f; this.p=p; }
+  function Func(nome,params,corpo){ this.nome=nome; this.params=params; this.corpo=corpo; const loc=new Set(params), glob=new Set();
+    (function acha(c){ c.forEach(s=>{ if(s.k==='global') s.ns.forEach(n=>glob.add(n)); if(s.k==='atrib') s.alvos.forEach(a=>{ if(a.k==='nome') loc.add(a.n); }); if(s.k==='desemp') s.alvos.forEach(a=>{ if(a.k==='nome') loc.add(a.n); });
+      if(s.k==='atribop'&&s.alvo.k==='nome') loc.add(s.alvo.n); if(s.k==='for') loc.add(s.v); if(s.k==='def') loc.add(s.nome); if(s.k==='import') loc.add(s.m); if(s.k==='from') s.ns.forEach(n=>loc.add(n));
+      if(s.k!=='def'){ if(s.corpo) acha(s.corpo); if(s.ramos) s.ramos.forEach(r=>acha(r[1])); if(s.senao) acha(s.senao); } }); })(corpo);
+    glob.forEach(n=>loc.delete(n)); this.locais=loc; this.glob=glob; }
+  function Nativa(nome,fn,kw){ this.nome=nome; this.fn=fn; this.kw=kw; }
+  function Modulo(nome,m){ this.nome=nome; this.m=m; }
+  function Tipo(nome){ this.nome=nome; }
+  const PARA={}, SEGUE={}; function Volta(v){ this.v=v; }
+  const erro=(tipo,msg,l)=>new PyErr(tipo,msg,l);
+  const KW=['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'];
+  const OPS=['**=','//=','>>=','<<=','==','!=','<=','>=','**','//','+=','-=','*=','/=','%=','->',':=','<<','>>','+','-','*','/','%','<','>','=','(',')','[',']','{','}',',',':','.',';','@','&','|','^','~'];
+  /* ---- 1. Palavras do código (lexer) ---- */
+  function lexer(src){
+    src=src.replace(/\r\n?/g,'\n').replace(/\t/g,'    ').replace(/\u00a0/g,' ');
+    const L=src.split('\n'), T=[], ind=[0]; let par=[], i=0, ln=0, inicioLinha=true;
+    const push=(t,v,l,x)=>T.push(Object.assign({t,v,l},x||{}));
+    while(ln<L.length){
+      let s=L[ln]; i=0;
+      if(!par.length&&inicioLinha){
+        let col=0; while(i<s.length&&s[i]===' '){ col++; i++; }
+        if(i>=s.length||s[i]==='#'){ ln++; continue; }
+        if(col>ind[ind.length-1]){ ind.push(col); push('INDENT',null,ln+1); }
+        else if(col<ind[ind.length-1]){ while(col<ind[ind.length-1]){ ind.pop(); push('DEDENT',null,ln+1); }
+          if(col!==ind[ind.length-1]) throw erro('IndentationError','unindent does not match any outer indentation level',ln+1); }
+      }
+      inicioLinha=true; let continua=false;
+      while(i<s.length){
+        const ch=s[i];
+        if(ch===' '){ i++; continue; }
+        if(ch==='#') break;
+        if(ch==='\\'&&i===s.length-1){ continua=true; i++; break; }
+        const m=/^[rRfF]{0,2}("""|'''|"|')/.exec(s.slice(i));
+        if(/[A-Za-z_\u00c0-\uffff]/.test(ch)&&!(m&&/^[rRfF]{1,2}$/.test(s.slice(i,i+m[0].length-m[1].length))&&m[0].length>m[1].length)&&!/[\u2018-\u201f\u2032\u2033]/.test(ch)){
+          let j=i; while(j<s.length&&/[A-Za-z0-9_\u00c0-\uffff]/.test(s[j])&&!/[\u2018-\u201f\u2032\u2033]/.test(s[j])) j++;
+          const w=s.slice(i,j); push(KW.includes(w)?'KW':'NOME',w,ln+1,{c:i}); i=j; continue; }
+        if(m){ // texto entre aspas
+          const pre=s.slice(i,i+m[0].length-m[1].length).toLowerCase(), q=m[1], cru=pre.includes('r'), f=pre.includes('f'), l0=ln+1;
+          let j=i+m[0].length, val='', fim=false;
+          for(;;){
+            if(j>=s.length){ if(q.length===3&&ln+1<L.length){ val+='\n'; ln++; s=L[ln]; j=0; continue; }
+              throw erro('SyntaxError',(q.length===3?'unterminated triple-quoted string literal':'unterminated string literal')+` (detected at line ${ln+1})`,l0); }
+            if(s.startsWith(q,j)){ j+=q.length; fim=true; break; }
+            if(s[j]==='\\'&&!cru){ const e=s[j+1]; if(e===undefined){ if(q.length===3&&ln+1<L.length){ ln++; s=L[ln]; j=0; continue; } throw erro('SyntaxError','unterminated string literal (detected at line '+(ln+1)+')',l0); }
+              val+=({n:'\n',t:'\t','\\':'\\',"'":"'",'"':'"',r:'\r','0':'\0'})[e]!==undefined?({n:'\n',t:'\t','\\':'\\',"'":"'",'"':'"',r:'\r','0':'\0'})[e]:'\\'+e; j+=2; continue; }
+            val+=s[j]; j++; }
+          push('STR',val,l0,{f,c:i}); i=j; continue; }
+        if(/[0-9]/.test(ch)||(ch==='.'&&/[0-9]/.test(s[i+1]||''))){
+          const mm=/^(\d[\d_]*)?(\.[\d_]*)?([eE][+-]?\d+)?/.exec(s.slice(i)); let tx=mm[0]; const fl=!!(mm[2]||mm[3]);
+          if(/[A-Za-z_]/.test(s[i+tx.length]||'')) throw erro('SyntaxError','invalid decimal literal',ln+1);
+          const limpo=tx.replace(/_/g,'');
+          if(!fl&&/^0\d/.test(limpo)&&/[1-9]/.test(limpo)) throw erro('SyntaxError','leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers',ln+1);
+          const iv=fl?0:parseInt(limpo,10); push('NUM',fl?new Flt(parseFloat(limpo)):(Number.isSafeInteger(iv)||!BIG?iv:curto(B(limpo))),ln+1,{c:i}); i+=tx.length; continue; }
+        const op=OPS.find(o=>s.startsWith(o,i));
+        if(op){ if('([{'.includes(op)) par.push([op,ln+1]);
+          if(')]}'.includes(op)){ const ab=par.pop(); if(!ab) throw erro('SyntaxError',`unmatched '${op}'`,ln+1);
+            if({')':'(',']':'[','}':'{'}[op]!==ab[0]) throw erro('SyntaxError',`closing parenthesis '${op}' does not match opening parenthesis '${ab[0]}'`+(ab[1]!==ln+1?` on line ${ab[1]}`:''),ln+1); }
+          push('OP',op,ln+1,{c:i}); i+=op.length; continue; }
+        const cp=ch.codePointAt(0);
+        if(cp>127) throw erro('SyntaxError',`invalid character '${ch}' (U+${cp.toString(16).toUpperCase().padStart(4,'0')})`,ln+1);
+        throw erro('SyntaxError','invalid syntax',ln+1);
+      }
+      if(continua){ ln++; inicioLinha=false; continue; }
+      if(!par.length&&T.length&&T[T.length-1].t!=='NL'&&T[T.length-1].t!=='INDENT'&&T[T.length-1].t!=='DEDENT') push('NL',null,ln+1);
+      inicioLinha=!par.length; ln++;
+    }
+    if(par.length){ const ab=par[par.length-1]; throw erro('SyntaxError',`'${ab[0]}' was never closed`,ab[1]); }
+    if(T.length&&T[T.length-1].t!=='NL') push('NL',null,L.length);
+    while(ind.length>1){ ind.pop(); push('DEDENT',null,L.length); }
+    push('EOF',null,L.length); return T;
+  }
+  /* ---- 2. Frases do código (parser) ---- */
+  function parser(T){
+    let p=0, nLaco=0, nFunc=0; const vê=()=>T[p], anda=()=>T[p++];
+    const é=(t,v)=>T[p].t===t&&(v===undefined||T[p].v===v);
+    const opq=v=>é('OP',v), kw=v=>é('KW',v);
+    const sint=(msg,l)=>erro('SyntaxError',msg||'invalid syntax',l||vê().l);
+    const espera=(t,v,msg)=>{ if(!é(t,v)) throw sint(msg); return anda(); };
+    const NAOTEM=(o,l)=>erro('NotImplementedError',o+' ainda não existe no Python do site',l);
+    function arquivo(){ const c=[]; while(!é('EOF')){ if(é('NL')){ anda(); continue; } if(é('INDENT')) throw erro('IndentationError','unexpected indent',vê().l); c.push(...frase()); } return c; }
+    function bloco(qual,l){ // depois dos dois-pontos
+      if(é('NL')){ anda(); if(!é('INDENT')) throw erro('IndentationError',`expected an indented block after ${qual} on line ${l}`,vê().t==='EOF'?l+1:vê().l); anda();
+        const c=[]; while(!é('DEDENT')&&!é('EOF')){ if(é('NL')){ anda(); continue; } c.push(...frase()); } if(é('DEDENT')) anda(); return c; }
+      return simples(); }
+    function doisPontos(){ if(!opq(':')){ if(opq('=')) throw sint("invalid syntax. Maybe you meant '==' or ':=' instead of '='?"); throw sint("expected ':'"); } anda(); }
+    function frase(){
+      const t=vê(), l=t.l;
+      if(t.t==='KW'){
+        if(t.v==='if'){ anda(); const ramos=[]; let c=expr(); doisPontos(); ramos.push([c,bloco(`'if' statement`,l)]); let senao=null;
+          while(kw('elif')){ const l2=anda().l; c=expr(); doisPontos(); ramos.push([c,bloco(`'elif' statement`,l2)]); }
+          if(kw('else')){ const l3=anda().l; doisPontos(); senao=bloco(`'else' statement`,l3); }
+          return [{k:'if',ramos,senao,l}]; }
+        if(t.v==='while'){ anda(); const c=expr(); doisPontos(); nLaco++; let corpo; try{ corpo=bloco(`'while' statement`,l); } finally{ nLaco--; } if(kw('else')) throw NAOTEM('else depois do while',vê().l); return [{k:'while',c,corpo,l}]; }
+        if(t.v==='for'){ anda(); if(!é('NOME')) throw sint(); const v=anda().v; if(opq(',')) throw NAOTEM('for com duas variáveis',l); if(!kw('in')) throw sint(); anda(); const it=expr(); doisPontos(); nLaco++; let corpo; try{ corpo=bloco(`'for' statement`,l); } finally{ nLaco--; } return [{k:'for',v,it,corpo,l}]; }
+        if(t.v==='def'){ anda(); if(!é('NOME')) throw sint(); const nome=anda().v; espera('OP','('); const ps=[];
+          while(!opq(')')){ if(!é('NOME')) throw sint(); ps.push(anda().v); if(opq('=')) throw NAOTEM('valor padrão de parâmetro',l); if(opq(',')) anda(); else if(!opq(')')) throw sint(); }
+          anda(); doisPontos(); const salva=nLaco; nLaco=0; nFunc++; let corpo; try{ corpo=bloco(`function definition`,l); } finally{ nFunc--; nLaco=salva; } return [{k:'def',nome,ps,corpo,l}]; }
+        if(t.v==='elif'||t.v==='else') throw sint();
+        if(['class','try','with','lambda','yield','async','await','raise','assert','del','nonlocal','except','finally'].includes(t.v)) throw NAOTEM(`O comando ${t.v}`,l);
+      }
+      return simples();
+    }
+    function simples(){ const c=[umaSimples()]; while(opq(';')){ anda(); if(é('NL')) break; c.push(umaSimples()); } if(é('NL')) anda(); else if(!é('EOF')&&!é('DEDENT')) throw sint(); return c; }
+    function umaSimples(){
+      const t=vê(), l=t.l;
+      if(t.t==='KW'){
+        if(t.v==='pass'){ anda(); return {k:'pass',l}; }
+        if(t.v==='break'){ if(!nLaco) throw sint("'break' outside loop"); anda(); return {k:'break',l}; }
+        if(t.v==='continue'){ if(!nLaco) throw sint("'continue' not properly in loop"); anda(); return {k:'continue',l}; }
+        if(t.v==='return'){ if(!nFunc) throw sint("'return' outside function"); anda(); return {k:'return',e:(é('NL')||opq(';')||é('EOF'))?null:expr(),l}; }
+        if(t.v==='global'){ anda(); const ns=[]; do{ if(!é('NOME')) throw sint(); ns.push(anda().v); }while(opq(',')&&anda()); return {k:'global',ns,l}; }
+        if(t.v==='import'){ anda(); if(!é('NOME')) throw sint(); const m=anda().v; if(kw('as')||opq(',')||opq('.')) throw NAOTEM('Esse jeito de importar',l); return {k:'import',m,l}; }
+        if(t.v==='from'){ anda(); if(!é('NOME')) throw sint(); const m=anda().v; if(!kw('import')) throw sint(); anda(); const ns=[];
+          if(opq('*')){ anda(); ns.push('*'); } else do{ if(!é('NOME')) throw sint(); ns.push(anda().v); }while(opq(',')&&anda()); return {k:'from',m,ns,l}; }
+      }
+      if(t.t==='NOME'&&t.v==='print'&&(T[p+1].t==='STR'||T[p+1].t==='NUM'||T[p+1].t==='NOME')) throw sint("Missing parentheses in call to 'print'. Did you mean print(...)?");
+      const e=expr();
+      if(opq(',')){ const alvos=[e]; while(opq(',')){ anda(); if(opq('=')) break; alvos.push(expr()); }
+        if(!opq('=')) throw NAOTEM('Tupla (valores separados por vírgula fora de parênteses)',l); anda();
+        const vals=[expr()]; while(opq(',')){ anda(); if(é('NL')||é('EOF')) break; vals.push(expr()); }
+        if(opq('=')) throw NAOTEM('Atribuição encadeada com vírgulas',l);
+        alvos.forEach(a=>{ if(a.k!=='nome'&&a.k!=='ind') throw sint('cannot assign to expression',l); });
+        return {k:'desemp',alvos,vals,l}; }
+      if(opq('=')){ const alvos=[e]; let v; while(opq('=')){ anda(); v=expr(); if(opq('=')) alvos.push(v); if(opq(',')) throw NAOTEM('Tupla (valores separados por vírgula)',l); }
+        alvos.forEach(a=>{ if(a.k!=='nome'&&a.k!=='ind') throw sint(a.k==='chamada'?"cannot assign to function call here. Maybe you meant '==' instead of '='?":a.k==='num'||a.k==='str'?"cannot assign to literal here. Maybe you meant '==' instead of '='?":'cannot assign to expression here. Maybe you meant \'==\' instead of \'=\'?',l); });
+        return {k:'atrib',alvos,e:v,l}; }
+      const ao=['+=','-=','*=','/=','//=','%=','**='].find(o=>opq(o));
+      if(ao){ anda(); if(e.k!=='nome'&&e.k!=='ind') throw sint("'"+(e.k==='chamada'?'function call':'expression')+"' is an illegal expression for augmented assignment",l); return {k:'atribop',op:ao.slice(0,-1),alvo:e,e:expr(),l}; }
+      return {k:'expr',e,l};
+    }
+    function expr(){ const e=ou(); if(kw('if')){ const l=anda().l; const c=ou(); if(!kw('else')) throw sint("expected 'else' after 'if' expression"); anda(); return {k:'tern',c,a:e,b:expr(),l}; } return e; }
+    function ou(){ let a=eq(); while(kw('or')){ const l=anda().l; a={k:'ou',a,b:eq(),l}; } return a; }
+    function eq(){ let a=nao(); while(kw('and')){ const l=anda().l; a={k:'e',a,b:nao(),l}; } return a; }
+    function nao(){ if(kw('not')){ const l=anda().l; return {k:'nao',a:nao(),l}; } return compara(); }
+    function compara(){ const a=soma(), ops=[], itens=[a];
+      for(;;){ let op=null;
+        if(é('OP')&&['<','>','==','>=','<=','!='].includes(vê().v)) op=anda().v;
+        else if(kw('in')){ anda(); op='in'; } else if(kw('not')&&T[p+1].t==='KW'&&T[p+1].v==='in'){ p+=2; op='not in'; }
+        else if(kw('is')){ anda(); if(kw('not')){ anda(); op='is not'; } else op='is'; }
+        if(!op) break; ops.push(op); itens.push(soma()); }
+      return ops.length?{k:'cmp',ops,itens,l:a.l}:a; }
+    function soma(){ let a=termo(); while(opq('+')||opq('-')){ const o=anda(); a={k:'bin',op:o.v,a,b:termo(),l:o.l}; } return a; }
+    function termo(){ let a=fator(); while(opq('*')||opq('/')||opq('//')||opq('%')){ const o=anda(); a={k:'bin',op:o.v,a,b:fator(),l:o.l}; } return a; }
+    function fator(){ if(opq('-')||opq('+')){ const o=anda(); return {k:'un',op:o.v,a:fator(),l:o.l}; } return potencia(); }
+    function potencia(){ const a=primario(); if(opq('**')){ const o=anda(); return {k:'bin',op:'**',a,b:fator(),l:o.l}; } return a; }
+    function primario(){ let a=atomo();
+      for(;;){ if(opq('(')){ const l=anda().l; const args=[], kws=[];
+          while(!opq(')')){ if(é('NOME')&&T[p+1].t==='OP'&&T[p+1].v==='='){ const n=anda().v; anda(); kws.push([n,expr()]); } else { if(kws.length) throw sint('positional argument follows keyword argument'); args.push(expr()); }
+            if(opq(',')) anda(); else if(!opq(')')){ if(opq('=')) throw sint("expression cannot contain assignment, perhaps you meant \"==\"?"); throw sint('invalid syntax. Perhaps you forgot a comma?'); } }
+          anda(); a={k:'chamada',f:a,args,kws,l}; }
+        else if(opq('[')){ const l=anda().l; if(opq(':')) throw NAOTEM('Fatia ([a:b])',l); const i=expr(); if(opq(':')) throw NAOTEM('Fatia ([a:b])',l); espera('OP',']'); a={k:'ind',o:a,i,l}; }
+        else if(opq('.')){ anda(); if(!é('NOME')) throw sint(); const t=anda(); a={k:'attr',o:a,n:t.v,l:t.l}; }
+        else break; }
+      return a; }
+    function atomo(){ const t=vê(), l=t.l;
+      if(t.t==='NUM'){ anda(); return {k:'num',v:t.v,l}; }
+      if(t.t==='STR'){ const partes=[]; while(é('STR')){ const s=anda(); partes.push(s.f?fstr(s.v,s.l):{k:'str',v:s.v,l}); }
+        return partes.length===1?partes[0]:partes.reduce((a,b)=>({k:'bin',op:'+',a,b,l})); }
+      if(t.t==='NOME'){ anda(); return {k:'nome',n:t.v,l}; }
+      if(t.t==='KW'){ if(t.v==='True'||t.v==='False'){ anda(); return {k:'const',v:t.v==='True',l}; } if(t.v==='None'){ anda(); return {k:'const',v:null,l}; } }
+      if(opq('(')){ anda(); if(opq(')')) throw NAOTEM('Tupla vazia ()',l); const e=expr(); if(opq(',')) throw NAOTEM('Tupla (valores separados por vírgula)',l); espera('OP',')'); return e; }
+      if(opq('[')){ anda(); const itens=[]; while(!opq(']')){ itens.push(expr()); if(kw('for')) throw NAOTEM('Lista com for dentro',l); if(opq(',')) anda(); else if(!opq(']')) throw sint('invalid syntax. Perhaps you forgot a comma?'); } anda(); return {k:'lista',itens,l}; }
+      if(opq('{')) throw NAOTEM('Dicionário e conjunto ({ })',l);
+      if(t.t==='INDENT') throw erro('IndentationError','unexpected indent',l);
+      if(t.t==='NL'||t.t==='EOF') throw sint('invalid syntax',l);
+      throw sint(); }
+    function fstr(s,l){ const partes=[]; let i=0, txt='';
+      while(i<s.length){ const ch=s[i];
+        if(ch==='{'&&s[i+1]==='{'){ txt+='{'; i+=2; continue; } if(ch==='}'&&s[i+1]==='}'){ txt+='}'; i+=2; continue; }
+        if(ch==='}') throw erro('SyntaxError',"f-string: single '}' is not allowed",l);
+        if(ch==='{'){ let j=i+1, prof=0; while(j<s.length&&!(s[j]==='}'&&prof===0)){ if(s[j]==='('||s[j]==='[') prof++; if(s[j]===')'||s[j]===']') prof--; j++; }
+          if(j>=s.length) throw erro('SyntaxError',"f-string: expecting '}'",l);
+          let dentro=s.slice(i+1,j), fmt=''; const dp=dentro.lastIndexOf(':'); if(dp>=0&&!/[\]\)]/.test(dentro.slice(dp))){ fmt=dentro.slice(dp+1); dentro=dentro.slice(0,dp); }
+          if(!dentro.trim()) throw erro('SyntaxError','f-string: valid expression required before \'}\'',l);
+          if(txt){ partes.push({k:'str',v:txt,l}); txt=''; }
+          const sub=parser(lexer(dentro.trim())); if(sub.length!==1||sub[0].k!=='expr') throw erro('SyntaxError','f-string: invalid syntax',l);
+          partes.push({k:'fmt',e:sub[0].e,fmt,l}); i=j+1; continue; }
+        txt+=ch; i++; }
+      if(txt||!partes.length) partes.push({k:'str',v:txt,l});
+      return partes.length===1&&partes[0].k==='str'?partes[0]:{k:'fstr',partes,l}; }
+    return arquivo();
+  }
+  /* ---- 3. Valores ---- */
+  const BIG=typeof BigInt==='function', B=x=>BigInt(x), ZERO=BIG?BigInt(0):0, MAXS=Number.MAX_SAFE_INTEGER;
+  const éInt=v=>typeof v==='number'||typeof v==='boolean'||typeof v==='bigint';
+  const curto=x=>(typeof x==='bigint'&&x>=B(-MAXS)&&x<=B(MAXS))?Number(x):x;
+  const tipo=v=>v===null?'NoneType':typeof v==='boolean'?'bool':typeof v==='number'||typeof v==='bigint'?'int':typeof v==='string'?'str':v instanceof Flt?'float':v instanceof Lista?'list':v instanceof Faixa?'range':v instanceof Func?'function':v instanceof Nativa?'builtin_function_or_method':v instanceof Modulo?'module':v instanceof Tipo?'type':'object';
+  const éNum=v=>typeof v==='number'||typeof v==='boolean'||typeof v==='bigint'||v instanceof Flt;
+  const num=v=>v instanceof Flt?v.v:typeof v==='bigint'?Number(v):+v;
+  function reprF(x){ if(x===Infinity) return 'inf'; if(x===-Infinity) return '-inf'; if(x!==x) return 'nan';
+    if(x===0) return (1/x<0)?'-0.0':'0.0';
+    const ax=Math.abs(x); if(ax>=1e16||ax<1e-4){ let s=x.toExponential(); s=s.replace(/e([+-])(\d)$/,'e$10$2'); return s.replace('e+','e+').replace(/\.0e/,'e'); }
+    const s=String(x); return /[.e]/.test(s)?s:s+'.0'; }
+  function str(v){ if(v===null) return 'None'; if(v===true) return 'True'; if(v===false) return 'False';
+    if(typeof v==='number'||typeof v==='bigint') return String(v); if(typeof v==='string') return v; if(v instanceof Flt) return reprF(v.v);
+    if(v instanceof Lista) return '['+v.a.map(repr).join(', ')+']';
+    if(v instanceof Faixa) return `range(${v.i}, ${v.f}`+(v.p!==1?`, ${v.p})`:')');
+    if(v instanceof Func) return `<function ${v.nome}>`; if(v instanceof Nativa) return `<built-in function ${v.nome}>`;
+    if(v instanceof Modulo) return `<module '${v.nome}'>`; if(v instanceof Tipo) return `<class '${v.nome}'>`; return '<objeto>'; }
+  function repr(v){ if(typeof v!=='string') return str(v);
+    const q=v.includes("'")&&!v.includes('"')?'"':"'";
+    return q+v.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t').replace(/\r/g,'\\r').split(q).join('\\'+q)+q; }
+  const verdade=v=>v===null?false:typeof v==='boolean'?v:typeof v==='number'?v!==0:typeof v==='bigint'?v!==ZERO:typeof v==='string'?v.length>0:v instanceof Flt?v.v!==0:v instanceof Lista?v.a.length>0:v instanceof Faixa?tamFaixa(v)>0:true;
+  const tamFaixa=r=>Math.max(0,Math.ceil((r.f-r.i)/r.p));
+  const mkNum=(x,flt)=>flt?new Flt(x):x;
+  function igual(a,b){ if(éInt(a)&&éInt(b)&&(typeof a==='bigint'||typeof b==='bigint')) return B(a)===B(b); if(éNum(a)&&éNum(b)) return num(a)===num(b); if(typeof a==='string'||typeof b==='string') return a===b;
+    if(a instanceof Lista&&b instanceof Lista) return a.a.length===b.a.length&&a.a.every((x,i)=>igual(x,b.a[i])); return a===b; }
+  function menor(a,b,op,l){ if(éInt(a)&&éInt(b)&&(typeof a==='bigint'||typeof b==='bigint')) return B(a)<B(b); if(éNum(a)&&éNum(b)) return num(a)<num(b); if(typeof a==='string'&&typeof b==='string') return a<b;
+    if(a instanceof Lista&&b instanceof Lista){ for(let i=0;i<Math.min(a.a.length,b.a.length);i++){ if(!igual(a.a[i],b.a[i])) return menor(a.a[i],b.a[i],op,l); } return a.a.length<b.a.length; }
+    throw erro('TypeError',`'${op}' not supported between instances of '${tipo(a)}' and '${tipo(b)}'`,l); }
+  function compara(op,a,b,l){ switch(op){
+    case '==': return igual(a,b); case '!=': return !igual(a,b);
+    case '<': return menor(a,b,op,l); case '>': return menor(b,a,op,l);
+    case '<=': return menor(a,b,op,l)||igual(a,b); case '>=': return menor(b,a,op,l)||igual(a,b);
+    case 'is': return a===b||(a===null&&b===null); case 'is not': return !(a===b||(a===null&&b===null));
+    case 'in': case 'not in': { let r;
+      if(typeof b==='string'){ if(typeof a!=='string') throw erro('TypeError',`'in <string>' requires string as left operand, not ${tipo(a)}`,l); r=b.includes(a); }
+      else if(b instanceof Lista) r=b.a.some(x=>igual(x,a));
+      else if(b instanceof Faixa){ const x=num(a); r=Number.isInteger(x)&&(b.p>0?x>=b.i&&x<b.f:x<=b.i&&x>b.f)&&(x-b.i)%b.p===0; }
+      else throw erro('TypeError',`argument of type '${tipo(b)}' is not iterable`,l);
+      return op==='in'?r:!r; } } }
+  function opera(op,a,b,l){
+    const sem=()=>erro('TypeError',`unsupported operand type(s) for ${op}: '${tipo(a)}' and '${tipo(b)}'`,l);
+    if(éNum(a)&&éNum(b)){ const flt=a instanceof Flt||b instanceof Flt;
+      if(!flt&&BIG&&op!=='/'&&(typeof a==='bigint'||typeof b==='bigint'||!seguro(op,+a,+b))) return grande(op,B(a),B(b),l);
+      const x=num(a), y=num(b);
+      switch(op){
+        case '+': return mkNum(x+y,flt); case '-': return mkNum(x-y,flt); case '*': return mkNum(x*y,flt);
+        case '/': if(y===0) throw erro('ZeroDivisionError','division by zero',l); return new Flt(x/y);
+        case '//': if(y===0) throw erro('ZeroDivisionError',flt?'float floor division by zero':'integer division or modulo by zero',l); return mkNum(Math.floor(x/y),flt);
+        case '%': if(y===0) throw erro('ZeroDivisionError',flt?'float modulo by zero':'integer modulo by zero',l); { const r=x-y*Math.floor(x/y); return mkNum(flt?r:((x%y)+y)%y,flt); }
+        case '**': if(x===0&&y<0) throw erro('ZeroDivisionError','zero to a negative power',l); return mkNum(Math.pow(x,y),flt||y<0); } }
+    if(op==='+'){ if(typeof a==='string'){ if(typeof b==='string') return a+b; throw erro('TypeError',`can only concatenate str (not "${tipo(b)}") to str`,l); }
+      if(a instanceof Lista){ if(b instanceof Lista) return new Lista(a.a.concat(b.a)); throw erro('TypeError',`can only concatenate list (not "${tipo(b)}") to list`,l); } throw sem(); }
+    if(op==='*'){ const seq=(typeof a==='string'||a instanceof Lista)?a:(typeof b==='string'||b instanceof Lista)?b:null, n=seq===a?b:a;
+      if(seq!==null){ if(typeof n==='bigint') throw erro('MemoryError','',l); if(typeof n==='number'||typeof n==='boolean'){ const k=Math.max(0,+n); if(k*(typeof seq==='string'?seq.length:seq.a.length)>1e6) throw erro('MemoryError','',l);
+          return typeof seq==='string'?seq.repeat(k):new Lista([].concat(...Array(k).fill(seq.a))); }
+        throw erro('TypeError',`can't multiply sequence by non-int of type '${tipo(n)}'`,l); } }
+    if(op==='%'&&typeof a==='string') throw erro('TypeError','not all arguments converted during string formatting',l);
+    throw sem(); }
+  function seguro(op,x,y){ if(op==='//'||op==='%') return true; const r=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='**'?(y<0?0:Math.pow(x,y)):0; return Number.isSafeInteger(r); }
+  function grande(op,A,Bb,l){ const Z=ZERO;
+    switch(op){ case '+': return curto(A+Bb); case '-': return curto(A-Bb); case '*': return curto(A*Bb);
+      case '//': { if(Bb===Z) throw erro('ZeroDivisionError','integer division or modulo by zero',l); let q=A/Bb; if(A%Bb!==Z&&((A<Z)!==(Bb<Z))) q-=B(1); return curto(q); }
+      case '%': { if(Bb===Z) throw erro('ZeroDivisionError','integer modulo by zero',l); let r=A%Bb; if(r!==Z&&((r<Z)!==(Bb<Z))) r+=Bb; return curto(r); }
+      case '**': { if(Bb<Z){ if(A===Z) throw erro('ZeroDivisionError','zero to a negative power',l); return new Flt(Math.pow(Number(A),Number(Bb))); }
+        const bits=Math.abs(Number(A))<=1?1:Number(Bb)*Math.log2(Math.abs(Number(A))); if(bits>300000) throw erro('MemoryError','',l); return curto(A**Bb); } }
+    throw erro('TypeError',`unsupported operand type(s) for ${op}: 'int' and 'int'`,l); }
+  /* ---- 4. Funções prontas ---- */
+  const nomes={}; const def=(n,fn,kw)=>{ nomes[n]=new Nativa(n,fn,kw); };
+  const conf=(n,args,min,max,l)=>{ if(args.length>=min&&args.length<=max) return; if(max===1&&min===1) throw erro('TypeError',`${n}() takes exactly one argument (${args.length} given)`,l);
+    throw erro('TypeError',args.length<min?`${n}() missing required argument`:max===0?`${n}() takes no arguments (${args.length} given)`:`${n}() takes at most ${max} argument${max>1?'s':''} (${args.length} given)`,l); };
+  function inteiro(v,l){ if(typeof v==='number'||typeof v==='boolean') return +v; if(typeof v==='bigint') return v; if(v instanceof Flt){ if(!isFinite(v.v)) throw erro(v.v!==v.v?'ValueError':'OverflowError',v.v!==v.v?'cannot convert float NaN to integer':'cannot convert float infinity to integer',l); const t=Math.trunc(v.v); return Number.isSafeInteger(t)||!BIG?t:curto(B(t)); }
+    if(typeof v==='string'){ const t=v.trim(); if(/^[+-]?\d+(_\d+)*$/.test(t)){ const d=t.replace(/_/g,'').replace(/^\+/,''); const x=parseInt(d,10); return Number.isSafeInteger(x)||!BIG?x:curto(B(d)); } throw erro('ValueError',`invalid literal for int() with base 10: ${repr(v)}`,l); }
+    throw erro('TypeError',`int() argument must be a string, a bytes-like object or a real number, not '${tipo(v)}'`,l); }
+  function real(v,l){ if(éNum(v)) return new Flt(num(v)); if(typeof v==='string'){ const t=v.trim().toLowerCase().replace(/_/g,'');
+      if(/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(t)) return new Flt(parseFloat(t)); if(/^[+-]?(inf|infinity)$/.test(t)) return new Flt(t[0]==='-'?-Infinity:Infinity); if(/^[+-]?nan$/.test(t)) return new Flt(NaN);
+      throw erro('ValueError',`could not convert string to float: ${repr(v)}`,l); }
+    throw erro('TypeError',`float() argument must be a string or a real number, not '${tipo(v)}'`,l); }
+  function itera(v,l){ if(typeof v==='string') return [...v]; if(v instanceof Lista) return v.a; if(v instanceof Faixa){ const out=[]; const n=tamFaixa(v); if(n>1e6) throw erro('MemoryError','',l); for(let k=0;k<n;k++) out.push(v.i+k*v.p); return out; }
+    throw erro('TypeError',`'${tipo(v)}' object is not iterable`,l); }
+  const inteiroN=(v,l)=>Number(inteiro(v,l));
+  def('int',(a,l)=>{ conf('int',a,0,1,l); return a.length?inteiro(a[0],l):0; });
+  def('float',(a,l)=>{ conf('float',a,0,1,l); return a.length?real(a[0],l):new Flt(0); });
+  def('str',(a,l)=>{ conf('str',a,0,1,l); return a.length?str(a[0]):''; });
+  def('bool',(a,l)=>{ conf('bool',a,0,1,l); return a.length?verdade(a[0]):false; });
+  def('len',(a,l)=>{ conf('len',a,1,1,l); const v=a[0]; if(typeof v==='string') return [...v].length; if(v instanceof Lista) return v.a.length; if(v instanceof Faixa) return tamFaixa(v); throw erro('TypeError',`object of type '${tipo(v)}' has no len()`,l); });
+  def('abs',(a,l)=>{ conf('abs',a,1,1,l); if(!éNum(a[0])) throw erro('TypeError',`bad operand type for abs(): '${tipo(a[0])}'`,l); if(typeof a[0]==='bigint') return a[0]<ZERO?-a[0]:a[0]; return mkNum(Math.abs(num(a[0])),a[0] instanceof Flt); });
+  def('round',(a,l)=>{ conf('round',a,1,2,l); if(!éNum(a[0])) throw erro('TypeError',`type ${tipo(a[0])} doesn't define __round__ method`,l); const x=num(a[0]);
+    if(typeof a[0]==='bigint') return a[0]; if(a.length<2||a[1]===null){ let r=Math.round(x); if(Math.abs(x%1)===0.5) r=2*Math.round(x/2); return r; }
+    const n=inteiroN(a[1],l); if(!(a[0] instanceof Flt)) return x; return new Flt(Number(x.toFixed(Math.max(0,Math.min(20,n))))); });
+  const minmax=(n,cmp)=>(a,l)=>{ const xs=a.length===1?itera(a[0],l):a; if(!xs.length) throw erro('ValueError',`${n}() iterable argument is empty`,l); let m=xs[0]; for(const x of xs.slice(1)) if(cmp(x,m,l)) m=x; return m; };
+  def('min',minmax('min',(x,m,l)=>menor(x,m,'<',l))); def('max',minmax('max',(x,m,l)=>menor(m,x,'<',l)));
+  def('sum',(a,l)=>{ conf('sum',a,1,2,l); let t=a.length>1?a[1]:0; for(const x of itera(a[0],l)) t=opera('+',t,x,l); return t; });
+  def('range',(a,l)=>{ conf('range',a,1,3,l); const v=a.map(x=>{ if(typeof x==='bigint') throw erro('OverflowError','Python int too large to convert to C ssize_t',l); if(!(typeof x==='number'||typeof x==='boolean')) throw erro('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`,l); return +x; });
+    if(v.length===1) return new Faixa(0,v[0],1); if(v[2]===0) throw erro('ValueError','range() arg 3 must not be zero',l); return new Faixa(v[0],v[1],v.length>2?v[2]:1); });
+  def('list',(a,l)=>{ conf('list',a,0,1,l); return new Lista(a.length?itera(a[0],l).slice():[]); });
+  def('type',(a,l)=>{ conf('type',a,1,1,l); return new Tipo(tipo(a[0])); });
+  def('sorted',(a,l)=>{ conf('sorted',a,1,1,l); const xs=itera(a[0],l).slice(); return new Lista(ordena(xs,l)); });
+  def('reversed',(a,l)=>{ conf('reversed',a,1,1,l); return new Lista(itera(a[0],l).slice().reverse()); });
+  def('chr',(a,l)=>{ conf('chr',a,1,1,l); const c=inteiroN(a[0],l); if(!(c>=0&&c<=0x10ffff)) throw erro('ValueError','chr() arg not in range(0x110000)',l); return String.fromCodePoint(c); });
+  def('ord',(a,l)=>{ conf('ord',a,1,1,l); if(typeof a[0]!=='string'||[...a[0]].length!==1) throw erro('TypeError','ord() expected a character',l); return a[0].codePointAt(0); });
+  function ordena(xs,l){ return xs.sort((x,y)=>menor(x,y,'<',l)?-1:menor(y,x,'<',l)?1:0); }
+  const MODULOS={
+    random:()=>({ randint:new Nativa('randint',(a,l,ctx)=>{ conf('randint',a,2,2,l); const x=inteiroN(a[0],l), y=inteiroN(a[1],l); if(y<x) throw erro('ValueError',`empty range in randrange(${x}, ${y+1})`,l); ctx.cont.sorteio++; return x+Math.floor(Math.random()*(y-x+1)); }),
+      choice:new Nativa('choice',(a,l,ctx)=>{ conf('choice',a,1,1,l); const xs=itera(a[0],l); if(!xs.length) throw erro('IndexError','Cannot choose from an empty sequence',l); ctx.cont.sorteio++; return xs[Math.floor(Math.random()*xs.length)]; }),
+      random:new Nativa('random',(a,l,ctx)=>{ conf('random',a,0,0,l); ctx.cont.sorteio++; return new Flt(Math.random()); }),
+      shuffle:new Nativa('shuffle',(a,l,ctx)=>{ conf('shuffle',a,1,1,l); if(!(a[0] instanceof Lista)) throw erro('TypeError',`'${tipo(a[0])}' object is not a list`,l); const xs=a[0].a; for(let i=xs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [xs[i],xs[j]]=[xs[j],xs[i]]; } ctx.cont.sorteio++; return null; }) }),
+    math:()=>({ pi:new Flt(Math.PI), e:new Flt(Math.E),
+      sqrt:new Nativa('sqrt',(a,l)=>{ conf('sqrt',a,1,1,l); if(!éNum(a[0])) throw erro('TypeError',`must be real number, not ${tipo(a[0])}`,l); if(num(a[0])<0) throw erro('ValueError','math domain error',l); return new Flt(Math.sqrt(num(a[0]))); }),
+      floor:new Nativa('floor',(a,l)=>{ conf('floor',a,1,1,l); return Math.floor(num(a[0])); }), ceil:new Nativa('ceil',(a,l)=>{ conf('ceil',a,1,1,l); return Math.ceil(num(a[0])); }) }),
+    time:()=>({ sleep:new Nativa('sleep',async(a,l)=>{ conf('sleep',a,1,1,l); const s=Math.min(3,Math.max(0,num(a[0]))); await new Promise(r=>setTimeout(r,s*1000)); return null; }) })
+  };
+  function metodo(o,n,l){
+    const tem=(fn)=>new Nativa(n,fn);
+    if(typeof o==='string'){ const M={ upper:()=>o.toUpperCase(), lower:()=>o.toLowerCase(), strip:()=>o.trim(), lstrip:()=>o.replace(/^\s+/,''), rstrip:()=>o.replace(/\s+$/,''),
+        capitalize:()=>o.charAt(0).toUpperCase()+o.slice(1).toLowerCase(), title:()=>o.toLowerCase().replace(/(^|[^a-zà-ÿ])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()),
+        isdigit:()=>o.length>0&&/^\d+$/.test(o), isalpha:()=>o.length>0&&/^[A-Za-zÀ-ÿ]+$/.test(o), isupper:()=>/[A-ZÀ-Þ]/.test(o)&&o===o.toUpperCase(), islower:()=>/[a-zß-ÿ]/.test(o)&&o===o.toLowerCase() };
+      if(M[n]) return tem((a,l2)=>{ conf(n,a,0,0,l2); return M[n](); });
+      if(n==='replace') return tem((a,l2)=>{ conf(n,a,2,2,l2); return o.split(str(a[0])).join(str(a[1])); });
+      if(n==='split') return tem((a,l2)=>{ conf(n,a,0,1,l2); return new Lista(a.length&&a[0]!==null?o.split(str(a[0])):o.trim().split(/\s+/).filter(Boolean)); });
+      if(n==='join') return tem((a,l2)=>{ conf(n,a,1,1,l2); const xs=itera(a[0],l2); xs.forEach(x=>{ if(typeof x!=='string') throw erro('TypeError',`sequence item 0: expected str instance, ${tipo(x)} found`,l2); }); return xs.join(o); });
+      if(n==='startswith'||n==='endswith') return tem((a,l2)=>{ conf(n,a,1,1,l2); return n==='startswith'?o.startsWith(str(a[0])):o.endsWith(str(a[0])); });
+      if(n==='count') return tem((a,l2)=>{ conf(n,a,1,1,l2); const s=str(a[0]); return s?o.split(s).length-1:o.length+1; });
+      if(n==='find') return tem((a,l2)=>{ conf(n,a,1,1,l2); return o.indexOf(str(a[0])); });
+    }
+    if(o instanceof Lista){ const xs=o.a;
+      const M={ append:[1,1,a=>{ xs.push(a[0]); return null; }], pop:[0,1,(a,l2)=>{ if(!xs.length) throw erro('IndexError','pop from empty list',l2); let i=a.length?inteiroN(a[0],l2):xs.length-1; if(i<0) i+=xs.length; if(i<0||i>=xs.length) throw erro('IndexError','pop index out of range',l2); return xs.splice(i,1)[0]; }],
+        insert:[2,2,(a,l2)=>{ let i=inteiroN(a[0],l2); if(i<0) i=Math.max(0,i+xs.length); xs.splice(Math.min(i,xs.length),0,a[1]); return null; }],
+        remove:[1,1,(a,l2)=>{ const i=xs.findIndex(x=>igual(x,a[0])); if(i<0) throw erro('ValueError','list.remove(x): x not in list',l2); xs.splice(i,1); return null; }],
+        index:[1,1,(a,l2)=>{ const i=xs.findIndex(x=>igual(x,a[0])); if(i<0) throw erro('ValueError',`${repr(a[0])} is not in list`,l2); return i; }],
+        count:[1,1,a=>xs.filter(x=>igual(x,a[0])).length], sort:[0,0,(a,l2)=>{ ordena(xs,l2); return null; }], reverse:[0,0,()=>{ xs.reverse(); return null; }], clear:[0,0,()=>{ xs.length=0; return null; }] };
+      if(M[n]) return tem((a,l2)=>{ conf(n,a,M[n][0],M[n][1],l2); return M[n][2](a,l2); });
+    }
+    const real=o instanceof Modulo?SUG.mods[o.nome]:SUG.dirs[tipo(o)];
+    if(o instanceof Modulo&&n in o.m) return o.m[n];
+    if(real&&real.indexOf(n)>=0) throw erro('NotImplementedError',(o instanceof Modulo?`${o.nome}.${n}`:`O ${tipo(o)}.${n}`)+' ainda não existe no Python do site',l);
+    const s=n[0]!=='_'&&real?parecido(n,real):null, dm=s?`. Did you mean: '${s}'?`:'';
+    if(o instanceof Modulo) throw erro('AttributeError',`module '${o.nome}' has no attribute '${n}'`+dm,l);
+    throw erro('AttributeError',`'${tipo(o)}' object has no attribute '${n}'`+dm,l);
+  }
+  /* Sugestões como as do Python 3.13 (Python/suggestions.c): mesma conta de distância, com troca de maiúscula e minúscula mais barata,
+     sobre os mesmos nomes que o Python confere (variáveis, nomes de sempre do Python e, nos módulos, os nomes do módulo de verdade). */
+  const SUG={"nomes":["__name__","__doc__","__package__","__loader__","__spec__","__build_class__","__import__","abs","all","any","ascii","bin","breakpoint","callable","chr","compile","delattr","dir","divmod","eval","exec","format","getattr","globals","hasattr","hash","hex","id","input","isinstance","issubclass","iter","aiter","len","locals","max","min","next","anext","oct","ord","pow","print","repr","round","setattr","sorted","sum","vars","None","Ellipsis","NotImplemented","False","True","bool","memoryview","bytearray","bytes","classmethod","complex","dict","enumerate","filter","float","frozenset","property","int","list","map","object","range","reversed","set","slice","staticmethod","str","super","tuple","type","zip","__debug__","BaseException","BaseExceptionGroup","Exception","GeneratorExit","KeyboardInterrupt","SystemExit","ArithmeticError","AssertionError","AttributeError","BufferError","EOFError","ImportError","LookupError","MemoryError","NameError","OSError","ReferenceError","RuntimeError","StopAsyncIteration","StopIteration","SyntaxError","SystemError","TypeError","ValueError","Warning","FloatingPointError","OverflowError","ZeroDivisionError","BytesWarning","DeprecationWarning","EncodingWarning","FutureWarning","ImportWarning","PendingDeprecationWarning","ResourceWarning","RuntimeWarning","SyntaxWarning","UnicodeWarning","UserWarning","BlockingIOError","ChildProcessError","ConnectionError","FileExistsError","FileNotFoundError","InterruptedError","IsADirectoryError","NotADirectoryError","PermissionError","ProcessLookupError","TimeoutError","IndentationError","_IncompleteInputError","IndexError","KeyError","ModuleNotFoundError","NotImplementedError","PythonFinalizationError","RecursionError","UnboundLocalError","UnicodeError","BrokenPipeError","ConnectionAbortedError","ConnectionRefusedError","ConnectionResetError","TabError","UnicodeDecodeError","UnicodeEncodeError","UnicodeTranslateError","ExceptionGroup","EnvironmentError","IOError","open","quit","exit","copyright","credits","license","help"],"glob0":["__name__","__doc__","__package__","__loader__","__spec__","__annotations__","__builtins__"],"dirs":{"str":["capitalize","casefold","center","count","encode","endswith","expandtabs","find","format","format_map","index","isalnum","isalpha","isascii","isdecimal","isdigit","isidentifier","islower","isnumeric","isprintable","isspace","istitle","isupper","join","ljust","lower","lstrip","maketrans","partition","removeprefix","removesuffix","replace","rfind","rindex","rjust","rpartition","rsplit","rstrip","split","splitlines","startswith","strip","swapcase","title","translate","upper","zfill"],"list":["append","clear","copy","count","extend","index","insert","pop","remove","reverse","sort"],"int":["as_integer_ratio","bit_count","bit_length","conjugate","denominator","from_bytes","imag","is_integer","numerator","real","to_bytes"],"float":["as_integer_ratio","conjugate","fromhex","hex","imag","is_integer","real"],"bool":["as_integer_ratio","bit_count","bit_length","conjugate","denominator","from_bytes","imag","is_integer","numerator","real","to_bytes"],"NoneType":[]},"mods":{"random":["BPF","LOG4","NV_MAGICCONST","RECIP_BPF","Random","SG_MAGICCONST","SystemRandom","TWOPI","betavariate","binomialvariate","choice","choices","expovariate","gammavariate","gauss","getrandbits","getstate","lognormvariate","main","normalvariate","paretovariate","randbytes","randint","random","randrange","sample","seed","setstate","shuffle","triangular","uniform","vonmisesvariate","weibullvariate"],"math":["acos","acosh","asin","asinh","atan","atan2","atanh","cbrt","ceil","comb","copysign","cos","cosh","degrees","dist","e","erf","erfc","exp","exp2","expm1","fabs","factorial","floor","fma","fmod","frexp","fsum","gamma","gcd","hypot","inf","isclose","isfinite","isinf","isnan","isqrt","lcm","ldexp","lgamma","log","log10","log1p","log2","modf","nan","nextafter","perm","pi","pow","prod","radians","remainder","sin","sinh","sqrt","sumprod","tan","tanh","tau","trunc","ulp"],"time":["CLOCK_BOOTTIME","CLOCK_MONOTONIC","CLOCK_MONOTONIC_RAW","CLOCK_PROCESS_CPUTIME_ID","CLOCK_REALTIME","CLOCK_THREAD_CPUTIME_ID","altzone","asctime","clock_getres","clock_gettime","clock_gettime_ns","clock_settime","clock_settime_ns","ctime","daylight","get_clock_info","gmtime","localtime","mktime","monotonic","monotonic_ns","perf_counter","perf_counter_ns","process_time","process_time_ns","pthread_getcpuclockid","sleep","strftime","strptime","struct_time","thread_time","thread_time_ns","time","time_ns","timezone","tzname","tzset"]},"stdlib":["__future__","_abc","_aix_support","_android_support","_apple_support","_ast","_asyncio","_bisect","_blake2","_bz2","_codecs","_codecs_cn","_codecs_hk","_codecs_iso2022","_codecs_jp","_codecs_kr","_codecs_tw","_collections","_collections_abc","_colorize","_compat_pickle","_compression","_contextvars","_csv","_ctypes","_curses","_curses_panel","_datetime","_dbm","_decimal","_elementtree","_frozen_importlib","_frozen_importlib_external","_functools","_gdbm","_hashlib","_heapq","_imp","_interpchannels","_interpqueues","_interpreters","_io","_ios_support","_json","_locale","_lsprof","_lzma","_markupbase","_md5","_multibytecodec","_multiprocessing","_opcode","_opcode_metadata","_operator","_osx_support","_overlapped","_pickle","_posixshmem","_posixsubprocess","_py_abc","_pydatetime","_pydecimal","_pyio","_pylong","_pyrepl","_queue","_random","_scproxy","_sha1","_sha2","_sha3","_signal","_sitebuiltins","_socket","_sqlite3","_sre","_ssl","_stat","_statistics","_string","_strptime","_struct","_suggestions","_symtable","_sysconfig","_thread","_threading_local","_tkinter","_tokenize","_tracemalloc","_typing","_uuid","_warnings","_weakref","_weakrefset","_winapi","_wmi","_zoneinfo","abc","antigravity","argparse","array","ast","asyncio","atexit","base64","bdb","binascii","bisect","builtins","bz2","cProfile","calendar","cmath","cmd","code","codecs","codeop","collections","colorsys","compileall","concurrent","configparser","contextlib","contextvars","copy","copyreg","csv","ctypes","curses","dataclasses","datetime","dbm","decimal","difflib","dis","doctest","email","encodings","ensurepip","enum","errno","faulthandler","fcntl","filecmp","fileinput","fnmatch","fractions","ftplib","functools","gc","genericpath","getopt","getpass","gettext","glob","graphlib","grp","gzip","hashlib","heapq","hmac","html","http","idlelib","imaplib","importlib","inspect","io","ipaddress","itertools","json","keyword","linecache","locale","logging","lzma","mailbox","marshal","math","mimetypes","mmap","modulefinder","msvcrt","multiprocessing","netrc","nt","ntpath","nturl2path","numbers","opcode","operator","optparse","os","pathlib","pdb","pickle","pickletools","pkgutil","platform","plistlib","poplib","posix","posixpath","pprint","profile","pstats","pty","pwd","py_compile","pyclbr","pydoc","pydoc_data","pyexpat","queue","quopri","random","re","readline","reprlib","resource","rlcompleter","runpy","sched","secrets","select","selectors","shelve","shlex","shutil","signal","site","smtplib","socket","socketserver","sqlite3","sre_compile","sre_constants","sre_parse","ssl","stat","statistics","string","stringprep","struct","subprocess","symtable","sys","sysconfig","syslog","tabnanny","tarfile","tempfile","termios","textwrap","this","threading","time","timeit","tkinter","token","tokenize","tomllib","trace","traceback","tracemalloc","tty","turtle","turtledemo","types","typing","unicodedata","unittest","urllib","uuid","venv","warnings","wave","weakref","webbrowser","winreg","winsound","wsgiref","xml","xmlrpc","zipapp","zipfile","zipimport","zlib","zoneinfo"]};
+  function leven(a,b,max){ // a e b em bytes UTF-8, como no Python
+    let i=0; while(i<a.length&&i<b.length&&a[i]===b[i]) i++; a=a.slice(i); b=b.slice(i);
+    while(a.length&&b.length&&a[a.length-1]===b[b.length-1]){ a=a.slice(0,-1); b=b.slice(0,-1); }
+    if(!a.length||!b.length) return (a.length+b.length)*2;
+    if(a.length>40||b.length>40) return max+1;
+    if(b.length<a.length){ const t=a; a=b; b=t; }
+    if((b.length-a.length)*2>max) return max+1;
+    const custo=(x,y)=>{ if((x&31)!==(y&31)) return 2; if(x===y) return 0; if(x>=65&&x<=90) x+=32; if(y>=65&&y<=90) y+=32; return x===y?1:2; };
+    const row=a.map((_,k)=>(k+1)*2); let res=0;
+    for(let bi=0;bi<b.length;bi++){ let dist=res=bi*2, minimo=Infinity;
+      for(let k=0;k<a.length;k++){ const sub=dist+custo(b[bi],a[k]); dist=row[k]; res=Math.min(Math.min(res,dist)+2,sub); row[k]=res; if(res<minimo) minimo=res; }
+      if(minimo>max) return max+1; }
+    return res; }
+  const bytes=s=>Array.from(unescape(encodeURIComponent(s)),c=>c.charCodeAt(0));
+  function parecido(n,cands){ if(cands.length>=750) return null; const nb=bytes(n); let melhor=null, d0=Infinity;
+    for(const c of cands){ if(c===n) continue; const cb=bytes(c); const mx=Math.min(Math.floor((nb.length+cb.length+3)*2/6),d0-1); const d=leven(nb,cb,mx); if(d>mx) continue; if(!melhor||d<d0){ melhor=c; d0=d; } }
+    return melhor; }
+  /* ---- 5. Execução ---- */
+  async function roda(codigo,io){
+    const ctx={cont:{print:0,input:0,inputLaco:0,if:0,while:0,for:0,atrib:0,sorteio:0,def:0,voltas:0,maxVoltas:0},passos:0,prof:0,saida:'',entradas:[],laco:0};
+    const G=Object.create(null), est={G};
+    const fim=(extra)=>Object.assign({cont:ctx.cont,saida:ctx.saida,entradas:ctx.entradas,passos:ctx.passos},extra);
+    const escreve=t=>{ ctx.saida+=t; if(ctx.saida.length>200000) throw erro('MemoryError','saída grande demais',null); io.escreve(t); };
+    async function passo(l){ ctx.passos++; if(io.parar&&io.parar()) throw erro('Parado','',l);
+      if(ctx.passos>200000) throw erro('Parou','',l); if(ctx.passos%400===0) await new Promise(r=>setTimeout(r,0)); }
+    function busca(n,amb,l){ if(amb.L&&!(amb.glob&&amb.glob.has(n))&&n in amb.L) return amb.L[n];
+      if(amb.locais&&amb.locais.has(n)) throw erro('UnboundLocalError',`cannot access local variable '${n}' where it is not associated with a value`,l); if(n in G) return G[n]; if(n in nomes) return nomes[n];
+      const cand=Object.keys(amb.L||{}).concat(SUG.glob0,Object.keys(G),SUG.nomes), s=parecido(n,cand), imp=SUG.stdlib.indexOf(n)>=0;
+      throw erro('NameError',`name '${n}' is not defined`+(s?`. Did you mean: '${s}'?`:'')+(imp?(s?' Or did':'. Did')+` you forget to import '${n}'?`:''),l); }
+    function guarda(n,v,amb){ if(amb.L&&!(amb.glob&&amb.glob.has(n))) amb.L[n]=v; else G[n]=v; }
+    async function ev(e,amb){
+      switch(e.k){
+        case 'num': return e.v; case 'str': return e.v; case 'const': return e.v;
+        case 'nome': return busca(e.n,amb,e.l);
+        case 'fstr': { let s=''; for(const pt of e.partes){ if(pt.k==='str') s+=pt.v; else s+=formata(await ev(pt.e,amb),pt.fmt,pt.l); } return s; }
+        case 'fmt': return formata(await ev(e.e,amb),e.fmt,e.l);
+        case 'lista': { const a=[]; for(const x of e.itens) a.push(await ev(x,amb)); return new Lista(a); }
+        case 'bin': return opera(e.op,await ev(e.a,amb),await ev(e.b,amb),e.l);
+        case 'un': { const v=await ev(e.a,amb); if(!éNum(v)) throw erro('TypeError',`bad operand type for unary ${e.op}: '${tipo(v)}'`,e.l); if(typeof v==='bigint') return e.op==='-'?curto(-v):v; return e.op==='-'?mkNum(-num(v),v instanceof Flt):mkNum(num(v),v instanceof Flt); }
+        case 'nao': return !verdade(await ev(e.a,amb));
+        case 'tern': return verdade(await ev(e.c,amb))?await ev(e.a,amb):await ev(e.b,amb);
+        case 'e': { const a=await ev(e.a,amb); return verdade(a)?await ev(e.b,amb):a; }
+        case 'ou': { const a=await ev(e.a,amb); return verdade(a)?a:await ev(e.b,amb); }
+        case 'cmp': { let a=await ev(e.itens[0],amb); for(let i=0;i<e.ops.length;i++){ const b=await ev(e.itens[i+1],amb); if(!compara(e.ops[i],a,b,e.l)) return false; a=b; } return true; }
+        case 'ind': { const o=await ev(e.o,amb), i=await ev(e.i,amb);
+          if(typeof o==='string'||o instanceof Lista){ if(typeof i==='bigint') throw erro('IndexError',`cannot fit 'int' into an index-sized integer`,e.l); if(!(typeof i==='number'||typeof i==='boolean')) throw erro('TypeError',`${tipo(o)} indices must be integers or slices, not ${tipo(i)}`,e.l);
+            const xs=typeof o==='string'?[...o]:o.a; let k=+i; if(k<0) k+=xs.length; if(k<0||k>=xs.length) throw erro('IndexError',`${tipo(o)} index out of range`,e.l); return xs[k]; }
+          throw erro('TypeError',`'${tipo(o)}' object is not subscriptable`,e.l); }
+        case 'attr': { const o=await ev(e.o,amb); return metodo(o,e.n,e.l); }
+        case 'chamada': { const f=await ev(e.f,amb), args=[], kws={};
+          for(const a of e.args) args.push(await ev(a,amb)); for(const [n,a] of e.kws) kws[n]=await ev(a,amb);
+          return chama(f,args,kws,e.l,amb); }
+      }
+      throw erro('SyntaxError','invalid syntax',e.l); }
+    function formata(v,fmt,l){ if(!fmt) return str(v); const m=/^([<>^])?(\d+)?(?:\.(\d+))?([dfs%])?$/.exec(fmt); if(!m) throw erro('ValueError',`Invalid format specifier '${fmt}' for object of type '${tipo(v)}'`,l);
+      let s; if(m[4]==='f'||m[4]==='%'||(m[3]!==undefined&&!m[4])){ if(!éNum(v)) throw erro('ValueError',`Unknown format code '${m[4]||'f'}' for object of type '${tipo(v)}'`,l); const x=num(v)*(m[4]==='%'?100:1); s=m[3]!==undefined||m[4]?x.toFixed(m[3]!==undefined?+m[3]:6):str(v); if(m[4]==='%') s+='%'; }
+      else if(m[4]==='d'){ if(!(typeof v==='number'||typeof v==='boolean'||typeof v==='bigint')) throw erro('ValueError',`Unknown format code 'd' for object of type '${tipo(v)}'`,l); s=typeof v==='bigint'?String(v):String(+v); } else s=str(v);
+      if(m[2]){ const w=+m[2], al=m[1]||(éNum(v)?'>':'<'); if(s.length<w){ const f=w-s.length; s=al==='<'?s+' '.repeat(f):al==='>'?' '.repeat(f)+s:' '.repeat(Math.floor(f/2))+s+' '.repeat(Math.ceil(f/2)); } } return s; }
+    async function chama(f,args,kws,l,amb){
+      if(f instanceof Nativa){
+        if(f.nome==='print'&&f===nomes.print){ ctx.cont.print++; const sep='sep' in kws&&kws.sep!==null?kws.sep:' ', end='end' in kws&&kws.end!==null?kws.end:'\n';
+          for(const k in kws) if(k!=='sep'&&k!=='end'&&k!=='flush') throw erro('TypeError',`'${k}' is an invalid keyword argument for print()`,l);
+          if(typeof sep!=='string') throw erro('TypeError',`sep must be None or a string, not ${tipo(sep)}`,l); if(typeof end!=='string') throw erro('TypeError',`end must be None or a string, not ${tipo(end)}`,l);
+          escreve(args.map(str).join(sep)+end); return null; }
+        if(f.nome==='input'&&f===nomes.input){ if(args.length>1) throw erro('TypeError',`input expected at most 1 argument, got ${args.length}`,l); if(args.length) escreve(str(args[0]));
+          ctx.cont.input++; if(ctx.laco>0) ctx.cont.inputLaco++; const t=await io.le(); if(io.parar&&io.parar()) throw erro('Parado','',l); ctx.entradas.push(t); ctx.saida+=t+'\n'; return t; }
+        if(Object.keys(kws).length) throw erro('TypeError',`${f.nome}() takes no keyword arguments`,l);
+        return await f.fn(args,l,ctx); }
+      if(f instanceof Func){
+        const L=Object.create(null), ps=f.params;
+        for(const k in kws){ if(!ps.includes(k)) throw erro('TypeError',`${f.nome}() got an unexpected keyword argument '${k}'`,l); }
+        if(args.length>ps.length) throw erro('TypeError',`${f.nome}() takes ${ps.length} positional argument${ps.length===1?'':'s'} but ${args.length} ${args.length===1?'was':'were'} given`,l);
+        ps.forEach((n,i)=>{ if(i<args.length){ if(n in kws) throw erro('TypeError',`${f.nome}() got multiple values for argument '${n}'`,l); L[n]=args[i]; } else if(n in kws) L[n]=kws[n]; });
+        const falta=ps.filter(n=>!(n in L)); if(falta.length) throw erro('TypeError',`${f.nome}() missing ${falta.length} required positional argument${falta.length>1?'s':''}: `+falta.map(n=>`'${n}'`).join(falta.length===2?' and ':', ').replace(/, ([^,]*)$/,falta.length>2?', and $1':', $1'),l);
+        if(++ctx.prof>100) throw erro('RecursionError','maximum recursion depth exceeded',l);
+        try{ await bloco(f.corpo,{L,glob:f.glob,locais:f.locais}); } catch(x){ if(x instanceof Volta){ ctx.prof--; return x.v; } ctx.prof--; throw x; }
+        ctx.prof--; return null; }
+      throw erro('TypeError',`'${tipo(f)}' object is not callable`,l); }
+    async function atribui(alvo,v,amb){ if(alvo.k==='nome'){ guarda(alvo.n,v,amb); return; }
+      const o=await ev(alvo.o,amb), i=await ev(alvo.i,amb);
+      if(o instanceof Lista){ if(!(typeof i==='number'||typeof i==='boolean')) throw erro('TypeError',`list indices must be integers or slices, not ${tipo(i)}`,alvo.l); let k=+i; if(k<0) k+=o.a.length; if(k<0||k>=o.a.length) throw erro('IndexError','list assignment index out of range',alvo.l); o.a[k]=v; return; }
+      throw erro('TypeError',`'${tipo(o)}' object does not support item assignment`,alvo.l); }
+    async function bloco(c,amb){ for(const s of c) await frase(s,amb); }
+    async function frase(s,amb){ await passo(s.l);
+      switch(s.k){
+        case 'expr': await ev(s.e,amb); return;
+        case 'atrib': { const v=await ev(s.e,amb); for(const a of s.alvos) await atribui(a,v,amb); ctx.cont.atrib++; return; }
+        case 'desemp': { let vs; if(s.vals.length===1){ const v=await ev(s.vals[0],amb); if(!(typeof v==='string'||v instanceof Lista||v instanceof Faixa)) throw erro('TypeError',`cannot unpack non-iterable ${tipo(v)} object`,s.l); vs=itera(v,s.l); }
+          else { vs=[]; for(const x of s.vals) vs.push(await ev(x,amb)); }
+          if(vs.length>s.alvos.length) throw erro('ValueError',`too many values to unpack (expected ${s.alvos.length})`,s.l);
+          if(vs.length<s.alvos.length) throw erro('ValueError',`not enough values to unpack (expected ${s.alvos.length}, got ${vs.length})`,s.l);
+          for(let i=0;i<vs.length;i++) await atribui(s.alvos[i],vs[i],amb); ctx.cont.atrib++; return; }
+        case 'atribop': { const atual=await ev(s.alvo,amb), v=opera(s.op,atual,await ev(s.e,amb),s.l); await atribui(s.alvo,v,amb); ctx.cont.atrib++; return; }
+        case 'if': ctx.cont.if++; for(const [c,corpo] of s.ramos){ if(verdade(await ev(c,amb))){ await bloco(corpo,amb); return; } } if(s.senao) await bloco(s.senao,amb); return;
+        case 'while': { ctx.cont.while++; ctx.laco++; let n=0; try{ while(verdade(await ev(s.c,amb))){ n++; ctx.cont.voltas++; ctx.cont.maxVoltas=Math.max(ctx.cont.maxVoltas,n); await passo(s.l);
+            try{ await bloco(s.corpo,amb); } catch(x){ if(x===PARA) break; if(x===SEGUE) continue; throw x; } } } finally{ ctx.laco--; } return; }
+        case 'for': { ctx.cont.for++; const it=await ev(s.it,amb); let xs; if(it instanceof Faixa){ const t=tamFaixa(it); xs={length:t,get:k=>it.i+k*it.p}; } else { const arr=itera(it,s.l); xs={length:null,get:k=>arr[k],arr}; }
+          ctx.laco++; let n=0; try{ for(let k=0;xs.arr?k<xs.arr.length:k<xs.length;k++){ n++; ctx.cont.voltas++; ctx.cont.maxVoltas=Math.max(ctx.cont.maxVoltas,n); await passo(s.l); guarda(s.v,xs.get(k),amb);
+            try{ await bloco(s.corpo,amb); } catch(x){ if(x===PARA) break; if(x===SEGUE) continue; throw x; } } } finally{ ctx.laco--; } return; }
+        case 'break': if(!ctx.laco) throw erro('SyntaxError',"'break' outside loop",s.l); throw PARA;
+        case 'continue': if(!ctx.laco) throw erro('SyntaxError',"'continue' not properly in loop",s.l); throw SEGUE;
+        case 'pass': case 'global': return;
+        case 'def': ctx.cont.def++; guarda(s.nome,new Func(s.nome,s.ps,s.corpo),amb); return;
+        case 'return': if(!amb.L) throw erro('SyntaxError',"'return' outside function",s.l); throw new Volta(s.e?await ev(s.e,amb):null);
+        case 'import': case 'from': { const fab=MODULOS[s.m]; if(!fab) throw erro('ModuleNotFoundError',`No module named '${s.m}'`,s.l); const mod=new Modulo(s.m,fab());
+          if(s.k==='import'){ guarda(s.m,mod,amb); return; }
+          for(const n of s.ns){ if(n==='*'){ for(const k in mod.m) guarda(k,mod.m[k],amb); continue; } if(!(n in mod.m)) throw erro('ImportError',`cannot import name '${n}' from '${s.m}'`,s.l); guarda(n,mod.m[n],amb); } return; }
+      } }
+    // print e input são especiais (mexem na tela)
+    nomes.print=new Nativa('print',null); nomes.input=new Nativa('input',null);
+    let arvore;
+    try{ arvore=parser(lexer(codigo)); }
+    catch(x){ if(x instanceof PyErr) return fim({ok:false,erro:x,fase:'leitura'}); return fim({ok:false,erro:erro('SystemError','erro interno do Python do site: '+(x&&x.message||x),null),fase:'leitura'}); }
+    ctx.arvore=arvore;
+    try{ await bloco(arvore,est); return fim({ok:true}); }
+    catch(x){ if(x===PARA||x===SEGUE) x=erro('SyntaxError',x===PARA?"'break' outside loop":"'continue' not properly in loop",null);
+      if(x instanceof Volta) x=erro('SyntaxError',"'return' outside function",null);
+      if(x instanceof PyErr){ if(x.tipo==='Parado') return fim({ok:false,parado:true}); return fim({ok:false,erro:x,fase:'execucao'}); }
+      if(x instanceof RangeError) return fim({ok:false,erro:erro('RecursionError','maximum recursion depth exceeded',null),fase:'execucao'});
+      return fim({ok:false,erro:erro('SystemError','erro interno do Python do site: '+(x&&x.message||x),null),fase:'execucao'}); }
+  }
+  /* ---- 6. Dicas em português ---- */
+  function dica(e){ const m=e.msg||'';
+    if(e.tipo==='NameError'){ const n=(/name '([^']+)'/.exec(m)||[])[1], s=(/Did you mean: '([^']+)'/.exec(m)||[])[1];
+      if(/forget to import/.test(m)&&!s) return `${n} é um módulo do Python. Para usar, escreva import ${n} na primeira linha do programa.`;
+      return `O Python não conhece o nome ${n}. Confira se escreveu igualzinho (maiúscula e minúscula contam) e se a variável foi criada antes desta linha.`+(s?` Será que você quis escrever ${s}?`:'')+(n&&/^[A-ZÁ-Ú]/.test(n)&&!s?' Os comandos do Python são com letra minúscula.':''); }
+    if(e.tipo==='IndentationError') return /expected an indented/.test(m)?'Depois dos dois-pontos, as linhas de dentro precisam de recuo: 4 espaços no começo da linha.':/unexpected indent/.test(m)?'Esta linha tem espaço sobrando no começo. Tire o recuo, ou coloque a linha dentro de um if, while, for ou def.':'O recuo desta linha não combina com o das linhas de cima. Use sempre 4 espaços para cada nível.';
+    if(e.tipo==='SyntaxError'){
+      if(/expected ':'/.test(m)) return 'Faltam os dois-pontos (:) no fim da linha do if, elif, else, while, for ou def.';
+      if(/Maybe you meant '=='/.test(m)) return 'Para comparar, use == (dois iguais). Um = só serve para guardar um valor na variável.';
+      if(/was never closed/.test(m)) return 'Um parêntese ou colchete abriu e não fechou. Conte os ( e os ) da linha.';
+      if(/unmatched|does not match/.test(m)) return 'Tem um parêntese fechando sem ter aberto, ou de outro tipo. Confira os pares ( ) e [ ].';
+      if(/unterminated/.test(m)) return 'Uma aspa abriu e não fechou. O texto precisa de aspas dos dois lados: "assim".';
+      if(/Missing parentheses/.test(m)) return 'No Python 3, o print usa parênteses: print("oi").';
+      if(/invalid character/.test(m)) return 'Tem um caractere que o Python não aceita. Se for uma aspa curva (“ ou ”), troque pela aspa reta (").';
+      if(/forgot a comma/.test(m)) return 'Parece que falta uma vírgula entre dois valores.';
+      if(/outside (loop|function)|not properly in loop/.test(m)) return 'O break e o continue só funcionam dentro de while ou for, e o return só dentro de def.';
+      if(/leading zeros/.test(m)) return 'Número inteiro não começa com zero no Python: escreva 7, e não 07.';
+      return 'O Python não entendeu esta linha. Confira aspas, parênteses, dois-pontos e se cada comando está escrito certinho.'; }
+    if(e.tipo==='TypeError'){
+      if(/concatenate str|for \+: '(int|float)' and 'str'|for \+: 'str'/.test(m)) return 'Você juntou texto com número. No print, separe com vírgula. Para fazer conta, transforme o texto em número com int(). Para juntar como texto, use str(numero).';
+      if(/not supported between instances of '(str|int|float)' and '(str|int|float)'/.test(m)) return 'Você comparou texto com número. O input sempre devolve texto: use int(input(...)) para ele virar número.';
+      if(/can't multiply sequence/.test(m)) return 'Texto só pode ser multiplicado por número inteiro, como "oi" * 3. Para fazer conta, transforme o texto em número com int().';
+      if(/not callable/.test(m)) return 'Você usou parênteses depois de algo que não é função. Será que uma variável ganhou o nome de um comando, como print ou input?';
+      if(/has no len/.test(m)) return 'O len só mede texto e lista, não número.';
+      if(/missing .* required|takes .* argument|positional argument/.test(m)) return 'A quantidade de valores dentro dos parênteses não bate com o que a função espera.';
+      if(/unsupported operand/.test(m)) return 'Essa conta não funciona com esses tipos de valor. Confira se as variáveis são números de verdade (use int()).';
+      return 'Um valor de um tipo foi usado como se fosse de outro tipo. Confira se é texto ou número.'; }
+    if(e.tipo==='ValueError'){ if(/invalid literal for int/.test(m)) return 'O int só transforma em número um texto que tem um número inteiro, como "12". Digite só algarismos.';
+      if(/could not convert string to float/.test(m)) return 'O float só transforma em número um texto como "3.5". Use ponto, e não vírgula.'; return 'O valor não serve para esta operação.'; }
+    if(e.tipo==='ZeroDivisionError') return 'Não existe divisão por zero. Confira o valor de baixo da divisão.';
+    if(e.tipo==='IndexError') return 'Você pediu uma posição que não existe. A primeira posição é 0 e a última é o tamanho menos 1.';
+    if(e.tipo==='AttributeError'){ const s=(/Did you mean: '([^']+)'/.exec(m)||[])[1]; return 'Esse valor não tem esse comando depois do ponto. Confira o nome e se o valor é do tipo certo.'+(s?` Será que você quis escrever ${s}?`:''); }
+    if(e.tipo==='ModuleNotFoundError'||e.tipo==='ImportError') return 'No Python do site só existem os módulos random, math e time.';
+    if(e.tipo==='UnboundLocalError') return 'Dentro da função, esta variável é tratada como nova, porque recebe um valor ali dentro. Para mudar a variável de fora, escreva global e o nome dela no começo da função.';
+    if(e.tipo==='RecursionError') return 'Uma função chamou a si mesma sem parar.';
+    if(e.tipo==='NotImplementedError') return 'Isso existe no Python de verdade, mas o Python do site é menor e ainda não tem. Tente de outro jeito.';
+    if(e.tipo==='Parou') return 'O programa repetiu demais e foi parado. Será que o while nunca fica falso? Confira se a variável da condição muda dentro do laço.';
+    if(e.tipo==='MemoryError') return 'O programa escreveu ou guardou coisa demais.';
+    return '';
+  }
+  function texto(e){ if(e.tipo==='Parou') return 'O programa passou de 200 mil passos e foi parado (laço infinito?)'; if(e.tipo==='MemoryError') return 'MemoryError'; return e.tipo+(e.msg?': '+e.msg:''); }
+  return {roda,dica,texto,str,repr};
+})();
+/* ---------- Metas do passo de Python: r = resultado do PY.roda; antes = a rodada anterior deu erro ---------- */
+const CONFERE_PY={
+ mostra:r=>r.cont.print>0,
+ variavel:r=>r.cont.atrib>0&&r.cont.print>0,
+ pergunta:r=>r.cont.input>0,
+ decide:r=>r.cont.if>0,
+ conserta:(r,antes)=>!!antes,
+ sorteia:r=>r.cont.sorteio>0,
+ dica:r=>r.cont.if>0&&/maior|menor|alto|baixo|acima|abaixo/i.test(r.saida),
+ repete:r=>r.cont.inputLaco>=2,
+ conta:r=>{ const n=r.entradas.length, ult=r.saida.trim().split('\n').pop()||''; return n>=2&&new RegExp('(^|\\D)'+n+'(\\D|$)').test(ult); },
+ tabuada:r=>r.cont.for+r.cont.while>0&&/(^|\D)70(\D|$)/.test(r.saida)&&r.saida.trim().split('\n').length>=10};
+/* ---------- Blocos do Scratch desenhados com a cor de cada categoria: [categoria, texto, nível] ----------
+   ev Eventos (amarelo), mov Movimento (azul), apa Aparência (roxo), som Som (rosa), con Controle (laranja).
+   Os blocos de nível maior ficam dentro do bloco de Controle de cima, como no repita do Scratch. */
+function blocos(lista){
+  const d=el('div','blocos'); d.setAttribute('role','img'); d.setAttribute('aria-label','Blocos do Scratch: '+lista.map(b=>b[1]).join(', ')+'.');
+  const abertos=[], fecha=a=>{ const x=el('div','bl bl-'+a[0]+' bl-fim'); x.style.marginLeft=(a[1]*22)+'px'; d.appendChild(x); };
+  lista.forEach((b,i)=>{ const nv=b[2]||0; while(abertos.length&&abertos[abertos.length-1][1]>=nv) fecha(abertos.pop());
+    const x=el('div','bl bl-'+b[0],b[1]); x.style.marginLeft=(nv*22)+'px'; d.appendChild(x);
+    if(lista[i+1]&&(lista[i+1][2]||0)>nv) abertos.push([b[0],nv]); });
+  while(abertos.length) fecha(abertos.pop());
+  return d;
 }
 const EXPLORA={
  bits:{nome:'Explorar no site (cartões binários, sem nota)',fala:'Toque nos cartões e veja o número mudar. Consegue fazer os números da lista?',meta:m=>'Faça o número '+m,
@@ -1734,18 +2516,31 @@ const EXPLORA={
   }},
  robo:{nome:'Explorar no site (robô de comandos, sem nota)',fala:'Toque nos comandos para montar o programa e depois em Rodar. Leve o robô até a estrela!',meta:m=>m[0],
   monta(p,C,marca){ // fases: n = tamanho da grade, ini = [linha, coluna, direção 0 cima 1 direita 2 baixo 3 esquerda], fim = estrela, paredes = casas bloqueadas
-    const fases=p.fases||[], metas=p.metas||[], MAX=30, VEL=280, DR=[[-1,0],[0,1],[1,0],[0,-1]], SETA='▲▶▼◀', NOME={F:'ANDE 1',L:'VIRE À ESQUERDA',R:'VIRE À DIREITA'};
-    let f=0, prog=[], rodando=false, pos=null, rastro=null, atual=-1, erro=-1; const venceu=new Set();
+    // rep = quantos REPITA podem ficar um dentro do outro (sem rep, o REPITA não aparece). No programa, 'P3' abre um REPITA 3 VEZES e 'E' fecha; o que ficar aberto fecha sozinho no fim.
+    // O FIM DO REPITA não conta como comando. LIM = máximo de passos que o robô faz numa rodada (cada volta de um REPITA também conta).
+    const fases=p.fases||[], metas=p.metas||[], REP=p.rep||0, MAX=30, LIM=80, VEL=280, DR=[[-1,0],[0,1],[1,0],[0,-1]], SETA='▲▶▼◀', NOME={F:'ANDE 1',L:'VIRE À ESQUERDA',R:'VIRE À DIREITA'};
+    let f=0, prog=[], rodando=false, pos=null, rastro=null, atual=-1, erro=-1, vol={}; const venceu=new Set();
     const fb=el('div','robo-fases'); fb.id='robo-fases';
     const grade=el('div','robo-grade'); grade.id='robo-grade'; grade.setAttribute('role','img');
-    const lista=el('ol','robo-prog'); lista.id='robo-prog';
+    const lista=el('ol','robo-prog'+(REP?' rep':'')); lista.id='robo-prog';
     const res=el('p','bits-res'); res.id='robo-res'; res.setAttribute('aria-live','polite');
     const bt=(id,txt,cls)=>{ const b=el('button',cls||'btn sec',txt); b.id=id; return b; };
     const bF=bt('robo-f','⬆ ANDE 1'), bL=bt('robo-l','↶ VIRE À ESQUERDA'), bR=bt('robo-r','↷ VIRE À DIREITA');
     const bRodar=bt('robo-rodar','▶ Rodar','btn'), bApaga=bt('robo-apaga','⌫ Apagar o último'), bLimpa=bt('robo-limpa','Limpar tudo');
     const cmds=el('div','robo-cmds'); cmds.append(bF,bL,bR); const ctl=el('div','robo-ctl'); ctl.append(bRodar,bApaga,bLimpa);
-    const F=()=>fases[f], parede=(r,c)=>F().paredes.some(w=>w[0]===r&&w[1]===c), conta=()=>`${prog.length} comando${prog.length===1?'':'s'}`;
-    const zera=()=>{ pos=F().ini.slice(); rastro=new Set([pos[0]+','+pos[1]]); atual=-1; erro=-1; };
+    let reps=null, sel=null, bRep=null, bFim=null;
+    if(REP){ sel=document.createElement('select'); sel.id='robo-vezes'; sel.className='robo-sel'; sel.setAttribute('aria-label','Quantas vezes o REPITA repete');
+      for(let k=2;k<=9;k++){ const o=document.createElement('option'); o.value=String(k); o.textContent=`${k} vezes`; sel.appendChild(o); } sel.value='3';
+      bRep=bt('robo-rep','🔁 REPITA 3 VEZES'); bFim=bt('robo-fim','⏹ FIM DO REPITA'); sel.onchange=()=>{ bRep.textContent=`🔁 REPITA ${sel.value} VEZES`; };
+      reps=el('div','robo-cmds'); reps.append(sel,bRep,bFim); }
+    const F=()=>fases[f], parede=(r,c)=>F().paredes.some(w=>w[0]===r&&w[1]===c);
+    const nCmd=()=>prog.filter(t=>t!=='E').length, conta=()=>{ const k=nCmd(); return `${k} comando${k===1?'':'s'}`; };
+    const numDe=i=>prog.slice(0,i+1).filter(t=>t!=='E').length; // número do comando na lista, sem contar o FIM DO REPITA
+    const aberto=()=>{ let d=0; prog.forEach(t=>{ if(t[0]==='P') d++; else if(t==='E'&&d>0) d--; }); return d; };
+    const nomeDe=t=>t==='E'?'FIM DO REPITA':t[0]==='P'?`REPITA ${t.slice(1)} VEZES`:NOME[t];
+    const arvore=()=>{ const raiz=[], pilha=[raiz]; prog.forEach((t,i)=>{ if(t==='E'){ if(pilha.length>1) pilha.pop(); return; } const no={t,i}; pilha[pilha.length-1].push(no); if(t[0]==='P'){ no.n=+t.slice(1); no.corpo=[]; pilha.push(no.corpo); } }); return raiz; };
+    const expande=(nos,out)=>{ for(const no of nos){ if(out.length>LIM) return; if(no.corpo){ for(let v=1;v<=no.n;v++){ out.push({i:no.i,volta:v,n:no.n}); expande(no.corpo,out); if(out.length>LIM) return; } } else out.push({i:no.i,c:no.t}); } };
+    const zera=()=>{ pos=F().ini.slice(); rastro=new Set([pos[0]+','+pos[1]]); atual=-1; erro=-1; vol={}; };
     const desenha=()=>{ const Fa=F(); grade.textContent=''; grade.style.gridTemplateColumns=`repeat(${Fa.n},minmax(0,1fr))`;
       grade.setAttribute('aria-label',`Fase ${f+1}: o robô está na linha ${pos[0]+1}, coluna ${pos[1]+1}, olhando para ${['cima','a direita','baixo','a esquerda'][pos[2]]}. A estrela está na linha ${Fa.fim[0]+1}, coluna ${Fa.fim[1]+1}.`);
       for(let r=0;r<Fa.n;r++) for(let c=0;c<Fa.n;c++){ const d=el('div','rc'), aqui=pos[0]===r&&pos[1]===c, fim=r===Fa.fim[0]&&c===Fa.fim[1];
@@ -1753,33 +2548,163 @@ const EXPLORA={
         if(rastro.has(r+','+c)) d.classList.add('ras');
         if(aqui){ d.classList.add('bot'); d.textContent=SETA[pos[2]]; if(fim) d.classList.add('fim'); }
         grade.appendChild(d); }
-      lista.textContent=''; prog.forEach((c,i)=>lista.appendChild(el('li',i===erro?'erro':i===atual?'atual':'',`${i+1}. ${NOME[c]}`)));
+      lista.textContent=''; let nv=0;
+      prog.forEach((c,i)=>{ if(c==='E'&&nv>0) nv--;
+        const li=el('li',i===erro?'erro':i===atual?'atual':'',(c==='E'?'':`${numDe(i)}. `)+nomeDe(c)+(c[0]==='P'&&vol[i]?` · volta ${vol[i]} de ${c.slice(1)}`:''));
+        if(REP){ li.style.marginLeft=(nv*22)+'px'; if(c==='E') li.classList.add('fim'); }
+        lista.appendChild(li); if(c[0]==='P') nv++; });
       if(!prog.length) lista.appendChild(el('li','vazio','O programa está vazio: toque nos comandos.'));
       fb.querySelectorAll('button').forEach((b,i)=>{ b.textContent=`Fase ${i+1}${venceu.has(i)?' ✓':''}`; b.classList.toggle('on',i===f); b.setAttribute('aria-pressed',i===f?'true':'false'); }); };
-    const trava=on=>[bF,bL,bR,bRodar,bApaga,bLimpa,...fb.querySelectorAll('button')].forEach(b=>{ b.disabled=on; });
+    const trava=on=>[bF,bL,bR,bRodar,bApaga,bLimpa,...(REP?[sel,bRep,bFim]:[]),...fb.querySelectorAll('button')].forEach(b=>{ b.disabled=on; });
     const edita=fn=>{ if(rodando) return; fn(); zera(); desenha(); res.textContent=`Programa: ${conta()}.`; };
-    const poe=c=>edita(()=>{ if(prog.length>=MAX){ falar('fala-a',`O programa pode ter no máximo ${MAX} comandos.`); return; } prog.push(c); });
+    const cheio=()=>{ if(nCmd()<MAX) return false; falar('fala-a',`O programa pode ter no máximo ${MAX} comandos.`); return true; };
+    const poe=c=>edita(()=>{ if(!cheio()) prog.push(c); });
     bF.onclick=()=>poe('F'); bL.onclick=()=>poe('L'); bR.onclick=()=>poe('R');
+    if(REP){ bRep.onclick=()=>edita(()=>{ if(aberto()>=REP){ falar('fala-a',REP===1?'Feche este REPITA com FIM DO REPITA antes de abrir outro.':`Aqui cabem no máximo ${REP} REPITA, um dentro do outro. Feche um com FIM DO REPITA.`); return; } if(!cheio()) prog.push('P'+sel.value); });
+      bFim.onclick=()=>edita(()=>{ if(!aberto()){ falar('fala-a','Não tem nenhum REPITA aberto para fechar.'); return; } if(prog[prog.length-1][0]==='P'){ falar('fala-a','Coloque pelo menos um comando dentro do REPITA antes de fechar.'); return; } prog.push('E'); }); }
     bApaga.onclick=()=>edita(()=>{ prog.pop(); }); bLimpa.onclick=()=>edita(()=>{ prog=[]; });
     const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala) falar('fala-a',fala); };
     bRodar.onclick=()=>{ if(rodando) return; if(!prog.length){ falar('fala-a','Primeiro monte o programa: toque nos comandos.'); return; }
-      rodando=true; trava(true); zera(); desenha(); res.textContent='Rodando...'; let i=0;
+      if(prog.some((t,i)=>t[0]==='P'&&(i===prog.length-1||prog[i+1]==='E'))){ falar('fala-a','Tem um REPITA sem nada dentro. Coloque comandos dentro dele ou apague.'); return; }
+      const passos=[]; expande(arvore(),passos);
+      if(passos.length>LIM){ falar('fala-a',`Esse programa repete demais: passa de ${LIM} passos. Diminua o número de vezes.`); return; }
+      rodando=true; trava(true); zera(); desenha(); res.textContent='Rodando...'; let k=0;
       const anda=()=>{ if(!grade.isConnected) return; // a criança saiu deste passo
-        const c=prog[i], Fa=F(); atual=i;
-        if(c==='L') pos[2]=(pos[2]+3)%4; else if(c==='R') pos[2]=(pos[2]+1)%4;
+        const s=passos[k], Fa=F(); atual=s.i;
+        if(s.volta) vol[s.i]=s.volta;
+        else if(s.c==='L') pos[2]=(pos[2]+3)%4; else if(s.c==='R') pos[2]=(pos[2]+1)%4;
         else{ const nr=pos[0]+DR[pos[2]][0], nc=pos[1]+DR[pos[2]][1], fora=nr<0||nc<0||nr>=Fa.n||nc>=Fa.n;
-          if(fora||parede(nr,nc)){ erro=i; acaba(`Opa! No comando ${i+1} (ANDE 1) o robô ia bater ${fora?'na borda':'na parede'}. Ache o erro, apague e tente de novo.`,'Bateu! Siga o programa com o dedo e ache o passo que saiu do caminho.'); return; }
+          if(fora||parede(nr,nc)){ erro=s.i; acaba(`Opa! No comando ${numDe(s.i)} (ANDE 1) o robô ia bater ${fora?'na borda':'na parede'}. Ache o erro, apague e tente de novo.`,'Bateu! Siga o programa com o dedo e ache o passo que saiu do caminho.'); return; }
           pos[0]=nr; pos[1]=nc; rastro.add(nr+','+nc); }
-        desenha(); i++;
-        if(i<prog.length){ setTimeout(anda,VEL); return; }
+        desenha(); k++;
+        if(k<passos.length){ setTimeout(anda,s.volta?Math.round(VEL/2):VEL); return; }
         if(pos[0]===Fa.fim[0]&&pos[1]===Fa.fim[1]){ venceu.add(f);
-          const novo=metas.map((m,k)=>m[1]===f&&(!m[2]||prog.length<=m[2])?marca(k):false).some(Boolean), curto=metas.find(m=>m[1]===f&&m[2]&&prog.length>m[2]);
-          acaba(`Chegou à estrela com ${conta()}! ⭐`,(novo?'Chegou! Meta cumprida. ':'Chegou de novo! ')+(curto?`Será que dá com menos comandos? O menor programa tem ${curto[2]}.`:f<fases.length-1?'Agora tente a próxima fase.':'Você venceu a última fase!'));
+          const novo=metas.map((m,j)=>m[1]===f&&(!m[2]||nCmd()<=m[2])?marca(j):false).some(Boolean), curto=metas.find(m=>m[1]===f&&m[2]&&nCmd()>m[2]);
+          acaba(`Chegou à estrela com ${conta()}! ⭐`,(novo?'Chegou! Meta cumprida. ':'Chegou de novo! ')+(curto?`Será que dá com menos comandos? O menor programa tem ${curto[2]}.`+(REP?' Use o REPITA.':''):f<fases.length-1?'Agora tente a próxima fase.':'Você venceu a última fase!'));
         }else acaba(`O robô terminou o programa longe da estrela, com ${conta()}. Faltou algum passo?`,'Quase! Siga o programa com o dedo e veja onde faltou um passo.'); };
       setTimeout(anda,VEL); };
     fases.forEach((_,i)=>{ const b=el('button','btn sec'); b.onclick=()=>{ if(rodando) return; f=i; prog=[]; zera(); desenha(); res.textContent=`Fase ${i+1}: leve o robô até a estrela.`; }; fb.appendChild(b); });
     zera(); desenha(); res.textContent='Fase 1: leve o robô até a estrela.';
-    const box=el('div','robo'); box.id='robo'; box.append(fb,grade,cmds,lista,ctl,res); C.appendChild(box);
+    const box=el('div','robo'); box.id='robo'; box.append(fb,grade,cmds); if(reps) box.appendChild(reps); box.append(lista,ctl,res); C.appendChild(box);
+  }},
+ regra:{nome:'Explorar no site (robô aspirador com SE e SENÃO, sem nota)',fala:'Escolha o que o aspirador faz em cada caso e toque em Rodar. A mesma regra vale para o caminho todo!',meta:m=>m[0],
+  monta(p,C,marca){ // salas: como as fases do robô. A cada passo o aspirador lê os sensores, confere as linhas da regra de cima para baixo e faz a primeira que vale.
+    // Sem p.b (Grupo A): uma condição fixa, "tem parede à frente", com SE e SENÃO. Com p.b (Grupo B): SE, SENÃO SE e SENÃO, condições com E e OU, e as variáveis passos e casas_limpas.
+    // Se ele volta à mesma casa olhando para o mesmo lado, a regra nunca vai chegar: é laço infinito, e o site para e avisa.
+    const salas=p.salas||[], metas=p.metas||[], B=!!p.b, LIM=200, VEL=220, DR=[[-1,0],[0,1],[1,0],[0,-1]], SETA='▲▶▼◀';
+    const CONDS=[['pf','tem parede à frente'],['lf','está livre à frente'],['pd','tem parede à direita'],['ld','está livre à direita'],['pe','tem parede à esquerda'],['le','está livre à esquerda'],['pfd','tem parede à frente E à direita'],['pfod','tem parede à frente OU à direita']];
+    const VALE={pf:s=>s.f,lf:s=>!s.f,pd:s=>s.d,ld:s=>!s.d,pe:s=>s.e,le:s=>!s.e,pfd:s=>s.f&&s.d,pfod:s=>s.f||s.d};
+    const ACOES=[['F','ANDE 1'],['R','VIRE À DIREITA'],['L','VIRE À ESQUERDA']].concat(B?[['RF','VIRE À DIREITA E ANDE 1'],['LF','VIRE À ESQUERDA E ANDE 1']]:[],[['B','DÊ MEIA-VOLTA']]);
+    const INI=B?[['pf','R'],['pd','L'],[null,'F']]:[['pf','B'],[null,'F']];
+    let s=0, rodando=false, parar=false, pos=null, limpas=null, passos=0, linha=-1; const venceu=new Set(), ganhou={};
+    const fb=el('div','robo-fases'); fb.id='regra-fases';
+    const grade=el('div','robo-grade'); grade.id='regra-grade'; grade.setAttribute('role','img');
+    const caixa=el('div','regra'); caixa.id='regra-linhas';
+    const mkSel=(id,ops,v,rot)=>{ const x=document.createElement('select'); x.id=id; x.className='robo-sel'; x.setAttribute('aria-label',rot); ops.forEach(([k,t])=>{ const o=document.createElement('option'); o.value=k; o.textContent=t; x.appendChild(o); }); x.value=v; return x; };
+    const sels=[], linhas=[];
+    INI.forEach((l,k)=>{ const ult=k===INI.length-1, d=el('div','regra-lin'); d.appendChild(el('b','',k===0?'SE':ult?'SENÃO':'SENÃO SE'));
+      let c=null; if(!ult){ if(B){ c=mkSel(`regra-c${k+1}`,CONDS,l[0],`Condição da linha ${k+1}`); d.appendChild(c); } else d.appendChild(el('span','regra-cond','tem parede à frente')); d.appendChild(el('b','','ENTÃO')); }
+      const a=mkSel(`regra-a${ult?3:k+1}`,ACOES,l[1],`O que o aspirador faz na linha ${k+1}`); d.appendChild(a);
+      sels.push([c,a]); linhas.push(d); caixa.appendChild(d); });
+    const vars=el('p','regra-var'); vars.id='regra-var'; vars.hidden=!B;
+    const res=el('p','bits-res'); res.id='regra-res'; res.setAttribute('aria-live','polite');
+    const bRodar=el('button','btn','▶ Rodar'); bRodar.id='regra-rodar'; const ctl=el('div','regra-ctl'); ctl.appendChild(bRodar);
+    const Sa=()=>salas[s], bloq=(r,c)=>{ const X=Sa(); return r<0||c<0||r>=X.n||c>=X.n||X.paredes.some(w=>w[0]===r&&w[1]===c); };
+    const sens=()=>{ const olha=k=>bloq(pos[0]+DR[k][0],pos[1]+DR[k][1]); return {f:olha(pos[2]),d:olha((pos[2]+1)%4),e:olha((pos[2]+3)%4)}; };
+    const regra=()=>sels.map(([c,a],k)=>[k===sels.length-1?null:c?c.value:'pf',a.value]);
+    const zera=()=>{ pos=Sa().ini.slice(); limpas=new Set([pos[0]+','+pos[1]]); passos=0; linha=-1; };
+    const desenha=()=>{ const X=Sa(); grade.textContent=''; grade.style.gridTemplateColumns=`repeat(${X.n},minmax(0,1fr))`;
+      grade.setAttribute('aria-label',`Sala ${s+1}: o aspirador está na linha ${pos[0]+1}, coluna ${pos[1]+1}, olhando para ${['cima','a direita','baixo','a esquerda'][pos[2]]}. A estrela está na linha ${X.fim[0]+1}, coluna ${X.fim[1]+1}.`);
+      for(let r=0;r<X.n;r++) for(let c=0;c<X.n;c++){ const d=el('div','rc'), aqui=pos[0]===r&&pos[1]===c, fim=r===X.fim[0]&&c===X.fim[1];
+        if(bloq(r,c)) d.classList.add('par'); else if(fim&&!aqui) d.textContent='⭐';
+        if(limpas.has(r+','+c)) d.classList.add('ras');
+        if(aqui){ d.classList.add('bot'); d.textContent=SETA[pos[2]]; if(fim) d.classList.add('fim'); }
+        grade.appendChild(d); }
+      linhas.forEach((d,k)=>d.classList.toggle('on',k===linha));
+      vars.textContent=`passos = ${passos}   casas_limpas = ${limpas.size}`;
+      fb.querySelectorAll('button').forEach((b,i)=>{ b.textContent=`Sala ${i+1}${venceu.has(i)?' ✓':''}`; b.classList.toggle('on',i===s); b.setAttribute('aria-pressed',i===s?'true':'false'); }); };
+    const trava=on=>{ sels.forEach(([c,a])=>{ if(c) c.disabled=on; a.disabled=on; }); fb.querySelectorAll('button').forEach(b=>{ b.disabled=on; }); bRodar.textContent=on?'■ Parar':'▶ Rodar'; };
+    const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala) falar('fala-a',fala); };
+    sels.forEach(par=>par.forEach(x=>{ if(x) x.onchange=()=>{ if(rodando) return; zera(); desenha(); res.textContent='Regra mudada. Toque em Rodar.'; }; }));
+    bRodar.onclick=()=>{ if(rodando){ parar=true; return; }
+      rodando=true; parar=false; trava(true); zera(); desenha(); res.textContent='Rodando...';
+      const R=regra(), chave=JSON.stringify(R), vistos=new Set();
+      const anda=()=>{ if(!grade.isConnected) return; // a criança saiu deste passo
+        if(parar){ acaba(`Você parou o aspirador depois de ${passos} passos.`); return; }
+        const k=pos.join(',');
+        if(vistos.has(k)){ linha=-1; acaba('O aspirador voltou para a mesma casa, olhando para o mesmo lado. Com essa regra ele vai repetir o mesmo caminho para sempre: é um laço infinito.','Laço infinito! Mude a regra e tente de novo.'); return; }
+        if(passos>=LIM){ acaba(`Passou de ${LIM} passos e não chegou. Mude a regra.`); return; }
+        vistos.add(k); const sv=sens(); linha=R.findIndex(([c])=>c===null||VALE[c](sv)); const a=R[linha][1]; passos++;
+        if(a==='R'||a==='RF') pos[2]=(pos[2]+1)%4; else if(a==='L'||a==='LF') pos[2]=(pos[2]+3)%4; else if(a==='B') pos[2]=(pos[2]+2)%4;
+        if(a==='F'||a==='RF'||a==='LF'){ const nr=pos[0]+DR[pos[2]][0], nc=pos[1]+DR[pos[2]][1];
+          if(bloq(nr,nc)){ acaba(`Opa! No passo ${passos} a regra mandou andar, mas tinha parede na frente. O aspirador bateu.`,'Bateu! Veja qual linha da regra estava acesa quando ele bateu.'); return; }
+          pos[0]=nr; pos[1]=nc; limpas.add(nr+','+nc);
+          if(nr===Sa().fim[0]&&nc===Sa().fim[1]){ venceu.add(s); (ganhou[chave]=ganhou[chave]||new Set()).add(s); const todas=ganhou[chave].size===salas.length;
+            const novo=metas.map((m,j)=>m[1]===s||(m[1]==='todas'&&todas)?marca(j):false).some(Boolean);
+            acaba(`Chegou à estrela em ${passos} passos e limpou ${limpas.size} casas! ⭐`,(novo?'Chegou! Meta cumprida. ':'Chegou de novo! ')+(metas.some(m=>m[1]==='todas')&&!todas?'Será que essa mesma regra vence as outras salas?':s<salas.length-1?'Agora tente a próxima sala.':'Você venceu a última sala!')); return; } }
+        desenha(); setTimeout(anda,VEL); };
+      setTimeout(anda,VEL); };
+    salas.forEach((_,i)=>{ const b=el('button','btn sec'); b.onclick=()=>{ if(rodando) return; s=i; zera(); desenha(); res.textContent=`Sala ${i+1}: leve o aspirador até a estrela.`; }; fb.appendChild(b); });
+    zera(); desenha(); res.textContent='Sala 1: leve o aspirador até a estrela.';
+    const box=el('div','robo'); box.id='regra'; box.append(fb,grade,caixa,vars,ctl,res); C.appendChild(box);
+  }},
+ python:{nome:'Explorar no site (Python, sem nota)',fala:'Escreva o código, toque em Rodar e veja o resultado embaixo. Se der erro, leia a mensagem: ela mostra a linha e dá uma dica.',meta:m=>m[0],
+  monta(p,C,marca){ // exemplos: [nome, código]. O código de cada exemplo fica guardado neste aparelho. metas: [texto, teste], com os testes de CONFERE_PY.
+    const metas=p.metas||[], exs=p.exemplos&&p.exemplos.length?p.exemplos:[['Código','']];
+    const chave=k=>`nave-py-${S.key||''}-${A.n}-${(p.h||'').slice(0,24)}-${k}`;
+    const le=k=>{ try{ return localStorage.getItem(chave(k)); }catch(e){ return null; } }, guarda=(k,v)=>{ try{ localStorage.setItem(chave(k),v); }catch(e){} };
+    const cod=exs.map((e,k)=>{ const v=le(k); return v===null?e[1]:v; });
+    let ex=0, rodando=false, parar=false, errou=false, espera=null;
+    const bt=(id,txt,cls)=>{ const b=el('button',cls||'btn sec',txt); b.id=id; return b; };
+    const exb=el('div','py-exs'); exb.id='py-exs';
+    const ta=document.createElement('textarea'); ta.id='py-cod'; ta.className='py-cod'; ta.rows=10; ta.spellcheck=false; ta.setAttribute('wrap','off');
+    ['autocapitalize','autocorrect','autocomplete'].forEach(x=>ta.setAttribute(x,'off')); ta.setAttribute('aria-label','Código em Python');
+    const bRodar=bt('py-rodar','▶ Rodar','btn'), bParar=bt('py-parar','■ Parar'), bRecuo=bt('py-recuo','⇥ Recuo'), bVolta=bt('py-volta','↺ Original');
+    const ctl=el('div','py-ctl'); ctl.append(bRodar,bParar,bRecuo,bVolta); bParar.disabled=true;
+    const out=el('div','py-saida'); out.id='py-saida'; out.setAttribute('role','log'); out.setAttribute('aria-live','polite');
+    const entBox=el('div','py-ent'); entBox.hidden=true;
+    const ent=document.createElement('input'); ent.type='text'; ent.id='py-entrada'; ent.maxLength=200; ent.autocomplete='off'; ent.spellcheck=false; ent.setAttribute('autocapitalize','off'); ent.setAttribute('aria-label','Resposta para o programa');
+    const bEnv=bt('py-enviar','Enviar','btn'); entBox.append(ent,bEnv);
+    const res=el('p','bits-res'); res.id='py-res'; res.setAttribute('aria-live','polite');
+    const salva=()=>{ cod[ex]=ta.value; guarda(ex,ta.value); };
+    const insere=t=>{ const a=ta.selectionStart, b=ta.selectionEnd; ta.value=ta.value.slice(0,a)+t+ta.value.slice(b); ta.selectionStart=ta.selectionEnd=a+t.length; salva(); };
+    ta.addEventListener('keydown',e=>{
+      if(e.key==='Tab'&&!e.shiftKey){ e.preventDefault(); insere('    '); }
+      else if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ const a=ta.selectionStart, ini=ta.value.lastIndexOf('\n',a-1)+1, lin=ta.value.slice(ini,a), rec=(lin.match(/^ */)||[''])[0];
+        e.preventDefault(); insere('\n'+rec+(/:\s*$/.test(lin)?'    ':'')); } });
+    ta.addEventListener('input',()=>{ const v=ta.value, n=v.replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/ /g,' ').replace(/\t/g,'    '); // aspas "curvas" do celular viram aspas do Python
+      if(n!==v){ const a=Math.max(0,ta.selectionStart+n.length-v.length); ta.value=n; ta.selectionStart=ta.selectionEnd=a; } salva(); });
+    const mostraEx=()=>{ ta.value=cod[ex]; exb.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===ex); b.setAttribute('aria-pressed',k===ex?'true':'false'); }); };
+    exs.forEach((e,k)=>{ const b=bt('py-ex-'+k,e[0]); b.onclick=()=>{ if(rodando) return; salva(); ex=k; mostraEx(); out.textContent=''; res.textContent=`Exemplo "${e[0]}". Toque em Rodar.`; }; exb.appendChild(b); });
+    if(exs.length<2) exb.hidden=true;
+    const poe=(t,cls)=>{ out.appendChild(cls?el('span',cls,t):document.createTextNode(t)); while(out.childNodes.length>400) out.removeChild(out.firstChild); out.scrollTop=out.scrollHeight; };
+    const envia=()=>{ if(!espera) return; const v=ent.value, ok=espera; espera=null; entBox.hidden=true; poe(v+'\n','py-eco'); res.textContent='Rodando...'; ok(v); };
+    bEnv.onclick=envia; ent.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); envia(); } });
+    const trava=on=>{ rodando=on; bRodar.disabled=on; bParar.disabled=!on; bVolta.disabled=on; bRecuo.disabled=on; ta.readOnly=on; exb.querySelectorAll('button').forEach(b=>{ b.disabled=on; }); };
+    bParar.onclick=()=>{ parar=true; if(espera){ const ok=espera; espera=null; entBox.hidden=true; ok(''); } };
+    bRecuo.onclick=()=>{ if(rodando) return; insere('    '); try{ ta.focus(); }catch(e){} };
+    bVolta.onclick=()=>{ if(rodando) return; ta.value=exs[ex][1]; salva(); out.textContent=''; res.textContent='O código voltou a ser o original.'; };
+    const mostraErro=(e,codigo)=>{ const L=e.linha, lin=L?(codigo.split('\n')[L-1]||'').trim():'', d=el('div','py-erro');
+      if(L) d.appendChild(el('div','',`Erro na linha ${L}: ${lin}`)); d.appendChild(el('div','py-msg',PY.texto(e))); d.appendChild(el('div','py-dica','💡 '+PY.dica(e)));
+      out.appendChild(d); out.scrollTop=out.scrollHeight;
+      res.textContent=L?`Parou com erro na linha ${L}. Leia a dica, conserte e rode de novo.`:'Parou com erro. Leia a dica, conserte e rode de novo.';
+      falar('fala-a','Deu erro, e tudo bem: todo programador vê erro o tempo todo. Leia a dica, conserte e rode de novo.'); };
+    bRodar.onclick=async()=>{ if(rodando) return; const codigo=ta.value; if(!codigo.trim()){ falar('fala-a','Escreva algum código primeiro.'); return; }
+      parar=false; trava(true); ta.scrollLeft=0; out.textContent=''; res.textContent='Rodando...'; // mostra o começo das linhas enquanto roda
+      const r=await PY.roda(codigo,{escreve:t=>poe(t),
+        le:()=>new Promise(ok=>{ espera=ok; ent.value=''; entBox.hidden=false; try{ ent.focus(); }catch(e){} res.textContent='O programa está esperando: digite a resposta e toque em Enviar.'; }),
+        parar:()=>parar||!out.isConnected});
+      espera=null; entBox.hidden=true; trava(false);
+      if(!out.isConnected) return; // a criança saiu deste passo
+      if(r.parado){ poe('\n[programa parado]\n','py-info'); res.textContent='Você parou o programa.'; return; }
+      if(!r.ok){ errou=true; mostraErro(r.erro,codigo); return; }
+      const antes=errou; errou=false;
+      if(!r.saida) poe('[o programa rodou, mas não mostrou nada na tela: use print]\n','py-info');
+      res.textContent='O programa terminou sem erro. ✓';
+      const novo=metas.map((m,k)=>CONFERE_PY[m[1]]&&CONFERE_PY[m[1]](r,antes)?marca(k):false).some(Boolean);
+      falar('fala-a',novo?'Rodou! Meta cumprida. ⭐':'Rodou sem erro! Agora mude alguma coisa e rode de novo.'); };
+    mostraEx(); res.textContent=exs.length>1?`Exemplo "${exs[0][0]}". Toque em Rodar.`:'Escreva o código e toque em Rodar.';
+    const box=el('div','py'); box.id='py'; box.append(exb,ta,ctl,out,entBox,res); C.appendChild(box);
   }}
 };
 function passo(){
@@ -1793,6 +2718,9 @@ function passo(){
   if(p.t==='info'||p.t==='papel'||p.t==='lab'){
     const h=el('h2','aula-h'); h.append(el('span','aula-ic',p.ic||'📘'),document.createTextNode(' '+p.h)); C.appendChild(h);
     p.txt.forEach(t=>C.appendChild(el('p','aula-p',t)));
+    if(p.cod) C.appendChild(el('pre','cod',p.cod));
+    if(p.blocos) C.appendChild(blocos(p.blocos));
+    if(p.link){ const a=el('a','btn sec link',p.link[0]+' ↗'); a.id='passo-link'; a.href=p.link[1]; a.target='_blank'; a.rel='noopener noreferrer'; C.appendChild(a); }
     if(p.robo){const r=el('div','aula-robo'); r.append(el('b','','No seu robô: '),document.createTextNode(p.robo)); C.appendChild(r);}
     const nav=el('div','aula-nav');
     if(A.i>0&&A.passos[A.i-1].t==='info'){const v=el('button','btn sec','← Voltar'); v.onclick=()=>{A.i--;passo();window.scrollTo(0,0);}; nav.appendChild(v);}
@@ -1812,7 +2740,7 @@ function passo(){
     if(A.i>0&&A.passos[A.i-1].t==='info'){const vb=el('button','btn sec','← Voltar'); vb.onclick=()=>{A.i--;passo();window.scrollTo(0,0);}; nav.appendChild(vb);}
     nav.appendChild(seguir('Fiz, próximo')); C.appendChild(nav);
   }else if(p.t==='q'){
-    C.appendChild(el('h2','aula-h',p.q));
+    C.appendChild(el('h2','aula-h',p.q)); if(p.cod) C.appendChild(el('pre','cod',p.cod));
     const X=el('div','itens'); X.id='opts'; const ex=el('p','aula-expl'); const nav=el('div','aula-nav');
     p.o.forEach((t,k)=>{const b=el('button','item',t); b.onclick=()=>{
       if(A.travada) return; const ok=k===p.a; marcar(p.c,ok,p.q,t,true);
@@ -1988,6 +2916,9 @@ function pintarMaterias(){
     ps.forEach(p=>{const li=el('li');
       li.append(el('b','',`[${p.s}] ${TIPO[p.t]}: `),document.createTextNode(p.h||p.q||''));
       if(p.t==='info'||p.t==='papel'||p.t==='lab'||EXPLORA[p.t]) li.appendChild(el('div','',p.txt.join(' ')));
+      if(p.cod) li.appendChild(el('pre','cod',p.cod)); if(p.blocos) li.appendChild(blocos(p.blocos));
+      if(p.link) li.appendChild(el('div','',`Link: ${p.link[0]}: ${p.link[1]}`));
+      if(p.exemplos) li.appendChild(el('div','','Exemplos: '+p.exemplos.map(x=>x[0]).join(', ')+'.'));
       if(p.metas) li.appendChild(el('div','','Desafios: '+p.metas.map((EXPLORA[p.t]&&EXPLORA[p.t].desafio)||(m=>Array.isArray(m)?m[0]:m)).join(', ')+'.'));
       if(p.t==='q') li.appendChild(el('div','',`Resposta: ${p.o[p.a]}. ${p.e}`));
       if(p.t==='classe') li.appendChild(el('div','',p.itens.map(i=>`${i[0]} = ${p.cats[i[1]]}`).join('; ')));
@@ -2002,7 +2933,7 @@ function pintarMaterias(){
     if(EXTRAS[n]) ['A','B'].forEach(g=>{const ps=passosExtra(+n,g); c.appendChild(lista(`⭐ Missões extras do Grupo ${g}: ${ps.length} passos`,ps));});
     L.appendChild(c);});
   const faltam=TEMAS.map((t,i)=>[i+1,t]).filter(([n])=>!AULAS[n]);
-  if(faltam.length){ const fut=el('div','card'); fut.append(el('h2','',faltam.length>1?`Aulas ${faltam[0][0]} a ${faltam[faltam.length-1][0]}`:`Aula ${faltam[0][0]}`),el('p','','Em preparação: '+faltam.map(([n,t])=>`${n}. ${t}`).join('; ')+'.')); L.appendChild(fut); }
+  if(faltam.length){ const fut=el('div','card'); fut.append(el('h2','',faltam.length>1?`Aulas ${faltam[0][0]} ${faltam.length===2?'e':'a'} ${faltam[faltam.length-1][0]}`:`Aula ${faltam[0][0]}`),el('p','','Em preparação: '+faltam.map(([n,t])=>`${n}. ${t}`).join('; ')+'.')); L.appendChild(fut); }
 }
 function situacao(k,n){
   const a=(k.aulas||{})[n]; if(!a||!a.concluida||!a.total) return 'em andamento';
