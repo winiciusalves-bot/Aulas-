@@ -221,6 +221,33 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 .cor-lin{display:grid;grid-template-columns:104px 1fr 38px;align-items:center;gap:8px;font-size:15px}
 .cor-lin input{width:100%;min-height:32px}
 .cor-num{text-align:right;font-variant-numeric:tabular-nums}
+.cofre-tipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.cofre-t{min-height:46px;border-radius:12px;border:2px solid var(--line);background:#0a1230;color:var(--mut);padding:8px 10px;font-size:14px;text-align:left}
+.cofre-t.on{border-color:var(--gold);background:#2a2410;color:var(--txt)}
+.cofre-n{font-size:22px;font-weight:700;color:var(--gold);margin:2px 0 4px;line-height:1.25}
+.cofre-dig{font-size:13px;color:var(--mut);margin:0 0 10px;word-break:break-all;min-height:16px}
+.cesar-sec{font-size:20px;font-weight:700;letter-spacing:2px;color:var(--gold);margin:4px 0 10px;overflow-wrap:anywhere}
+.cesar-sec.fim{letter-spacing:0;font-size:18px}
+.cesar-tab{font-size:14px;color:var(--mut);margin:0 0 8px}
+.cesar-ok{list-style:none;padding:0;margin:0 0 10px}
+.cesar-ok li{color:var(--ok);margin:3px 0}
+.cesar-ent{width:100%;box-sizing:border-box;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#0a1230;color:var(--txt);padding:8px 12px;font-size:16px}
+#cesar-dec,#cesar-cif{overflow-wrap:anywhere}
+.robo-fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.robo-fases .btn.on{border-color:var(--gold);color:var(--gold)}
+.robo-grade{display:grid;gap:4px;width:100%;max-width:340px;margin:0 auto 12px}
+.robo-grade .rc{aspect-ratio:1;border-radius:8px;background:#0a1230;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.robo-grade .rc.ras{background:#173462}
+.robo-grade .rc.par{background:repeating-linear-gradient(45deg,#5a3a24 0 6px,#3f2716 6px 12px);border-color:#7a5236}
+.robo-grade .rc.bot{background:var(--gold);color:#1a1405;font-weight:800;border-color:var(--gold)}
+.robo-grade .rc.bot.fim{box-shadow:inset 0 0 0 3px var(--ok)}
+.robo-cmds,.robo-ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.robo-cmds .btn,.robo-ctl .btn,.robo-fases .btn{padding:8px 6px;font-size:14px;line-height:1.2;text-align:center}
+.robo-prog{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 10px}
+.robo-prog li{font-size:13px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mut)}
+.robo-prog li.atual{border-color:var(--gold);color:var(--txt)}
+.robo-prog li.erro{border-color:var(--bad);color:var(--bad)}
+.robo-prog li.vazio{border-style:dashed}
 #cor-r{accent-color:#ff5d73}
 #cor-g{accent-color:#3fd18c}
 #cor-b{accent-color:#3d8bff}
@@ -439,7 +466,7 @@ function falar(el,t){$(el).textContent=t;}
 
 /* ---------- Telas ---------- */
 const FUNDOS=[{img:"imagens/nova-12.jpg",c:"Júpiter: NASA/JPL-Caltech/ASU (sonda Juno). Domínio público. commons.wikimedia.org/wiki/File:Jupiter_-_Juno.jpg"},{img:"imagens/nova-11-web.jpg",c:"Marte: NASA/JPL/USGS (mosaico Viking, PIA00407). Domínio público. commons.wikimedia.org/wiki/File:MARS-Viking.jpg"},{img:"imagens/nova-10-web.jpg",c:"Netuno: Andrea Luck, dados NASA/JPL/Voyager-ISS. CC BY 2.0. commons.wikimedia.org/wiki/File:Neptune_-_Nasa%27s_Voyager_2_-_1989_(53506151058).png"},{img:"imagens/nova-02-web.jpg",c:"Ônibus Atlantis na plataforma 39A (STS-125): NASA/Scott Andrews (KSC-2009-3108). Domínio público. commons.wikimedia.org/wiki/File:STS-125_Atlantis_Liftoff_02.jpg"},{img:"imagens/nova-03-web.jpg",c:"Foguete Ares I-X decolando: NASA (KSC-2009-5944). Domínio público. commons.wikimedia.org/wiki/File:Ares_I-X_launch_08.jpg"},{img:"imagens/nova-04-web.jpg",c:"Saturn V na plataforma (Apollo 4): NASA (GPN-2006-000038). Domínio público. commons.wikimedia.org/wiki/File:Apollo_4_liftoff_-_GPN-2006-000038.jpg"},{img:"imagens/nova-05-web.jpg",c:"Decolagem da Apollo 11: NASA, restaurada por Michel Vuijlsteke. Domínio público. commons.wikimedia.org/wiki/File:Apollo_11_Launch2.jpg"},{img:"imagens/nova-08-web.jpg",c:"Ingenuity sobre Marte: NASA/JPL-Caltech (PIA24541). Domínio público. commons.wikimedia.org/wiki/File:NASA%27s_Ingenuity_helicopter_on_April_4,_2021.jpg"},{img:"imagens/nova-09-web.jpg",c:"Primeira imagem colorida de Marte (Perseverance): NASA/JPL-Caltech. Domínio público. commons.wikimedia.org/wiki/File:Perseverance%27s_First_Full-Color_Look_at_Mars.png"},{img:"imagens/nova-07-web.jpg",c:"Braço Canadarm2 na ISS (ISS062-E-055099): NASA. Domínio público. commons.wikimedia.org/wiki/File:Canadarm2_during_Expedition_62_(ISS062-E-055099).jpg"},{img:"imagens/nova-13-web.jpg",c:"A Terra (The Blue Marble): Harrison Schmitt / Apollo 17, NASA (AS17-148-22727). Domínio público. Cópia redimensionada, retocada no Commons. commons.wikimedia.org/wiki/File:The_Blue_Marble,_AS17-148-22727.jpg"},{img:"imagens/nova-14-web.jpg",c:"A Lua (face visível, sonda LRO): NASA/GSFC/Universidade Estadual do Arizona. Domínio público. Original de 1.400 × 1.400 px, conferido. commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg"},{img:"imagens/nova-06-web.jpg",c:"Robô Spot (Boston Dynamics) em trilha na floresta: Jonte (Jonatan Holmgren), trabalho próprio. CC BY-SA 4.0. commons.wikimedia.org/wiki/File:Spot_by_Boston_Dynamics.jpg"},{img:"imagens/nova-15-web.jpg",c:"Saturno visto pela sonda Cassini (6 out 2004): NASA/JPL/Space Science Institute. Domínio público. Cópia redimensionada (8.000 px) do original de 8.888 × 4.544 px. commons.wikimedia.org/wiki/File:Saturn_from_Cassini_Orbiter_(2004-10-06).jpg"}];
-function fundoAula(n){const f=FUNDOS[(n-1)%FUNDOS.length];const v=$('v-aula');v.style.backgroundImage="linear-gradient(180deg,rgba(3,5,13,.78),rgba(3,5,13,.92)),url('"+f.img+"')";let c=$('credito-fundo');if(!c){c=document.createElement('p');c.id='credito-fundo';c.style.cssText='font-size:12px;color:#9fb0d8;margin:16px 0 0;text-align:center';v.appendChild(c);}c.textContent='Foto de fundo: '+f.c;}
+function fundoAula(n){const f=FUNDOS[(n-1)%FUNDOS.length];const v=$('v-aula');v.style.backgroundImage="linear-gradient(180deg,rgba(3,5,13,.78),rgba(3,5,13,.92)),url('"+f.img+"')";let c=$('credito-fundo');if(!c){c=document.createElement('p');c.id='credito-fundo';c.style.cssText='font-size:12px;color:#9fb0d8;margin:16px 0 0;text-align:center;overflow-wrap:anywhere';v.appendChild(c);}c.textContent='Foto de fundo: '+f.c;}
 function tela(v){['v-entrada','v-hangar','v-aula','v-prof'].forEach(x=>{$(x).hidden=(x!==v);});window.scrollTo(0,0);}
 const ABAS=[['modelo','1 Modelo'],['poderes','2 Poderes'],['inventar','3 Inventar'],['missoes','4 Missões']];
 function aba(a){
@@ -577,8 +604,8 @@ function pintarMapa(){
 }
 
 /* ---------- Conteúdo das aulas ----------
-   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto, bits, cor). lab = mão na massa no computador ou no celular.
-   bits e cor = explorar no próprio site (cartões binários e mistura de luzes), sem nota; metas = desafios da lista. onde = como o mapa diz onde a aula é feita.
+   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto, bits, cor, cofre, cesar, robo). lab = mão na massa no computador ou no celular.
+   bits, cor, cofre, cesar e robo = explorar no próprio site, sem nota (veja EXPLORA); metas = desafios da lista. onde = como o mapa diz onde a aula é feita.
    g:'A' ou g:'B' = só aquele grupo. B:{...} = troca campos para o Grupo B.
    c = conceito medido (aparece no painel do professor). */
 const AULAS={
@@ -862,6 +889,114 @@ const AULAS={
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que o roteador faz e o que é um servidor. Dê um exemplo de cada.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que acontece desde o momento em que você digita o nome de um site até a página aparecer. Use as palavras DNS, IP, servidor e pacotes.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+7:{titulo:'Segurança e vida digital',curto:'Segurança',ap:'🛡️ Celular ou computador',onde:'celular ou no computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🛡️',h:'Hoje: segurança e vida digital',txt:['Na aula passada você viu como as mensagens viajam pela internet: do seu aparelho, pelo roteador, até os servidores.','Hoje você vai aprender a se proteger nessa viagem: criar senhas fortes, não cair em golpes e cuidar do que você posta.','No fim da aula você vai ser detetive: vai ler mensagens e descobrir quais são golpes.'],robo:'Um robô ligado na internet também precisa de senha forte. Senão, qualquer pessoa pode mandar nele.',
+  B:{txt:['Na aula 6 você viu IP, DNS, pacotes e o cadeado do HTTPS. Hoje o assunto é o outro lado: quem tenta entrar onde não devia.','Você vai medir a força de uma senha com matemática, conhecer a verificação em duas etapas, a cópia de segurança e a criptografia, e decifrar mensagens com a cifra de César.','No fim, você vai ser detetive de golpes e montar o plano de segurança digital da família.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: o que você acha que é uma senha forte? Escreva do seu jeito. Aqui não existe resposta errada.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: se alguém descobrisse a senha do seu jogo ou do seu e-mail, o que essa pessoa poderia fazer? Escreva do seu jeito.'}},
+ {s:'Início',t:'q',q:'Revisão: a nuvem, onde ficam guardadas as fotos, é...',o:['Computadores de uma empresa, os servidores','Uma nuvem de verdade, no céu','Um pedaço do seu celular'],a:0,e:'A nuvem é o computador de outra pessoa. Por isso a sua conta precisa de uma senha forte.',c:'revisão da aula 6',
+  B:{q:'Revisão: o cadeado ao lado do endereço do site garante que...',o:['A conversa com o site vai criptografada, mas o site ainda pode ser golpe','O site é honesto','Ninguém consegue ver o seu nome'],a:0,e:'O cadeado protege o caminho dos dados. Hoje você vai aprender a desconfiar do outro lado.'}},
+ {s:'Explicação',t:'info',ic:'🔑',h:'Senha forte',txt:['A senha é a chave da sua conta: do jogo, do e-mail, do celular. Quem sabe a senha entra como se fosse você.','Senha forte é comprida e misturada: letras, números e símbolos. Uma frase que só você lembra, como "MeuGatoPulou3Muros!", é forte e fácil de guardar.','Senha fraca é curta ou fácil de adivinhar: 123456, o seu nome, a data do seu aniversário, o nome do cachorro.'],
+  B:{txt:['Uma senha é tão forte quanto o número de tentativas que alguém precisaria fazer para adivinhá-la. Programas de ataque testam senhas muito depressa, começando pelas mais comuns e pelas palavras do dicionário.','Duas coisas aumentam esse número: o tamanho da senha e a variedade de caracteres. Cada caractere a mais multiplica as combinações.','O mais seguro: uma frase-senha comprida, que só você entende, e uma senha diferente para cada conta. Um gerenciador de senhas ajuda a guardar todas.']}},
+ {s:'Explicação',t:'q',q:'Qual destas senhas é a mais forte?',o:['Bolo#Azul7Voa!','123456','joao2015'],a:0,e:'É comprida e mistura letras maiúsculas e minúsculas, números e símbolos. 123456 e nome com ano são as primeiras que um ladrão tenta.',c:'senha forte',
+  B:{q:'Por que "Cachorro2015" é uma senha fraca, mesmo tendo 12 caracteres?',o:['Porque é uma palavra do dicionário com um ano, e os programas de ataque testam isso primeiro','Porque tem letra maiúscula','Porque senha boa tem no máximo 6 caracteres'],a:0,e:'O tamanho ajuda, mas palavra comum com ano está entre os primeiros palpites. Uma frase comprida e inesperada é melhor.'}},
+ {s:'Explicação',t:'cofre',ic:'🔐',h:'O cofre da senha',txt:['Aqui você não digita senha nenhuma. Você só escolhe o tamanho e os tipos de caractere, e o cofre conta quantas senhas diferentes existem.','Arraste a barra do tamanho e ligue os tipos: números, letras minúsculas, letras maiúsculas e símbolos. Veja o número de combinações crescer.','Faça as metas da lista.'],metas:[['1 milhão',6],['1 trilhão',12]],c:'senha forte',
+  B:{txt:['Aqui você não digita senha nenhuma. Você escolhe o tamanho e os tipos de caractere, e o cofre calcula quantas senhas diferentes existem: a quantidade de caracteres possíveis elevada ao tamanho.','Exemplo: só números, com 4 dígitos, dá 10 × 10 × 10 × 10 = 10⁴ = 10.000 senhas. Um programa testa todas num instante.','Descubra o que faz o número crescer mais depressa: aumentar o tamanho ou ligar mais tipos? Faça as metas da lista.'],metas:[['1 trilhão',12],['1 quintilhão',18],['1 nonilhão',30]],cientifico:true}},
+ {s:'Explicação',t:'q',q:'O que deixa uma senha mais forte?',o:['Ser comprida e misturar letras, números e símbolos','Ser o seu nome','Ter só números'],a:0,e:'Cada caractere a mais e cada tipo a mais multiplicam as combinações.',c:'senha forte',
+  B:{q:'Uma senha só de números, com 4 dígitos, tem 10.000 combinações. Quantas tem uma de 5 dígitos?',o:['100.000','50.000','10.005'],a:0,e:'Cada dígito a mais multiplica por 10: 10⁵ = 100.000.'}},
+ {s:'Explicação',g:'A',t:'info',ic:'🤫',h:'Senha é segredo',txt:['Senha não se conta para amigo, nem para o melhor amigo. Só para quem cuida de você, como o pai ou a mãe.','Não escreva a senha num papel colado no computador e não mande a senha por mensagem.','Se alguém descobriu a sua senha, avise um adulto e troque a senha na hora.']},
+ {s:'Explicação',g:'A',t:'q',q:'O seu melhor amigo pediu a senha do seu jogo para ajudar você a passar de fase. O que você faz?',o:['Não conto e peço ajuda a um adulto, se precisar','Conto, porque ele é meu amigo','Escrevo a senha num papel para ele'],a:0,e:'Senha é segredo, até de amigo. Só quem cuida de você pode saber.',c:'senha é segredo'},
+ {s:'Explicação',t:'info',ic:'🎣',h:'Golpe por mensagem',txt:['Golpe é quando alguém mente para pegar o que é seu: a senha, a conta do jogo, dinheiro ou fotos.','Os golpistas mandam mensagens com prêmios que não existem, links esquisitos e pressa: "clique agora!", "só hoje!", "sua conta vai ser apagada!".','Regra de ouro: desconfie de prêmio, de pressa e de pedido de senha ou de código. Não clique e mostre para um adulto.'],
+  B:{txt:['Phishing (soa como fishing, que é pescar em inglês) é o golpe que tenta pescar os seus dados: senha, código, número do cartão. Ele chega por e-mail, SMS, mensagem, jogo ou rede social.','Sinais de golpe: pressa ("sua conta será bloqueada hoje"), prêmio bom demais, endereço com uma letra trocada, erros de português e pedido de senha ou do código que chegou por SMS.','Nenhuma empresa séria pede a sua senha por mensagem. Na dúvida, não clique no link: abra o aplicativo ou digite você mesmo o endereço oficial.']}},
+ {s:'Explicação',t:'q',q:'Chegou uma mensagem: "Você ganhou 10.000 moedas no jogo! Clique no link e digite a sua senha." O que você faz?',o:['Não clico e mostro para um adulto','Clico rápido antes que acabe','Mando a mensagem para todos os amigos'],a:0,e:'Prêmio, pressa e pedido de senha juntos: é golpe. Não clique e mostre para um adulto.',c:'golpe por mensagem',
+  B:{q:'Chegou um SMS: "Seu código é 482913. Não compartilhe." Logo depois, alguém no chat do jogo pede esse código "para confirmar o seu prêmio". O que está acontecendo?',o:['É golpe: com o código, a pessoa entra na sua conta','É normal, o jogo sempre pede','O código serve só para o prêmio'],a:0,e:'O código é a segunda chave da sua conta. Quem pede o código está tentando entrar no seu lugar.'}},
+ {s:'Explicação',g:'B',t:'q',q:'O site oficial da loja é lojadojogo.com.br. Qual destes endereços é golpe?',o:['lojad0jogo.com.br','lojadojogo.com.br','www.lojadojogo.com.br'],a:0,e:'Trocar a letra o pelo número 0 é um truque comum. Leia o endereço com calma, letra por letra.',c:'golpe por mensagem'},
+ {s:'Explicação',t:'info',ic:'🪪',h:'Dados pessoais',txt:['Dados pessoais são as informações que mostram quem você é e onde encontrar você: nome completo, endereço, escola, telefone e fotos com o uniforme.','Na internet, esses dados ficam só com a família. Nada de contar para quem você não conhece de verdade, mesmo que a pessoa pareça legal.','Se alguém que você só conhece pela internet pedir foto, endereço ou para encontrar você, pare a conversa e chame um adulto.'],
+  B:{txt:['Dados pessoais são as informações que identificam você ou ajudam a achar você: nome completo, endereço, escola, telefone, CPF, fotos e a localização do celular.','No Brasil, a Lei Geral de Proteção de Dados (LGPD) diz que os dados de crianças devem ser usados no melhor interesse delas e que, em regra, é preciso a autorização de um dos pais ou do responsável.','Mesmo com a lei, o melhor cuidado é o seu: poste pouco, deixe o perfil fechado e desligue a localização nas fotos e nos aplicativos que não precisam dela.']}},
+ {s:'Explicação',t:'q',q:'Um amigo do jogo, que você nunca viu pessoalmente, pergunta em que escola você estuda. O que você faz?',o:['Não conto e aviso um adulto','Conto, porque ele joga comigo','Mando uma foto com o uniforme'],a:0,e:'Escola, endereço e fotos com uniforme ajudam a achar você. Isso fica só com a família.',c:'dados pessoais',
+  B:{q:'Qual destas informações é mais arriscado postar numa rede social aberta?',o:['"Saindo de casa agora", com a localização','O desenho que você fez','O nome do seu jogo favorito'],a:0,e:'Contar onde você está, e que a casa ficou vazia, é dar informação demais para quem você não conhece.'}},
+ {s:'Explicação',t:'info',ic:'👣',h:'Pegada digital',txt:['Tudo o que você posta deixa uma pegada na internet: fotos, comentários e vídeos. Muita gente pode ver, copiar e guardar.','Mesmo se você apagar, alguém já pode ter tirado um print. Por isso, pense antes de postar.','Pergunta mágica antes de postar: "eu mostraria isto para a minha avó e para a minha professora?" Se a resposta for não, não posta.'],
+  B:{txt:['Pegada digital é o rastro de tudo o que você faz na internet: o que posta, curte, comenta e pesquisa, e os aplicativos que usa.','O que é postado pode ser copiado, encaminhado e guardado em servidores. Apagar do seu perfil não apaga as cópias nem os prints.','No futuro, uma escola ou um emprego pode pesquisar o seu nome. A pegada que você deixa hoje conta a sua história amanhã.']}},
+ {s:'Explicação',t:'q',q:'Você postou uma foto e depois apagou. Ela sumiu da internet para sempre?',o:['Não, alguém pode ter copiado ou tirado um print','Sim, sumiu de todo lugar','Só se o celular desligar'],a:0,e:'O que vai para a internet pode ser copiado. Pense antes de postar.',c:'pegada digital',
+  B:{q:'Você apagou um comentário de que se arrependeu. O que ainda pode existir?',o:['Prints e cópias que outras pessoas fizeram','Nada, apagar resolve tudo','Só os comentários de outras pessoas'],a:0,e:'Apagar tira do seu perfil, mas não das cópias. Por isso o cuidado vem antes de postar.'}},
+ {s:'Explicação',g:'B',t:'info',ic:'💬',h:'Ciberbullying',txt:['Ciberbullying é o bullying pela internet: humilhar, ameaçar, espalhar mentira, fazer montagem com a foto de alguém ou excluir alguém de propósito, de novo e de novo, no chat, no jogo ou na rede social.','No Brasil existe uma lei de combate ao bullying desde 2015. Desde 2024, o Código Penal também tem um artigo sobre intimidação sistemática, com pena maior quando ela acontece pela internet.','Quem repassa a humilhação também participa. O certo é não repassar, apoiar quem foi atacado e contar para um adulto.']},
+ {s:'Explicação',g:'B',t:'q',q:'No grupo da turma, alguém posta uma montagem para zoar um colega, e todo mundo ri. O que você faz?',o:['Não repasso, apoio o colega e conto para um adulto','Repasso, porque todo mundo já viu','Faço outra montagem para ficar mais engraçado'],a:0,e:'Repassar também machuca. Não compartilhe, apoie quem foi atacado e chame um adulto.',c:'ciberbullying'},
+ {s:'Explicação',t:'info',ic:'🆘',h:'Pedir ajuda',txt:['Se alguma coisa na internet deixar você com medo, triste ou com vergonha, conte para um adulto de confiança: o pai, a mãe, quem cuida de você ou a professora.','Contar não é motivo de vergonha. Quem errou foi quem mandou a coisa ruim.','Não responda, tire um print e bloqueie quem incomoda. Se alguém pedir para você guardar segredo dos seus pais, isso já é sinal de perigo: conte.'],
+  B:{txt:['Quando algo der errado, a ordem é: não responder, guardar as provas com prints, bloquear e denunciar na própria plataforma, e contar para um adulto de confiança.','Pedido de segredo, ameaça ("se você contar, eu posto a sua foto") e chantagem são sinais de perigo. Nesses casos, um adulto precisa saber na hora.','Pedir ajuda é atitude de quem é esperto, não de quem é fraco. Os adultos podem acionar a escola, a plataforma e, se for preciso, a polícia.']}},
+ {s:'Explicação',t:'q',q:'Alguém num jogo mandou uma mensagem que deixou você com medo e disse: "não conta para ninguém". O que você faz?',o:['Conto para um adulto de confiança','Guardo segredo','Respondo com outra ameaça'],a:0,e:'Pedido de segredo é sinal de perigo. Conte para um adulto: você não fez nada de errado.',c:'pedir ajuda',
+  B:{q:'Alguém ameaça postar uma foto sua se você não mandar outra. Qual é a ordem certa?',o:['Não responder, guardar prints, bloquear, denunciar e contar para um adulto','Mandar a foto para a ameaça parar','Apagar tudo e não contar para ninguém'],a:0,e:'Chantagem não para quando a gente obedece. Guarde as provas e chame um adulto na hora.'}},
+ {s:'Explicação',g:'B',t:'info',ic:'📲',h:'Verificação em duas etapas',txt:['Na verificação em duas etapas, para entrar na conta não basta a senha: também é preciso um código que chega no celular ou que aparece num aplicativo autenticador.','Assim, mesmo que alguém descubra a sua senha, não consegue entrar sem a segunda chave. É como uma porta com duas fechaduras.','Por isso o código que chega por SMS é segredo, igual à senha. Quem pede esse código quer abrir a sua segunda fechadura.']},
+ {s:'Explicação',g:'B',t:'q',q:'Um golpista descobriu a senha do seu e-mail, mas a conta tem verificação em duas etapas. O que acontece?',o:['Ele não entra sem o código que chega no seu celular','Ele entra normalmente','A conta é apagada'],a:0,e:'A segunda etapa é uma segunda fechadura. Só a senha não basta.',c:'verificação em duas etapas'},
+ {s:'Explicação',g:'B',t:'info',ic:'💾',h:'Cópia de segurança (backup)',txt:['Celular quebra, computador estraga, arquivo é apagado sem querer, e existem vírus que trancam os arquivos e pedem dinheiro para liberar. A defesa é ter cópia de segurança, o backup.','Uma regra muito usada é a 3-2-1: 3 cópias dos arquivos importantes, em 2 tipos de armazenamento diferentes (por exemplo, o SSD do computador e um HD externo), e 1 cópia fora de casa, como na nuvem.','Backup só serve se for feito antes do problema. Por isso, o melhor é deixar automático.']},
+ {s:'Explicação',g:'B',t:'q',q:'Pela regra 3-2-1, qual destes planos protege melhor as fotos da família?',o:['Fotos no computador, uma cópia num HD externo e outra na nuvem','Fotos só no celular','Duas cópias no mesmo HD'],a:0,e:'3 cópias, em 2 tipos de armazenamento, com 1 fora de casa: se um falhar, os outros salvam.',c:'cópia de segurança'},
+ {s:'Explicação',g:'B',t:'info',ic:'🏛️',h:'Criptografia: a cifra de César',txt:['Criptografar é embaralhar uma mensagem com uma regra e uma chave, para só quem tem a chave conseguir ler.','Uma das cifras mais famosas leva o nome de Júlio César, o general romano: cada letra anda algumas casas no alfabeto. Com a chave 3, A vira D, B vira E, e CASA vira FDVD.','A cifra de César é fácil de quebrar, porque só existem 25 chaves para testar. O HTTPS usa cifras modernas, com tantas chaves possíveis que testar todas levaria tempo demais para qualquer computador.']},
+ {s:'Explicação',g:'B',t:'cesar',ic:'🏛️',h:'Decifre as mensagens',txt:['Cada mensagem secreta foi escrita com uma chave diferente. Mova a barra da chave até a mensagem fazer sentido.','Depois escreva uma frase sua e veja como ela fica cifrada. Mostre ao professor e desafie alguém a decifrar.'],metas:[['FDVD',3,'CASA'],['YVIV',7,'ROBO'],['COXRK PYBDO',10,'SENHA FORTE']],c:'criptografia'},
+ {s:'Explicação',g:'B',t:'q',q:'Com a cifra de César e a chave 1, como fica a palavra GATO?',o:['HBUP','FZSN','GATO1'],a:0,e:'Cada letra anda 1 casa: G vira H, A vira B, T vira U e O vira P.',c:'criptografia'},
+ {s:'Prática',t:'lab',ic:'🧪',h:'Mão na massa: a segurança do seu aparelho',txt:['Com o professor, pegue o celular ou o computador da casa.','Veja se ele tem bloqueio de tela: senha, PIN, desenho ou digital. Ele pede alguma coisa para abrir?','Procure nas configurações onde se troca a senha. Não digite nem fale nenhuma senha: só mostre onde fica.','No celular, veja quais aplicativos podem usar a localização. Pergunte ao professor se algum deles não precisa.','Conte ao professor uma coisa que vocês vão mudar para deixar o aparelho mais seguro.'],
+  B:{h:'Mão na massa: auditoria de segurança',txt:['1. No celular ou no computador, com o professor, confira o bloqueio de tela e se o sistema está atualizado (procure por "Atualização" nas configurações).','2. Abra as configurações de privacidade e veja as permissões: quais aplicativos usam a câmera, o microfone e a localização? Algum deles não precisa?','3. Numa conta da família, com o professor, procure onde se liga a verificação em duas etapas. Não mude nada sem o professor e não digite senhas.','4. Descubra se o celular faz cópia de segurança das fotos, e para onde.','Mostre ao professor uma lista com o que está bom e o que pode melhorar.']}},
+ {s:'Prática',g:'A',t:'classe',h:'Pode ou não pode?',txt:'Toque em uma atitude e depois na caixa certa. Diga o porquê antes de tocar.',cats:{p:'Pode',n:'Não pode',a:'Só com um adulto'},c:'pode ou não pode',
+  itens:[['criar uma senha comprida','p'],['contar a senha para um amigo','n'],['clicar no link de um prêmio','n'],['mandar o endereço de casa no chat','n'],['postar uma foto sua','a'],['contar para um adulto que pediram segredo','p'],['baixar um aplicativo novo','a'],['bloquear quem xinga você','p']]},
+ {s:'Prática',g:'B',t:'classe',h:'Protege, arrisca ou é golpe?',txt:'Toque em uma situação e depois na caixa certa. Justifique antes de tocar: a justificativa vale mais que o acerto.',cats:{s:'Protege você',r:'Arrisca os seus dados',g:'É golpe'},c:'protege, arrisca ou é golpe',
+  itens:[['ligar a verificação em duas etapas','s'],['usar a mesma senha em tudo','r'],['alguém pedindo o código que chegou por SMS','g'],['ter cópia num HD externo e na nuvem','s'],['postar "saindo de casa agora" com a localização','r'],['e-mail "do banco" pedindo a senha por um link','g'],['usar um gerenciador de senhas','s'],['aceitar pedido de amizade de desconhecido','r'],['anúncio de celular por R$ 1, pagando só o frete','g'],['atualizar o sistema do celular','s'],['deixar a conta aberta no computador da escola','r'],['perfil falso de loja pedindo Pix adiantado','g'],['conferir o endereço do site antes de digitar a senha','s']]},
+ {s:'Prática',g:'A',t:'q',q:'Qual destes é sinal de golpe?',o:['Mensagem com pressa, prêmio e pedido de senha','Mensagem da professora com o dever de casa','Foto no grupo da família'],a:0,e:'Pressa, prêmio e pedido de senha: os três sinais do golpe.',c:'golpe por mensagem'},
+ {s:'Desafio',t:'papel',ic:'🕵️',h:'Desafio no papel: detetive de golpes',txt:['Leia as três mensagens e decida, para cada uma: é golpe ou não é?','Mensagem 1: "PARABÉNS!!! Você ganhou um celular. Clique aqui em 10 minutos." Mensagem 2: "Oi, é a vovó. Domingo tem bolo aqui em casa." Mensagem 3: "Sou da equipe do jogo. Me passa a sua senha que eu dou moedas grátis."','Escreva as pistas de golpe que você achou em cada uma: pressa, prêmio, pedido de senha. Depois desenhe um cartaz com 3 regras para não cair em golpe e mostre ao professor.'],
+  B:{h:'Desafio no papel: detetive de golpes',txt:['Leia as três mensagens e decida, para cada uma: é golpe, é arriscada ou é segura? Escreva as pistas que você achou.','Mensagem 1: "Sua conta do jogo será bloqueada hoje. Confirme os seus dados em confirma-conta-jog0.net." Mensagem 2: "Mãe, troquei de número. Me manda um Pix urgente, depois eu explico." Mensagem 3: "Seu pedido foi enviado. Acompanhe pelo aplicativo da loja."','Na mensagem 2, escreva como a mãe pode confirmar se é mesmo o filho sem cair no golpe. Depois crie um passo a passo, em 4 passos, para "recebi uma mensagem estranha: o que eu faço?" e apresente ao professor.']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras como é uma senha forte e o que você faz se receber uma mensagem estranha.',c:'explicação final',min:20,
+  B:{q:'Monte o plano de segurança digital da sua família em 4 regras. Use as palavras senha, golpe, duas etapas e backup, e explique por que cada regra é importante.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+8:{titulo:'Lógica 1: algoritmo e sequência',curto:'Lógica 1',ap:'📝 Papel e um pouco de tela',onde:'papel, com um pouco de tela',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🧩',h:'Hoje: algoritmos',txt:['Até agora você conheceu o computador por fora e por dentro, os dados, a internet e a segurança. Hoje começa a parte de dar ordens para ele.','O computador não pensa sozinho: ele segue instruções, uma depois da outra, exatamente como estão escritas.','Hoje a aula é quase toda no papel e com o corpo. Na tela, você vai programar um robô. No fim, vai escrever instruções para o professor seguir.'],robo:'O seu robô só faz o que está no programa dele. Se faltar um passo, ele não adivinha.',
+  B:{txt:['Hoje começa a lógica de programação. Antes de escrever código, é preciso aprender a pensar como o computador: em passos exatos e em ordem.','Você vai ver o que é algoritmo, por que a ordem e a precisão importam, os tipos de erro (os bugs), por que um algoritmo pode ser mais rápido que outro e o fluxograma.','Na tela, você vai programar um robô com o menor número de comandos. No fim, vai escrever um algoritmo que o professor vai seguir ao pé da letra.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: como você ensinaria um robô a escovar os dentes? Escreva os passos do seu jeito.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: escreva os passos para fazer um sanduíche, como se fosse para um robô que nunca viu um sanduíche.'}},
+ {s:'Início',t:'q',q:'Revisão: chegou uma mensagem dizendo que você ganhou um prêmio e pedindo a sua senha. Isso é...',o:['Golpe','Um presente de verdade','Um recado da escola'],a:0,e:'Prêmio com pedido de senha é golpe. Senha não se conta para ninguém.',c:'revisão da aula 7',
+  B:{q:'Revisão: para que serve a verificação em duas etapas?',o:['Para a conta pedir um código além da senha','Para a senha ficar mais curta','Para a internet ficar mais rápida'],a:0,e:'Mesmo com a senha, sem o código ninguém entra.'}},
+ {s:'Explicação',t:'info',ic:'📜',h:'O que é um algoritmo',txt:['Algoritmo é uma lista de passos, em ordem, para fazer alguma coisa. Uma receita de bolo é um algoritmo.','Escovar os dentes também: pegar a escova, colocar a pasta, escovar, enxaguar a boca e lavar a escova.','O computador segue algoritmos o tempo todo. Um programa é um algoritmo escrito numa língua que o computador entende.'],
+  B:{txt:['Algoritmo é uma sequência finita de passos bem definidos para resolver um problema ou fazer uma tarefa. Ele tem começo, passos e fim.','Receita, manual de montagem e o caminho que o GPS manda seguir são algoritmos. O programa é o algoritmo escrito numa linguagem de programação, como Scratch ou Python.','A palavra vem do nome do matemático persa al-Khwarizmi, que viveu há mais de mil anos e escreveu sobre como fazer contas passo a passo.']}},
+ {s:'Explicação',t:'q',q:'O que é um algoritmo?',o:['Uma lista de passos, em ordem, para fazer alguma coisa','Uma peça do computador','Um tipo de vírus'],a:0,e:'Algoritmo é passo a passo. A receita de bolo é um exemplo.',c:'algoritmo',
+  B:{q:'Qual destes NÃO é um algoritmo?',o:['Uma foto da praia','A receita de um bolo','O passo a passo para montar um brinquedo'],a:0,e:'Foto não tem passos para seguir. Receita e manual são sequências de passos.'}},
+ {s:'Explicação',t:'info',ic:'🔢',h:'A ordem importa',txt:['No algoritmo, a ordem dos passos faz diferença. Calçar o tênis e depois a meia não dá certo!','Para tomar banho: tirar a roupa, entrar no chuveiro, se ensaboar, enxaguar e se secar. Se trocar a ordem, vira bagunça.','O computador faz os passos exatamente na ordem em que estão escritos.'],
+  B:{txt:['O computador executa as instruções em sequência, de cima para baixo. Trocar a ordem pode mudar o resultado ou dar erro.','Na matemática também: somar 2 e depois multiplicar por 3 é diferente de multiplicar por 3 e depois somar 2. Começando no 5: (5 + 2) × 3 = 21, mas 5 × 3 + 2 = 17.','Na programação é igual: salvar o arquivo antes de escrever o texto guarda um arquivo vazio.']}},
+ {s:'Explicação',t:'q',q:'Qual é a ordem certa para escovar os dentes?',o:['Pegar a escova, pôr a pasta, escovar, enxaguar','Escovar, pegar a escova, pôr a pasta, enxaguar','Enxaguar, escovar, pôr a pasta, pegar a escova'],a:0,e:'Primeiro pegar a escova, depois a pasta, depois escovar e por fim enxaguar. A ordem importa.',c:'ordem importa',
+  B:{q:'Começando com o número 4, faça: multiplique por 2 e depois some 3. Qual é o resultado?',o:['11','14','24'],a:0,e:'4 × 2 = 8 e 8 + 3 = 11. Se somasse antes, daria (4 + 3) × 2 = 14. A ordem muda o resultado.'}},
+ {s:'Explicação',t:'info',ic:'🎯',h:'Instrução precisa',txt:['O computador não adivinha o que você quis dizer. A instrução precisa ser clara, sem dar dúvida.','"Pegue aquilo ali" dá dúvida: aquilo o quê? Ali onde? "Pegue o lápis azul que está em cima da mesa" é preciso.','Quando a instrução dá dúvida, o computador para ou faz uma coisa diferente do que você queria.'],
+  B:{txt:['Instrução ambígua é a que pode ser entendida de mais de um jeito. "Ande um pouco" não diz quanto; "ande 3 passos" diz.','Os computadores não aceitam ambiguidade. Por isso as linguagens de programação têm regras rígidas: cada comando faz uma coisa só, sempre do mesmo jeito.','Um bom teste: entregue as suas instruções para outra pessoa seguir ao pé da letra. Se ela fizer diferente do que você queria, a instrução não estava precisa.']}},
+ {s:'Explicação',t:'q',q:'Qual instrução é mais precisa para um robô?',o:['Ande 3 passos para a frente','Ande um pouco','Vá para lá'],a:0,e:'"3 passos para a frente" diz quanto e para onde. "Um pouco" e "lá" dão dúvida.',c:'instrução precisa',
+  B:{q:'Qual destas instruções é ambígua?',o:['Coloque bastante açúcar','Coloque 2 colheres de açúcar','Coloque 200 gramas de açúcar'],a:0,e:'"Bastante" depende de quem lê. Quantidade exata não dá dúvida.'}},
+ {s:'Explicação',t:'info',ic:'🤖',h:'Os comandos do robô',txt:['O robô da tela entende só 3 comandos: ANDE 1, que anda uma casa para a frente, para onde a seta aponta; VIRE À ESQUERDA; e VIRE À DIREITA.','Virar não sai do lugar: o robô só gira e fica olhando para outro lado.','Para programar, você toca nos comandos na ordem certa e depois em Rodar. Se o robô bater na parede ou parar no lugar errado, ache o erro e conserte.'],robo:'Robôs de verdade também recebem comandos assim: andar, girar, parar. Só que, em vez de botões, é o programa que manda nos motores.',
+  B:{txt:['O robô entende 3 comandos: ANDE 1 (uma casa para a frente, na direção da seta), VIRE À ESQUERDA e VIRE À DIREITA. Virar gira o robô sem sair da casa.','Atenção: a esquerda e a direita são as do robô, não as suas. Se ele está virado para baixo, a direita dele fica do lado esquerdo da tela.','Monte o programa inteiro, toque em Rodar e veja o robô fazer um comando por vez. Desafio: chegar com o menor número de comandos.']}},
+ {s:'Explicação',t:'q',q:'O robô está olhando para cima. Você manda VIRE À DIREITA. Para onde ele fica olhando?',o:['Para a direita','Para baixo','Para cima, porque ele andou'],a:0,e:'Virar só gira o robô. Olhando para cima, quando vira à direita, ele fica olhando para a direita.',c:'comandos do robô',
+  B:{q:'O robô está olhando para baixo. Você manda VIRE À DIREITA. Para onde ele fica olhando, na tela?',o:['Para a esquerda da tela','Para a direita da tela','Para cima'],a:0,e:'A direita é a do robô. Virado para baixo, a direita dele aponta para a esquerda da tela.'}},
+ {s:'Prática',t:'robo',ic:'🤖',h:'Programe o robô',txt:['Toque nos comandos para montar o programa e depois em Rodar. O robô faz um comando por vez.','Leve o robô até a estrela ⭐ nas 3 fases. Se ele bater, ache o erro, apague e tente de novo.'],
+  fases:[{n:5,ini:[4,2,0],fim:[1,2],paredes:[]},{n:5,ini:[4,0,0],fim:[2,3],paredes:[]},{n:5,ini:[4,0,0],fim:[0,2],paredes:[[2,0],[2,1]]}],
+  metas:[['Chegue à estrela na fase 1',0],['Chegue à estrela na fase 2',1],['Chegue à estrela na fase 3',2]],c:'comandos do robô',
+  B:{txt:['Monte o programa com os comandos e toque em Rodar. O robô executa um comando por vez, na ordem.','Vença as 3 fases. Na fase 3, o desafio é o menor programa possível: 17 comandos. Repare como o programa fica comprido: na próxima aula você vai aprender a repetir comandos.'],
+   fases:[{n:6,ini:[5,0,0],fim:[2,3],paredes:[]},{n:6,ini:[5,0,1],fim:[0,5],paredes:[[5,2],[4,2],[3,2],[3,3],[3,4],[1,1],[1,2],[1,3],[1,5]]},{n:6,ini:[5,0,0],fim:[0,5],paredes:[[3,0],[3,1],[3,2],[1,3],[1,4],[1,5]]}],
+   metas:[['Chegue à estrela na fase 1',0],['Chegue à estrela na fase 2',1],['Chegue à estrela na fase 3',2],['Vença a fase 3 com só 17 comandos',2,17]]}},
+ {s:'Explicação',t:'info',ic:'🐞',h:'Achar o erro: o bug',txt:['Quando o programa não faz o que a gente queria, ele tem um erro. Os programadores chamam o erro de bug, que quer dizer inseto em inglês.','Achar e consertar o erro se chama depurar. Todo programador erra; o bom programador testa e conserta.','Dica: siga o programa com o dedo, um passo por vez, e veja em que passo o robô saiu do caminho.'],
+  B:{txt:['Erro de programa é chamado de bug, inseto em inglês. Em 1947, a equipe de um computador nos Estados Unidos achou uma mariposa presa dentro da máquina e colou o inseto no caderno de registro com a frase "primeiro caso real de bug encontrado". A palavra bug já era usada para defeitos, mas a história ficou famosa.','Depurar (em inglês, debug) é achar e consertar o erro. O método: rodar, comparar o que aconteceu com o que devia acontecer e achar o primeiro passo que deu errado.','Os erros mais comuns em algoritmos são três: passo fora de ordem, passo faltando e instrução ambígua.']}},
+ {s:'Explicação',t:'q',q:'O robô olha para cima e precisa subir 2 casas. O programa é: ANDE 1, VIRE À DIREITA, ANDE 1. Qual é o erro?',o:['O VIRE À DIREITA está sobrando: era só ANDE 1, ANDE 1','Falta um VIRE À ESQUERDA no fim','Não tem erro'],a:0,e:'Para subir 2 casas olhando para cima, basta ANDE 1 duas vezes. O VIRE À DIREITA desviou o robô.',c:'achar o erro',
+  B:{q:'O robô olha para a direita e deve chegar 2 casas acima. O programa é: VIRE À DIREITA, ANDE 1, ANDE 1. Qual é o erro?',o:['Era VIRE À ESQUERDA: virando à direita, ele fica olhando para baixo','Falta um ANDE 1','Não tem erro'],a:0,e:'Olhando para a direita, ele precisa virar à esquerda para olhar para cima. Com VIRE À DIREITA, ele desce.'}},
+ {s:'Explicação',g:'A',t:'q',q:'Quando o programa dá errado, o que o programador faz?',o:['Procura o erro, conserta e testa de novo','Desiste','Joga o computador fora'],a:0,e:'Errar faz parte. Achar e consertar o erro se chama depurar.',c:'achar o erro'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔍',h:'Um algoritmo pode ser melhor que outro',txt:['Jogo: alguém pensa num número de 1 a 100, e você tenta adivinhar. A pessoa só responde "é maior", "é menor" ou "acertou".','Algoritmo 1: chutar 1, 2, 3, 4... Pode levar até 100 chutes. Algoritmo 2: chutar sempre o meio do que sobrou. Começa com 50; se for maior, tenta 75; se for menor, 25. Cada chute errado corta as possibilidades pela metade.','Com o algoritmo do meio, 7 chutes bastam para qualquer número de 1 a 100, e 10 chutes para qualquer número de 1 a 1.000. Esse algoritmo se chama busca binária.']},
+ {s:'Explicação',g:'B',t:'q',q:'Usando a busca binária, quantos chutes bastam, no máximo, para achar um número de 1 a 1.000?',o:['10','500','1.000'],a:0,e:'Cada chute errado corta pela metade o que sobrou: no máximo 500, 250, 125, 62, 31, 15, 7, 3 e 1. O 10º chute acerta.',c:'algoritmos diferentes'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔷',h:'Fluxograma: o algoritmo em desenho',txt:['Fluxograma é o desenho de um algoritmo. Cada forma tem um significado: o oval marca o início e o fim, o retângulo é uma ação e o losango é uma pergunta, com setas para "sim" e "não".','As setas mostram a ordem. Assim dá para ver o algoritmo inteiro de uma vez e achar erros antes de programar.','Exemplo: Início → Pegue a escova → Tem pasta na escova? Se não, ponha a pasta → Escove → Fim. Na próxima aula você vai usar muitas perguntas assim: são as decisões.']},
+ {s:'Explicação',g:'B',t:'q',q:'No fluxograma, que forma se usa para uma pergunta, como "Está chovendo?"',o:['Losango','Oval','Retângulo'],a:0,e:'O losango é a decisão: dele saem duas setas, sim e não.',c:'fluxograma'},
+ {s:'Prática',t:'papel',ic:'🚶',h:'Robô humano',txt:['Agora o professor vira robô! Ele só obedece a 3 comandos: ANDE 1 PASSO, VIRE À ESQUERDA e VIRE À DIREITA.','Escolha um lugar da casa, como a porta ou a mesa. Escreva no papel o programa para levar o professor até lá, um comando por linha.','Leia o programa em voz alta. O professor vai seguir ao pé da letra, mesmo que dê errado! Se der errado, ache o erro, conserte e tente de novo.'],
+  B:{txt:['O professor vira robô e só obedece a 4 comandos: ANDE N PASSOS, VIRE À ESQUERDA, VIRE À DIREITA e PEGUE.','Escolha um objeto da casa. Escreva o programa para o professor ir até ele, pegar o objeto e voltar ao ponto de partida.','O professor segue ao pé da letra. Conte quantas vezes você precisou depurar. Depois tente escrever um programa mais curto para o mesmo caminho.']}},
+ {s:'Prática',g:'A',t:'classe',h:'Precisa ou dá dúvida?',txt:'Toque em uma instrução e depois na caixa certa. Diga o porquê antes de tocar.',cats:{p:'Precisa',d:'Dá dúvida'},c:'precisa ou dá dúvida',
+  itens:[['ande 3 passos para a frente','p'],['ande um pouco','d'],['pegue o lápis azul da mesa','p'],['pegue aquilo ali','d'],['vire à direita','p'],['vá para lá','d'],['bata palmas 2 vezes','p'],['coloque bastante água','d']]},
+ {s:'Prática',g:'B',t:'classe',h:'Que tipo de erro?',txt:'Cada item é um algoritmo com bug. Toque em um item e depois no tipo de erro. Justifique antes de tocar.',cats:{o:'Passo fora de ordem',f:'Passo faltando',a:'Instrução ambígua'},c:'tipos de erro',
+  itens:[['calçar o tênis e depois a meia','o'],['coloque sal a gosto','a'],['fazer o bolo sem ligar o forno','f'],['ande até perto da porta','a'],['enxaguar a boca e só depois escovar','o'],['mandar a mensagem sem escolher para quem','f'],['espere um pouquinho','a'],['salvar o arquivo antes de escrever o texto','o'],['encher o copo sem abrir a torneira','f'],['vire para o lado','a'],['secar o cabelo antes de lavar','o'],['entrar no jogo sem digitar a senha','f'],['pinte com uma cor bonita','a']]},
+ {s:'Prática',g:'A',t:'q',q:'Para chegar a uma casa à direita, o robô que olha para cima precisa de...',o:['VIRE À DIREITA e ANDE 1','ANDE 1 e VIRE À DIREITA','Só ANDE 1'],a:0,e:'Primeiro virar para olhar para a direita, depois andar. A ordem importa.',c:'ordem importa'},
+ {s:'Prática',g:'B',t:'q',q:'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 2 casas acima e 1 casa à direita?',o:['4','3','5'],a:0,e:'ANDE 1, ANDE 1, VIRE À DIREITA, ANDE 1: 4 comandos. São 3 casas para andar e pelo menos 1 virada.',c:'comandos do robô'},
+ {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: o caminho do robô',txt:['Numa folha, desenhe uma grade de 5 por 5 quadradinhos. Marque o robô num canto, olhando para cima, uma estrela em outro lugar e 2 paredes no meio do caminho.','Escreva o programa com setas: ↑ para ANDE 1, ↰ para VIRE À ESQUERDA e ↱ para VIRE À DIREITA.','Troque a folha com o professor: ele segue o seu programa com o dedo. Chegou à estrela? Se não, ache o bug e conserte.'],
+  B:{h:'Desafio no papel: algoritmo e fluxograma',txt:['Escolha uma tarefa do dia a dia: preparar um achocolatado, arrumar a mochila ou atravessar a rua.','Escreva o algoritmo com passos numerados e precisos, sem nenhuma instrução ambígua. Depois desenhe o fluxograma, com pelo menos uma pergunta num losango.','O professor vai seguir o seu algoritmo ao pé da letra. Cada bug que ele achar, você conserta. Anote quantos bugs foram achados e consertados.']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que é um algoritmo e por que a ordem dos passos importa. Dê um exemplo.',c:'explicação final',min:20,
+  B:{q:'Explique com as suas palavras o que é um algoritmo, dê um exemplo de bug que você achou hoje e diga como consertou. Use as palavras sequência, instrução precisa e depurar.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]}
 };
 
@@ -1082,7 +1217,83 @@ const ALT_Q={
 'O roteador da casa foi desligado. O que acontece com o Wi-Fi?':[
  {q:'O vídeo parou de carregar e o roteador está com todas as luzes apagadas. O que pode ser?',o:['O roteador desligou, e a casa ficou sem internet','A tela do celular quebrou','O vídeo acabou'],a:0,e:'Sem o roteador não tem Wi-Fi nem internet. Peça a um adulto para conferir se ele está ligado na tomada.'}],
 'Você digita o nome de um site e aperta Enter. Qual é a ordem certa?':[
- {q:'Qual destes passos acontece PRIMEIRO quando você digita o nome de um site?',o:['O DNS troca o nome pelo endereço IP','O servidor manda os pacotes da página','A página aparece na tela'],a:0,e:'Sem o endereço IP, o navegador não sabe para onde mandar o pedido. Por isso o DNS vem primeiro.'}]
+ {q:'Qual destes passos acontece PRIMEIRO quando você digita o nome de um site?',o:['O DNS troca o nome pelo endereço IP','O servidor manda os pacotes da página','A página aparece na tela'],a:0,e:'Sem o endereço IP, o navegador não sabe para onde mandar o pedido. Por isso o DNS vem primeiro.'}],
+'Revisão: a nuvem, onde ficam guardadas as fotos, é...':[
+ {q:'Revisão: quem faz o Wi-Fi da casa e entrega as mensagens que chegam da internet?',o:['O roteador','A televisão','O mouse'],a:0,e:'O roteador é o carteiro da casa. Hoje você vai ver como proteger o que passa por ele.'}],
+'Revisão: o cadeado ao lado do endereço do site garante que...':[
+ {q:'Revisão: o que o DNS faz?',o:['Troca o nome do site pelo endereço IP','Guarda as senhas','Deixa a internet mais rápida'],a:0,e:'O DNS é a agenda da internet. Um golpe pode imitar o nome de um site, por isso confira o endereço.'}],
+'Qual destas senhas é a mais forte?':[
+ {q:'Qual destas senhas é a mais fraca?',o:['maria2016','Peixe!Voa#No7Mar','Lua-Pipoca-Trem-42'],a:0,e:'Nome com ano é das primeiras senhas que um ladrão tenta. As outras são compridas e misturadas.'}],
+'Por que "Cachorro2015" é uma senha fraca, mesmo tendo 12 caracteres?':[
+ {q:'Por que "Brasil2026" é uma senha fraca, mesmo tendo 10 caracteres?',o:['Porque é uma palavra conhecida com um ano, e os programas de ataque testam isso primeiro','Porque tem letra maiúscula','Porque senha boa não tem números'],a:0,e:'Palavra famosa com ano está nas listas de palpites. Uma frase comprida e inesperada é melhor.'}],
+'O que deixa uma senha mais forte?':[
+ {q:'Como deixar a senha "gato" mais forte?',o:['Deixar comprida e misturada, como "Gato#Pula3Muros!"','Trocar por "1234"','Escrever "GATO", com letra maiúscula'],a:0,e:'Mais caracteres e mais tipos de caractere multiplicam as combinações.'}],
+'Uma senha só de números, com 4 dígitos, tem 10.000 combinações. Quantas tem uma de 5 dígitos?':[
+ {q:'Uma senha só de números, com 3 dígitos, tem 1.000 combinações. Quantas tem uma de 6 dígitos?',o:['1.000.000','2.000','6.000'],a:0,e:'Cada dígito a mais multiplica por 10: 10⁶ = 1 milhão.'}],
+'O seu melhor amigo pediu a senha do seu jogo para ajudar você a passar de fase. O que você faz?':[
+ {q:'Um colega da escola diz que só joga com você se você contar a sua senha. O que você faz?',o:['Não conto, porque senha é segredo','Conto, para ele jogar comigo','Escrevo a senha no caderno dele'],a:0,e:'Amigo de verdade não pede senha. Senha só com quem cuida de você.'}],
+'Chegou uma mensagem: "Você ganhou 10.000 moedas no jogo! Clique no link e digite a sua senha." O que você faz?':[
+ {q:'Apareceu na tela: "Seu celular está com vírus! Toque aqui agora para limpar." O que você faz?',o:['Não toco e chamo um adulto','Toco rápido para limpar','Desligo e ligo o celular dez vezes'],a:0,e:'Susto e pressa são truques de golpe. Não toque e mostre para um adulto.'}],
+'Chegou um SMS: "Seu código é 482913. Não compartilhe." Logo depois, alguém no chat do jogo pede esse código "para confirmar o seu prêmio". O que está acontecendo?':[
+ {q:'Alguém que diz ser do suporte do jogo pede, por mensagem, a sua senha "para verificar a conta". O que você faz?',o:['Não passo: suporte de verdade nunca pede senha','Passo, porque é do suporte','Passo só a metade da senha'],a:0,e:'Nenhuma empresa séria pede a sua senha por mensagem. É golpe.'}],
+'O site oficial da loja é lojadojogo.com.br. Qual destes endereços é golpe?':[
+ {q:'O site oficial do jogo é mundodasaventuras.com.br. Qual destes endereços é golpe?',o:['mundodasaventurass.com.br','mundodasaventuras.com.br','loja.mundodasaventuras.com.br'],a:0,e:'Uma letra a mais, como o s repetido no fim, é um truque comum. Leia o endereço letra por letra.'}],
+'Um amigo do jogo, que você nunca viu pessoalmente, pergunta em que escola você estuda. O que você faz?':[
+ {q:'Alguém que você só conhece pela internet pede uma foto sua com o uniforme da escola. O que você faz?',o:['Não mando e conto para um adulto','Mando, porque é só uma foto','Mando, mas sem mostrar o rosto'],a:0,e:'O uniforme mostra onde você estuda. Isso fica só com a família.'}],
+'Qual destas informações é mais arriscado postar numa rede social aberta?':[
+ {q:'Qual destes posts entrega mais dados pessoais?',o:['A foto da frente de casa com o número da rua','Um desenho de dragão','Uma receita de bolo'],a:0,e:'A foto da casa com o número mostra onde você mora.'}],
+'Você postou uma foto e depois apagou. Ela sumiu da internet para sempre?':[
+ {q:'Antes de postar uma foto, qual é a melhor pergunta?',o:['Eu mostraria isto para a minha avó e para a minha professora?','Quantas curtidas vai ter?','A foto está bem colorida?'],a:0,e:'O que vai para a internet pode ser copiado e guardado. Pense antes de postar.'}],
+'Você apagou um comentário de que se arrependeu. O que ainda pode existir?':[
+ {q:'Por que a pegada digital de hoje pode importar no futuro?',o:['Porque o que foi postado pode ser encontrado anos depois','Porque a internet apaga tudo em um mês','Porque só os amigos veem'],a:0,e:'Escolas e empregos podem pesquisar o seu nome. O que você posta conta a sua história.'}],
+'No grupo da turma, alguém posta uma montagem para zoar um colega, e todo mundo ri. O que você faz?':[
+ {q:'O que é ciberbullying?',o:['Humilhar, ameaçar ou excluir alguém de propósito, de novo e de novo, pela internet','Uma briga num jogo de videogame','Um vírus de computador'],a:0,e:'É o bullying no chat, no jogo ou na rede social. Não repasse e conte para um adulto.'}],
+'Alguém num jogo mandou uma mensagem que deixou você com medo e disse: "não conta para ninguém". O que você faz?':[
+ {q:'Um colega começou a xingar você no chat do jogo, todo dia. O que você faz?',o:['Não respondo, bloqueio e conto para um adulto','Xingo de volta','Fico quieto e não conto para ninguém'],a:0,e:'Não responda, bloqueie e peça ajuda. Quem errou foi quem xingou.'}],
+'Alguém ameaça postar uma foto sua se você não mandar outra. Qual é a ordem certa?':[
+ {q:'Você recebeu uma mensagem que deixou você com medo. O que fazer antes de bloquear quem mandou?',o:['Tirar um print, para guardar a prova','Apagar a conversa','Responder com raiva'],a:0,e:'O print guarda a prova. Depois bloqueie, denuncie e conte para um adulto.'}],
+'Um golpista descobriu a senha do seu e-mail, mas a conta tem verificação em duas etapas. O que acontece?':[
+ {q:'Qual destes é um exemplo de verificação em duas etapas?',o:['A senha mais um código que chega no celular','Duas senhas iguais','A senha escrita duas vezes no papel'],a:0,e:'São duas chaves diferentes: uma coisa que você sabe (a senha) e uma coisa que você tem (o celular).'}],
+'Pela regra 3-2-1, qual destes planos protege melhor as fotos da família?':[
+ {q:'Um vírus trancou os arquivos do computador e pede dinheiro para liberar. O que salva as fotos?',o:['Uma cópia de segurança feita antes, fora do computador','Desligar o monitor','Pagar e torcer para devolverem'],a:0,e:'Com backup em outro lugar, a família recupera as fotos sem depender do golpista.'}],
+'Com a cifra de César e a chave 1, como fica a palavra GATO?':[
+ {q:'Com a cifra de César e a chave 2, como fica a palavra SOL?',o:['UQN','RNK','SOL2'],a:0,e:'Cada letra anda 2 casas: S vira U, O vira Q e L vira N.'}],
+'Qual destes é sinal de golpe?':[
+ {q:'Quais são os três sinais de golpe numa mensagem?',o:['Pressa, prêmio e pedido de senha','Bom dia, emoji e foto','Letra grande, cor e som'],a:0,e:'Pressa, prêmio e pedido de senha: desconfie e chame um adulto.'}],
+'Revisão: chegou uma mensagem dizendo que você ganhou um prêmio e pedindo a sua senha. Isso é...':[
+ {q:'Revisão: para quem você pode contar a sua senha?',o:['Só para quem cuida de você, como o pai ou a mãe','Para o melhor amigo','Para quem pedir no jogo'],a:0,e:'Senha é segredo. Só quem cuida de você pode saber.'}],
+'Revisão: para que serve a verificação em duas etapas?':[
+ {q:'Revisão: pela regra 3-2-1 do backup, quantas cópias dos arquivos importantes devem existir?',o:['3','1','2'],a:0,e:'3 cópias, em 2 tipos de armazenamento, com 1 fora de casa.'}],
+'O que é um algoritmo?':[
+ {q:'Qual destes é um algoritmo?',o:['A receita de um bolo, passo a passo','Uma bola de futebol','A cor azul'],a:0,e:'Receita tem passos em ordem. Isso é um algoritmo.'}],
+'Qual destes NÃO é um algoritmo?':[
+ {q:'O que todo algoritmo precisa ter?',o:['Passos bem definidos, em ordem, com começo e fim','Um computador ligado','Desenhos coloridos'],a:0,e:'Algoritmo é uma sequência finita de passos bem definidos. Pode estar até no papel.'}],
+'Qual é a ordem certa para escovar os dentes?':[
+ {q:'Qual é a ordem certa para se arrumar para a escola?',o:['Pôr a meia e depois o tênis','Pôr o tênis e depois a meia','Amarrar o tênis antes de calçar'],a:0,e:'A meia vem antes do tênis. Trocar a ordem não dá certo.'}],
+'Começando com o número 4, faça: multiplique por 2 e depois some 3. Qual é o resultado?':[
+ {q:'Começando com o número 6, faça: some 4 e depois multiplique por 2. Qual é o resultado?',o:['20','16','48'],a:0,e:'6 + 4 = 10 e 10 × 2 = 20. Na ordem trocada, daria 6 × 2 + 4 = 16. A ordem muda o resultado.'}],
+'Qual instrução é mais precisa para um robô?':[
+ {q:'Qual instrução não dá dúvida?',o:['Pegue o lápis azul que está na mesa','Pegue aquilo ali','Pegue uma coisa legal'],a:0,e:'Ela diz o quê e onde. "Aquilo" e "coisa legal" dão dúvida.'}],
+'Qual destas instruções é ambígua?':[
+ {q:'Qual destas instruções é precisa?',o:['Ande 5 passos e vire à direita','Ande bastante','Vire para o lado certo'],a:0,e:'Diz quantos passos e para que lado. As outras dependem de quem lê.'}],
+'O robô está olhando para cima. Você manda VIRE À DIREITA. Para onde ele fica olhando?':[
+ {q:'O robô está olhando para cima. Você manda VIRE À ESQUERDA. Para onde ele fica olhando?',o:['Para a esquerda','Para a direita','Para baixo'],a:0,e:'Virar só gira o robô. Olhando para cima, quando vira à esquerda, ele fica olhando para a esquerda.'}],
+'O robô está olhando para baixo. Você manda VIRE À DIREITA. Para onde ele fica olhando, na tela?':[
+ {q:'O robô está olhando para a esquerda da tela. Você manda VIRE À DIREITA. Para onde ele fica olhando?',o:['Para cima','Para baixo','Para a direita da tela'],a:0,e:'Olhando para a esquerda da tela, a direita dele aponta para cima.'}],
+'O robô olha para cima e precisa subir 2 casas. O programa é: ANDE 1, VIRE À DIREITA, ANDE 1. Qual é o erro?':[
+ {q:'O robô olha para cima e precisa subir 3 casas. O programa é: ANDE 1, ANDE 1. Qual é o erro?',o:['Falta um ANDE 1','Sobra um ANDE 1','Falta um VIRE À DIREITA'],a:0,e:'Para subir 3 casas são 3 comandos ANDE 1. Passo faltando é um bug comum.'}],
+'O robô olha para a direita e deve chegar 2 casas acima. O programa é: VIRE À DIREITA, ANDE 1, ANDE 1. Qual é o erro?':[
+ {q:'O robô olha para cima e deve chegar 2 casas à esquerda. O programa é: VIRE À DIREITA, ANDE 1, ANDE 1. Qual é o erro?',o:['Era VIRE À ESQUERDA: com VIRE À DIREITA, ele vai para o lado contrário','Falta um ANDE 1','Não tem erro'],a:0,e:'Olhando para cima, VIRE À ESQUERDA faz o robô olhar para a esquerda. Com VIRE À DIREITA, ele vai para a direita.'}],
+'Quando o programa dá errado, o que o programador faz?':[
+ {q:'Como se chama achar e consertar um erro no programa?',o:['Depurar','Desligar','Apagar tudo'],a:0,e:'Depurar é procurar o bug, consertar e testar de novo.'}],
+'Usando a busca binária, quantos chutes bastam, no máximo, para achar um número de 1 a 1.000?':[
+ {q:'Usando a busca binária, quantos chutes bastam, no máximo, para achar um número de 1 a 100?',o:['7','50','100'],a:0,e:'Cada chute errado corta pela metade o que sobrou: no máximo 50, 25, 12, 6, 3 e 1. O 7º chute acerta.'}],
+'No fluxograma, que forma se usa para uma pergunta, como "Está chovendo?"':[
+ {q:'No fluxograma, que forma marca o início e o fim?',o:['Oval','Losango','Triângulo'],a:0,e:'O oval marca onde o algoritmo começa e termina. O retângulo é ação e o losango é pergunta.'}],
+'Para chegar a uma casa à direita, o robô que olha para cima precisa de...':[
+ {q:'Para chegar a uma casa à esquerda, o robô que olha para cima precisa de...',o:['VIRE À ESQUERDA e ANDE 1','ANDE 1 e VIRE À ESQUERDA','Só ANDE 1'],a:0,e:'Primeiro virar para olhar para a esquerda, depois andar. A ordem importa.'}],
+'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 2 casas acima e 1 casa à direita?':[
+ {q:'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 1 casa acima e 2 casas à esquerda?',o:['4','3','5'],a:0,e:'ANDE 1, VIRE À ESQUERDA, ANDE 1, ANDE 1: 4 comandos. São 3 casas para andar e pelo menos 1 virada.'}]
 };
 const ALT_C={
 'Entrada, processamento ou saída?':[
@@ -1096,7 +1307,11 @@ const ALT_C={
 'Letra, cor ou som?':[
  [['a palavra GATO','l'],['o pôr do sol numa foto','c'],['o miado gravado','s'],['a lista de compras digitada','l'],['a música do jogo','s'],['a pintura feita no Paint','c'],['o recado no chat','l'],['a buzina gravada no vídeo','s']]],
 'Quem é quem na rede?':[
- [['tablet','a'],['cabo de rede','r'],['servidor de um jogo online','s'],['notebook','a'],['antena do Wi-Fi','r'],['site que guarda os seus desenhos','s'],['relógio inteligente','a'],['roteador da escola','r']]]
+ [['tablet','a'],['cabo de rede','r'],['servidor de um jogo online','s'],['notebook','a'],['antena do Wi-Fi','r'],['site que guarda os seus desenhos','s'],['relógio inteligente','a'],['roteador da escola','r']]],
+'Pode ou não pode?':[
+ [['usar uma frase comprida como senha','p'],['dar a senha para o colega do jogo','n'],['abrir o link de um "celular grátis"','n'],['contar o nome da escola para um desconhecido','n'],['entrar numa rede social nova','a'],['contar para um adulto que alguém assustou você','p'],['comprar moedas no jogo','a'],['sair de um grupo que só briga','p']]],
+'Precisa ou dá dúvida?':[
+ [['dê 2 pulos','p'],['pule bastante','d'],['abra a porta do quarto','p'],['abra aquilo','d'],['vire à esquerda','p'],['ande até mais ou menos ali','d'],['desenhe um quadrado vermelho','p'],['desenhe uma coisa bonita','d']]]
 };
 /* Grupo B tem listas maiores. Sem isto, quem é do B e refaz a aula receberia a lista curta do A. */
 const ALT_C_B={
@@ -1111,7 +1326,11 @@ const ALT_C_B={
 'Letra, cor ou som?':[
  [['a palavra GATO','l'],['o pôr do sol numa foto','c'],['o miado gravado','s'],['a lista de compras digitada','l'],['a música do jogo','s'],['a pintura feita no Paint','c'],['o recado no chat','l'],['a buzina gravada no vídeo','s'],['o emoji 🚀','l'],['a cor de um pixel da webcam','c'],['a cor #00FF00 de um botão','c'],['o alarme do despertador','s'],['o nome de usuário do jogo','l']]],
 'Quem é quem na rede?':[
- [['tablet','a'],['cabo de rede','r'],['servidor de e-mail','s'],['notebook da escola','a'],['antena do Wi-Fi','r'],['site que guarda os seus desenhos','s'],['relógio inteligente','a'],['roteador da escola','r'],['servidor de vídeos','s'],['satélite de internet','r'],['impressora com Wi-Fi','a'],['provedor de internet','r'],['servidor do aplicativo de mensagens','s']]]
+ [['tablet','a'],['cabo de rede','r'],['servidor de e-mail','s'],['notebook da escola','a'],['antena do Wi-Fi','r'],['site que guarda os seus desenhos','s'],['relógio inteligente','a'],['roteador da escola','r'],['servidor de vídeos','s'],['satélite de internet','r'],['impressora com Wi-Fi','a'],['provedor de internet','r'],['servidor do aplicativo de mensagens','s']]],
+'Protege, arrisca ou é golpe?':[
+ [['bloqueio de tela com senha','s'],['senha anotada num papel colado no monitor','r'],['"seu pacote está retido, pague a taxa neste link"','g'],['cópia automática das fotos','s'],['perfil aberto com o nome da escola','r'],['"amigo" de número novo pedindo dinheiro','g'],['uma senha diferente para cada conta','s'],['entrar no banco pelo Wi-Fi público','r'],['vaga de emprego que cobra para você se inscrever','g'],['revisar as permissões dos aplicativos','s'],['instalar jogo pirata de um site qualquer','r'],['sorteio que pede a sua senha para participar','g'],['sair da conta no computador dos outros','s']]],
+'Que tipo de erro?':[
+ [['pôr o pão na torradeira depois de comer','o'],['coloque farinha até ficar bom','a'],['ligar o notebook sem tomada e sem bateria','f'],['vire um tanto','a'],['vestir a camiseta por cima do casaco','o'],['ir à padaria sem levar dinheiro','f'],['espere um tempinho','a'],['fechar o pote antes de pôr a comida','o'],['jogar online sem ligar a internet','f'],['ande mais ou menos 10 passos','a'],['apagar a luz antes de entrar no quarto','o'],['fazer o dever sem abrir o caderno','f'],['pegue a coisa de sempre','a']]]
 };
 function variante(p,v,g){
   if(!v) return p;
@@ -1120,7 +1339,7 @@ function variante(p,v,g){
     const n=alt.o.length, rot=v%n;
     return Object.assign({},p,{q:alt.q,qs:alt.qs,e:alt.e,o:alt.o.slice(rot).concat(alt.o.slice(0,rot)),a:(alt.a-rot+n)%n});
   }
-  if(p.t==='classe'&&ALT_C[p.h]){
+  if(p.t==='classe'&&(ALT_C[p.h]||(g==='B'&&ALT_C_B[p.h]))){
     const lista=(g==='B'&&ALT_C_B[p.h])?ALT_C_B[p.h]:ALT_C[p.h], itens=lista[(v-1)%lista.length];
     const r=v%itens.length; return Object.assign({},p,{itens:itens.slice(r).concat(itens.slice(0,r))});
   }
@@ -1162,7 +1381,9 @@ const AGENDA={
  3:{B:'2026-12-01T15:00:00-03:00',A:'2026-12-01T16:00:00-03:00'},
  4:{B:'2026-12-03T15:00:00-03:00',A:'2026-12-03T16:00:00-03:00'},
  5:{B:'2026-12-08T15:00:00-03:00',A:'2026-12-08T16:00:00-03:00'},
- 6:{B:'2026-12-10T15:00:00-03:00',A:'2026-12-10T16:00:00-03:00'}};
+ 6:{B:'2026-12-10T15:00:00-03:00',A:'2026-12-10T16:00:00-03:00'},
+ 7:{B:'2026-12-15T15:00:00-03:00',A:'2026-12-15T16:00:00-03:00'},
+ 8:{B:'2026-12-17T15:00:00-03:00',A:'2026-12-17T16:00:00-03:00'}};
 function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBERA==='agenda'&&AGENDA[n]&&AGENDA[n][g]; return d?new Date(d):null; }
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
@@ -1221,7 +1442,30 @@ const RESUMOS={
  'pacotes':'Os dados viajam em pacotes pequenos, numerados e com o endereço de destino. Cada um pode ir por um caminho, e no destino eles são juntados na ordem. Se um se perder, só ele é pedido de novo.',
  'HTTPS e cadeado':'Com https, a conversa com o site vai criptografada: quem pegar no meio do caminho vê só bagunça. O cadeado não prova que o site é honesto, porque site de golpe também pode ter. Confira o endereço.',
  'velocidade da internet':'A velocidade vem em bits por segundo (Mbps). Para saber em megabytes por segundo, divida por 8: 100 Mbps dão no máximo cerca de 12,5 MB por segundo. O ping é o tempo de ida e volta de um pacote, em ms.',
- 'quem é quem na rede':'Aparelhos que usam a rede: celular, computador, TV, videogame. O que leva e entrega os dados: roteador, Wi-Fi, cabos, fibra óptica, torres de celular. Servidor ou nuvem: os computadores que guardam e servem vídeos, jogos, sites e fotos.'
+ 'quem é quem na rede':'Aparelhos que usam a rede: celular, computador, TV, videogame. O que leva e entrega os dados: roteador, Wi-Fi, cabos, fibra óptica, torres de celular. Servidor ou nuvem: os computadores que guardam e servem vídeos, jogos, sites e fotos.',
+ 'revisão da aula 6':'A internet liga as redes do mundo. O roteador é o carteiro da casa, e a nuvem são os servidores de uma empresa: o computador de outra pessoa. O cadeado do https protege o caminho, mas não garante que o site é honesto.',
+ 'senha forte':'Senha forte é comprida e misturada: letras minúsculas e maiúsculas, números e símbolos. Cada caractere a mais multiplica as combinações. Uma frase-senha que só você entende é forte e fácil de lembrar. Nome, data de aniversário e 123456 são fracas.',
+ 'senha é segredo':'Senha não se conta para ninguém, nem para o melhor amigo. Só quem cuida de você pode saber. Se alguém descobrir, avise um adulto e troque a senha.',
+ 'golpe por mensagem':'Golpe é mentira para pegar o que é seu. Os sinais: pressa, prêmio bom demais, link esquisito, endereço com letra trocada e pedido de senha ou de código. Não clique: mostre para um adulto ou abra o aplicativo oficial.',
+ 'dados pessoais':'Dados pessoais mostram quem você é e onde encontrar você: nome completo, endereço, escola, telefone, fotos com uniforme e a localização. Eles ficam com a família, longe de desconhecidos da internet.',
+ 'pegada digital':'Tudo o que você posta, curte e comenta deixa uma pegada. Pode ser copiado e guardado, e apagar não apaga os prints. Antes de postar, pergunte: eu mostraria isto para a minha avó e para a minha professora?',
+ 'ciberbullying':'Ciberbullying é humilhar, ameaçar, espalhar mentira ou excluir alguém de propósito, de novo e de novo, pela internet. Quem repassa também participa. Não repasse, apoie quem foi atacado e conte para um adulto.',
+ 'pedir ajuda':'Se algo na internet deixar você com medo ou com vergonha: não responda, tire um print, bloqueie, denuncie e conte para um adulto de confiança. Pedido de segredo e ameaça são sinais de perigo.',
+ 'verificação em duas etapas':'Na verificação em duas etapas, a conta pede a senha e também um código que chega no celular ou num aplicativo. É uma porta com duas fechaduras: quem descobre só a senha não entra. Por isso o código é segredo.',
+ 'cópia de segurança':'Backup é a cópia de segurança dos arquivos. Regra 3-2-1: 3 cópias, em 2 tipos de armazenamento diferentes, com 1 fora de casa, como na nuvem. Ele precisa ser feito antes do problema.',
+ 'criptografia':'Criptografar é embaralhar a mensagem com uma regra e uma chave. Na cifra de César, cada letra anda algumas casas no alfabeto: com a chave 3, CASA vira FDVD. Para decifrar, as letras andam a mesma quantidade de volta.',
+ 'pode ou não pode':'Pode: senha comprida, bloquear quem xinga e contar para um adulto quando pedem segredo. Não pode: contar a senha, clicar em prêmio e mandar o endereço. Postar foto e baixar aplicativo, só com um adulto.',
+ 'protege, arrisca ou é golpe':'Protege: duas etapas, backup, gerenciador de senhas, atualizar o sistema e conferir o endereço do site. Arrisca: repetir senha, postar onde você está, aceitar desconhecidos e deixar a conta aberta. Golpe: quem pede senha ou código, prêmio bom demais e loja falsa.',
+ 'revisão da aula 7':'Senha forte é comprida e misturada, e é segredo. Golpe tem pressa, prêmio e pedido de senha ou de código. A verificação em duas etapas pede um código além da senha.',
+ 'algoritmo':'Algoritmo é uma lista de passos, em ordem, para fazer alguma coisa. Ele tem começo, passos e fim. Receita de bolo, manual de montagem e o caminho do GPS são algoritmos. Programa é um algoritmo escrito para o computador.',
+ 'ordem importa':'O computador faz os passos na ordem em que estão escritos. Trocar a ordem muda o resultado: meia antes do tênis; (5 + 2) × 3 = 21, mas 5 × 3 + 2 = 17.',
+ 'instrução precisa':'Instrução precisa não dá dúvida: diz o quê, quanto e onde. "Ande 3 passos para a frente" é precisa; "ande um pouco" e "vá para lá" dão dúvida. O computador não adivinha.',
+ 'comandos do robô':'O robô tem 3 comandos: ANDE 1 (uma casa para onde a seta aponta), VIRE À ESQUERDA e VIRE À DIREITA. Virar só gira, sem sair do lugar. Esquerda e direita são as do robô: virado para baixo, a direita dele é o lado esquerdo da tela.',
+ 'achar o erro':'Bug é o erro do programa. Depurar é achar e consertar: siga o programa passo a passo, compare com o que devia acontecer e ache o primeiro passo que saiu do caminho. Depois teste de novo.',
+ 'precisa ou dá dúvida':'Precisa: diz exatamente o que fazer, com número, cor ou lugar, como "bata palmas 2 vezes". Dá dúvida: usa palavras como "um pouco", "bastante", "aquilo" e "lá".',
+ 'tipos de erro':'Os três bugs mais comuns: passo fora de ordem (o tênis antes da meia), passo faltando (fazer o bolo sem ligar o forno) e instrução ambígua (sal a gosto, espere um pouquinho).',
+ 'algoritmos diferentes':'Dois algoritmos podem resolver o mesmo problema com esforço diferente. Na busca binária, cada chute errado corta as possibilidades pela metade: 7 chutes bastam de 1 a 100, e 10 chutes de 1 a 1.000.',
+ 'fluxograma':'Fluxograma é o algoritmo em desenho. O oval marca o início e o fim, o retângulo é uma ação e o losango é uma pergunta, com setas para sim e não. As setas mostram a ordem.'
 };
 function amostra(itens,max){ // reforço: pega itens de todas as caixas, um de cada vez, para nenhuma caixa ficar vazia
   const por={}, filas=[], esc=[];
@@ -1240,7 +1484,7 @@ function passosReforco(n){
   const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da aula ${n}`,txt:[`Você já sabe boa parte da aula ${n}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
   (fracos.length?fracos:[null]).forEach(c=>{
     if(c&&RESUMOS[c]) ps.push({s:'Reforço',t:'info',ic:'💡',h:'Relembrando: '+c,txt:[RESUMOS[c]]});
-    if(c) passosDe(n,S.aluno.grupo,vr).filter(p=>(p.t==='bits'||p.t==='cor')&&p.c===c).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'})));
+    if(c) passosDe(n,S.aluno.grupo,vr).filter(p=>EXPLORA[p.t]&&p.c===c).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'})));
     todos.filter(p=>!c||p.c===c).slice(0,c?2:6).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'},p.qs?{q:p.qs}:{},p.t==='classe'?{itens:amostra(p.itens,Math.max(6,Object.keys(p.cats).length))}:{})));
   });
   ps.push({s:'Fechamento',t:'auto',q:'Como você se sentiu nesta missão?'});
@@ -1345,7 +1589,24 @@ const EXTRAS={
   B:{q:'Vale a pena guardar as fotos da família só na nuvem? Dê uma vantagem, um risco e diga o que você faria.'}},
  {t:'q',q:'Um amigo mandou uma foto e ela demorou para chegar. O que pode ter atrasado?',o:['A internet fraca em algum ponto do caminho, como um Wi-Fi longe do roteador','A foto era bonita demais','A tela do celular estava suja'],a:0,e:'A mensagem passa por muitos pontos. Se um deles estiver lento, como um Wi-Fi fraco, tudo demora.',c:'extra'},
  {t:'papel',ic:'🥤',h:'Telefone de copo',txt:['Com dois copos de plástico e um barbante comprido, monte um telefone de copo: o professor faz um furinho no fundo de cada copo, o barbante passa pelos dois furos e leva um nó por dentro.','Estiquem bem o barbante. Uma pessoa fala num copo, e a outra escuta no outro.','Desenhe o telefone de copo e marque quem manda a mensagem, por onde ela passa e quem recebe. Ele é com fio ou sem fio? Conte ao professor.'],
-  B:{h:'Projete a rede de uma escola',txt:['Uma escola tem 3 salas com 10 computadores cada, uma sala dos professores e Wi-Fi para os visitantes.','Desenhe a rede: onde ficam o roteador, os cabos e os pontos de Wi-Fi. Separe a rede dos visitantes da rede da escola e explique por quê.','Diga também o que ficaria num servidor da escola e o que poderia ficar na nuvem. Apresente ao professor.']}}]
+  B:{h:'Projete a rede de uma escola',txt:['Uma escola tem 3 salas com 10 computadores cada, uma sala dos professores e Wi-Fi para os visitantes.','Desenhe a rede: onde ficam o roteador, os cabos e os pontos de Wi-Fi. Separe a rede dos visitantes da rede da escola e explique por quê.','Diga também o que ficaria num servidor da escola e o que poderia ficar na nuvem. Apresente ao professor.']}}],
+7:[
+ {t:'papel',ic:'📋',h:'Cartaz das regras da internet',txt:['Faça um cartaz com 5 regras de segurança na internet para a sua família: senha, golpe, dados pessoais, o que postar e a quem pedir ajuda.','Desenhe um símbolo para cada regra.','Apresente ao professor e cole o cartaz perto do computador ou da TV.'],
+  B:{h:'Plano de segurança da família',txt:['Com o professor, faça uma lista das contas importantes da família: e-mail, jogos, redes sociais e banco. Não escreva nenhuma senha, só o nome do serviço.','Para cada conta, marque: tem senha forte? Tem verificação em duas etapas? Quem cuida dela? Onde fica a cópia de segurança das fotos?','Escreva 3 melhorias e uma data para fazer cada uma. Apresente ao professor.']}},
+ {t:'papel',ic:'🎲',h:'Frase-senha por sorteio',txt:['Escreva 12 palavras divertidas em papeizinhos, uma em cada, dobre e misture.','Sorteie 4 palavras e monte uma frase-senha maluca, como "pipoca girafa trovão bicicleta". Desenhe a cena!','Atenção: esta frase é só para treinar. Ela não vale como senha de verdade, porque ficou no papel. Conte ao professor por que 4 palavras sorteadas são difíceis de adivinhar.'],
+  B:{h:'Quanto vale uma frase-senha?',txt:['Imagine uma lista com 2.000 palavras. Uma frase-senha com 4 palavras sorteadas dessa lista tem 2.000 × 2.000 × 2.000 × 2.000 = 16 trilhões de combinações.','Calcule: e com 5 palavras? E uma senha de 8 caracteres que usa os 94 caracteres do teclado (letras, números e símbolos)? Use o cofre da aula para conferir.','Qual é mais fácil de lembrar? Qual é mais forte? Escreva a sua conclusão e mostre ao professor.']}},
+ {t:'aberta',q:'Invente uma regra para usar o celular ou o computador em casa que deixe todo mundo mais seguro. Explique por quê.',c:'extra',min:15,
+  B:{q:'Um colega diz: "Não tenho nada a esconder, então não preciso de privacidade." Você concorda? Explique com exemplos.'}},
+ {t:'q',q:'Qual destas senhas é a mais difícil de adivinhar?',o:['girafa-pipoca-trovão-bicicleta','12345678','senha'],a:0,e:'Quatro palavras sorteadas formam uma senha comprida e difícil de adivinhar.',c:'extra'},
+ {t:'papel',ic:'🎡',h:'Roda de César de papel',txt:['Com a ajuda do professor, recorte dois círculos de papel, um maior e um menor. Escreva o alfabeto em volta de cada um, com as letras bem espaçadas, e prenda os dois pelo meio com um clipe aberto ou um percevejo.','Gire o círculo menor para escolher a chave: com a chave 1, o A de fora fica em cima do B de dentro. Escreva uma mensagem secreta trocando cada letra.','Desafie o professor a decifrar sem saber a chave. Quantas tentativas ele precisou?']}],
+8:[
+ {t:'papel',ic:'🥪',h:'Sanduíche ao pé da letra',txt:['Escreva o algoritmo para fazer um sanduíche de pão com manteiga, passo a passo, e entregue ao professor.','O professor vai seguir exatamente o que está escrito. Se você escreveu "passe a manteiga no pão" sem dizer para abrir o pote... ele vai passar o pote fechado!','Conserte os passos que deram problema até o sanduíche sair. Depois é só comer!'],
+  B:{h:'Algoritmo do troco',txt:['Escreva um algoritmo para dar o troco com o menor número de notas e moedas. Use notas de 50, 20, 10, 5 e 2 reais e moedas de 1 real.','Teste com uma compra de 37 reais paga com uma nota de 100: quantas notas e moedas saem? Teste com mais dois valores.','Desenhe o fluxograma, com um losango "o troco que falta é maior ou igual a esta nota?", e apresente ao professor.']}},
+ {t:'aberta',q:'Escreva o algoritmo de uma coisa que você faz toda manhã, com pelo menos 6 passos em ordem.',c:'extra',min:15,
+  B:{q:'Escreva um algoritmo para achar o maior número numa lista de 10 números, como se fosse para um robô. Use passos numerados.'}},
+ {t:'q',q:'O robô olha para cima. Depois de VIRE À DIREITA e VIRE À DIREITA, para onde ele olha?',o:['Para baixo','Para cima','Para a esquerda'],a:0,e:'Duas viradas à direita dão meia-volta: de cima para baixo.',c:'extra'},
+ {t:'papel',ic:'🗺️',h:'Labirinto para um amigo',txt:['Desenhe um labirinto numa grade de 6 por 6, com o robô, a estrela e várias paredes.','Escreva, num papel separado, o programa que resolve o seu labirinto. Confira com o dedo, passo a passo.','Entregue só o labirinto ao professor e veja se ele consegue resolver. Quem fez o programa mais curto?'],
+  B:{h:'Labirinto com dois caminhos',txt:['Desenhe um labirinto numa grade de 6 por 6, com o robô, a estrela e paredes, de um jeito que existam dois caminhos diferentes até a estrela.','Escreva o programa de cada caminho e conte os comandos. Qual algoritmo é melhor? Por quê?','Entregue o labirinto ao professor e desafie: ele consegue achar o caminho mais curto?']}}]
 };
 function passosExtra(n,g){
   const ps=(EXTRAS[n]||[]).filter(p=>!p.g||p.g===g).map(p=>Object.assign({s:'Missão extra'},p,(g==='B'&&p.B)?p.B:{}));
@@ -1385,6 +1646,142 @@ const FRASES={
  A:{ok:['Isso mesmo! Mandou bem.','Acertou! O seu robô ficou orgulhoso.','Boa! Você está pegando o jeito.'],no:['Quase! Leia a explicação e siga em frente.','Não foi dessa vez. Errar faz parte de aprender.','Opa! Pensa: isso traz informação, decide ou mostra o resultado?']},
  B:{ok:['Acertou. Não se empolga, ainda tem mais 😏','Resposta certa. Agora mantém o nível.','Registrado. Estou de olho na próxima 😏'],no:['Essa pegou você. Leia a explicação antes de seguir.','Errou com confiança. Pelo menos agora não esquece mais 😜','Pensar antes de clicar é a próxima missão 😏']}};
 const frase=ok=>{const f=FRASES[S.aluno.grupo==='B'?'B':'A'][ok?'ok':'no'];return f[Math.floor(Math.random()*f.length)];};
+/* ---------- Passos de explorar no site (sem nota) ----------
+   Cada tipo tem: nome (matérias do professor), fala (o professor apresenta a tela), meta (como cada meta aparece para a criança),
+   desafio (como a meta aparece nas matérias do professor; sem ele, vale o primeiro campo) e monta(p,C,marca), que desenha a tela em C.
+   marca(k,frase) marca a meta k uma vez só e devolve true quando ela é nova; com frase, o professor comemora.
+   As metas só contam depois que a criança mexe. Nada daqui entra na nota. */
+const GRANDES=[[3,'mil','mil'],[6,'milhão','milhões'],[9,'bilhão','bilhões'],[12,'trilhão','trilhões'],[15,'quatrilhão','quatrilhões'],[18,'quintilhão','quintilhões'],[21,'sextilhão','sextilhões'],[24,'septilhão','septilhões'],[27,'octilhão','octilhões'],[30,'nonilhão','nonilhões'],[33,'decilhão','decilhões'],[36,'undecilhão','undecilhões'],[39,'duodecilhão','duodecilhões']];
+const SOBRE=n=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+function grandeza(base,tam){ // quantas senhas existem: base elevado a tam, com o nome do número (escala curta, a usada no Brasil)
+  const L=tam*Math.log10(base), exato=base**tam, seguro=Number.isSafeInteger(exato), pot=base===10, nf=x=>x.toLocaleString('pt-BR');
+  let e=Math.floor(L+1e-9), mt=Math.round(10**(L-e)*10)/10; if(mt>=10){mt=1;e++;}
+  const conta=`${base}${SOBRE(tam)} `+(seguro?'= '+nf(exato):pot?`= 1 seguido de ${tam} zeros`:`≈ ${nf(mt)} × 10${SOBRE(e)}`);
+  if(L<3-1e-9) return {L,txt:`${nf(exato)} combinações`,num:nf(exato),conta};
+  let i=GRANDES.length-1; while(i>0&&GRANDES[i][0]>L+1e-9) i--;
+  let r=10**(L-GRANDES[i][0]); r=r<10?Math.round(r*10)/10:Math.round(r);
+  if(r>=1000&&i<GRANDES.length-1){ i++; r=1; }
+  const g=GRANDES[i], cerca=pot?Math.abs(r-10**(L-g[0]))>1e-6:!(seguro&&exato===Math.round(r*10**g[0]));
+  return {L,txt:`${cerca?'cerca de ':''}${nf(r)} ${r<2?g[1]:g[2]}${g[1]==='mil'?'':' de'} combinações`,num:seguro?nf(exato):'',conta};
+}
+const EXPLORA={
+ bits:{nome:'Explorar no site (cartões binários, sem nota)',fala:'Toque nos cartões e veja o número mudar. Consegue fazer os números da lista?',meta:m=>'Faça o número '+m,
+  monta(p,C,marca){
+    const n=p.n||5, metas=p.metas||[], on=new Array(n).fill(false), lin=el('div','bits'+(n>5?' b8':'')); lin.id='bits'; let mexeu=false;
+    const res=el('p','bits-res'); res.id='bits-res'; res.setAttribute('aria-live','polite');
+    const conta=()=>{ const v=on.reduce((s,x,i)=>s+(x?2**(n-1-i):0),0); res.textContent=`Binário: ${on.map(x=>x?1:0).join('')} · Número: ${v}`;
+      if(mexeu) metas.forEach((m,k)=>{ if(v===m) marca(k,`Isso! ${m} em binário é ${m.toString(2).padStart(n,'0')}.`); }); };
+    on.forEach((_,i)=>{ const val=2**(n-1-i), b=el('button','bit'); b.setAttribute('aria-label',`Cartão de ${val}`);
+      const desenha=()=>{ b.textContent=''; b.append(el('b','',String(val)),el('span','bit-bol',on[i]&&n<=5?'●'.repeat(val):''),el('i','',on[i]?'1':'0')); b.classList.toggle('on',on[i]); b.setAttribute('aria-pressed',on[i]?'true':'false'); };
+      b.onclick=()=>{ mexeu=true; on[i]=!on[i]; desenha(); conta(); }; desenha(); lin.appendChild(b); });
+    C.append(lin,res); conta();
+  }},
+ cor:{nome:'Explorar no site (mistura de cores, sem nota)',fala:'Arraste as barras e misture as luzes. Consegue fazer as cores da lista?',meta:m=>'Faça '+m[0],
+  monta(p,C,marca){
+    const metas=p.metas||[], v=[0,0,0], tol=25, nomes=['Vermelho (R)','Verde (G)','Azul (B)'], caixa=el('div','cor-amostra'); caixa.id='cor-amostra'; let mexeu=false;
+    const res=el('p','bits-res'); res.id='cor-res'; res.setAttribute('aria-live','polite');
+    const hex=()=>'#'+v.map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
+    const conta=()=>{ caixa.style.background=`rgb(${v.join(',')})`; res.textContent=`Vermelho ${v[0]} · Verde ${v[1]} · Azul ${v[2]}`+(p.hex?` · código ${hex()}`:'');
+      if(mexeu) metas.forEach((m,k)=>{ if(m[1].every((x,j)=>Math.abs(x-v[j])<=tol)) marca(k,`Você fez ${m[0]}!`); }); };
+    const bar=el('div','cor-barras');
+    nomes.forEach((nm,i)=>{ const lb=el('label','cor-lin'), r=document.createElement('input'), num=el('span','cor-num','0');
+      r.type='range'; r.min='0'; r.max='255'; r.step='1'; r.value='0'; r.id='cor-'+'rgb'[i]; r.setAttribute('aria-label',nm);
+      r.oninput=()=>{ mexeu=true; v[i]=+r.value; num.textContent=r.value; conta(); }; lb.append(el('span','',nm),r,num); bar.appendChild(lb); });
+    C.append(caixa,bar,res); conta();
+  }},
+ cofre:{nome:'Explorar no site (cofre da senha, sem nota)',fala:'Mexa no tamanho e ligue os tipos de caractere. Quanto mais combinações, mais difícil adivinhar a senha!',
+  meta:m=>`Passe de ${m[0]} de combinações`,desafio:m=>`passar de ${m[0]} de combinações`,
+  monta(p,C,marca){ // não se digita senha nenhuma: só tamanho e tipos de caractere
+    const metas=p.metas||[], tipos=[['Números 0-9',10],['Minúsculas a-z',26],['Maiúsculas A-Z',26],['Símbolos !@#…',32]], liga=[true,false,false,false]; let tam=4, mexeu=false;
+    const lb=el('label','cor-lin'), r=document.createElement('input'), num=el('span','cor-num','4');
+    r.type='range'; r.min='4'; r.max='20'; r.step='1'; r.value='4'; r.id='cofre-tam'; r.setAttribute('aria-label','Tamanho da senha');
+    lb.append(el('span','','Tamanho'),r,num);
+    const tg=el('div','cofre-tipos'), n1=el('p','bits-res'), n2=el('p','cofre-n'), n3=el('p','cofre-dig'), res=el('div','cofre-res'); res.id='cofre-res'; res.setAttribute('aria-live','polite'); res.append(n1,n2,n3);
+    const conta=()=>{ const base=tipos.reduce((s,t,i)=>s+(liga[i]?t[1]:0),0), G=grandeza(base,tam);
+      n1.textContent=`${base} caracteres possíveis · tamanho ${tam}`; n2.textContent=G.txt; n3.textContent=p.cientifico?G.conta:(G.L>=3?G.num:'');
+      if(mexeu) metas.forEach((m,k)=>{ if(G.L>=m[1]-1e-9) marca(k,`Passou de ${m[0]} de combinações! Quanto maior o número, mais difícil adivinhar.`); }); };
+    tipos.forEach(([nm,q],i)=>{ const b=el('button','cofre-t'); b.id='cofre-t'+i;
+      const desenha=()=>{ b.textContent=`${liga[i]?'✓':'○'} ${nm} (${q})`; b.classList.toggle('on',liga[i]); b.setAttribute('aria-pressed',liga[i]?'true':'false'); };
+      b.onclick=()=>{ if(liga[i]&&liga.filter(Boolean).length===1){ falar('fala-a','Deixe pelo menos um tipo de caractere ligado.'); return; } mexeu=true; liga[i]=!liga[i]; desenha(); conta(); };
+      desenha(); tg.appendChild(b); });
+    r.oninput=()=>{ mexeu=true; tam=+r.value; num.textContent=r.value; conta(); };
+    const box=el('div','cofre'); box.id='cofre'; box.append(lb,tg,res); C.appendChild(box); conta();
+  }},
+ cesar:{nome:'Explorar no site (cifra de César, sem nota)',fala:'Mova a chave até a mensagem secreta fazer sentido. Depois cifre uma frase sua!',
+  meta:m=>`Decifre ${m[0]}`,desafio:m=>`${m[0]} (chave ${m[1]}: ${m[2]})`,
+  monta(p,C,marca){
+    const metas=p.metas||[], ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ', ok=new Set(); let k=0, mexeu=false;
+    const anda=(t,d)=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[A-Z]/g,c=>ABC[(ABC.indexOf(c)+d+52)%26]);
+    const sec=el('p','cesar-sec'); sec.id='cesar-sec';
+    const lb=el('label','cor-lin'), r=document.createElement('input'), num=el('span','cor-num','0');
+    r.type='range'; r.min='0'; r.max='25'; r.step='1'; r.value='0'; r.id='cesar-chave'; r.setAttribute('aria-label','Chave');
+    lb.append(el('span','','Chave'),r,num);
+    const dec=el('p','bits-res'); dec.id='cesar-dec'; dec.setAttribute('aria-live','polite');
+    const tab=el('p','cesar-tab'), lista=el('ul','cesar-ok'); lista.id='cesar-ok';
+    const ent=document.createElement('input'); ent.type='text'; ent.id='cesar-txt'; ent.maxLength=60; ent.className='cesar-ent'; ent.placeholder='Escreva uma frase para cifrar'; ent.setAttribute('aria-label','Frase para cifrar'); ent.autocomplete='off'; ent.spellcheck=false;
+    const cif=el('p','bits-res'); cif.id='cesar-cif';
+    const conta=()=>{ const i=metas.findIndex((m,j)=>!ok.has(j)), m=metas[i];
+      tab.textContent=`Chave ${k}: A vira ${ABC[k]}, B vira ${ABC[(k+1)%26]}, C vira ${ABC[(k+2)%26]}...`;
+      if(m){ sec.textContent=`Mensagem secreta: ${m[0]}`; dec.textContent=`Voltando ${k} casa${k===1?'':'s'}: ${anda(m[0],-k)}`; }
+      else{ sec.textContent=metas.length?'Você decifrou todas as mensagens!':''; dec.textContent=''; }
+      sec.classList.toggle('fim',!m);
+      const t=ent.value.trim(); cif.textContent=t?`A sua frase com a chave ${k}: ${anda(t,k)}`:'';
+      if(mexeu&&m&&anda(m[0],-k)===m[2]){ ok.add(i); lista.appendChild(el('li','',`✓ ${m[0]} = ${m[2]} (chave ${k})`));
+        marca(i,`Decifrou! Com a chave ${k}, ${m[0]} vira ${m[2]}.`+(metas.some((x,j)=>!ok.has(j))?' Agora a próxima mensagem.':' Agora escreva uma frase sua.')); conta(); } };
+    r.oninput=()=>{ mexeu=true; k=+r.value; num.textContent=r.value; conta(); };
+    ent.oninput=conta;
+    const box=el('div','cesar'); box.id='cesar'; box.append(sec,lb,dec,tab,lista,ent,cif); C.appendChild(box); conta();
+  }},
+ robo:{nome:'Explorar no site (robô de comandos, sem nota)',fala:'Toque nos comandos para montar o programa e depois em Rodar. Leve o robô até a estrela!',meta:m=>m[0],
+  monta(p,C,marca){ // fases: n = tamanho da grade, ini = [linha, coluna, direção 0 cima 1 direita 2 baixo 3 esquerda], fim = estrela, paredes = casas bloqueadas
+    const fases=p.fases||[], metas=p.metas||[], MAX=30, VEL=280, DR=[[-1,0],[0,1],[1,0],[0,-1]], SETA='▲▶▼◀', NOME={F:'ANDE 1',L:'VIRE À ESQUERDA',R:'VIRE À DIREITA'};
+    let f=0, prog=[], rodando=false, pos=null, rastro=null, atual=-1, erro=-1; const venceu=new Set();
+    const fb=el('div','robo-fases'); fb.id='robo-fases';
+    const grade=el('div','robo-grade'); grade.id='robo-grade'; grade.setAttribute('role','img');
+    const lista=el('ol','robo-prog'); lista.id='robo-prog';
+    const res=el('p','bits-res'); res.id='robo-res'; res.setAttribute('aria-live','polite');
+    const bt=(id,txt,cls)=>{ const b=el('button',cls||'btn sec',txt); b.id=id; return b; };
+    const bF=bt('robo-f','⬆ ANDE 1'), bL=bt('robo-l','↶ VIRE À ESQUERDA'), bR=bt('robo-r','↷ VIRE À DIREITA');
+    const bRodar=bt('robo-rodar','▶ Rodar','btn'), bApaga=bt('robo-apaga','⌫ Apagar o último'), bLimpa=bt('robo-limpa','Limpar tudo');
+    const cmds=el('div','robo-cmds'); cmds.append(bF,bL,bR); const ctl=el('div','robo-ctl'); ctl.append(bRodar,bApaga,bLimpa);
+    const F=()=>fases[f], parede=(r,c)=>F().paredes.some(w=>w[0]===r&&w[1]===c), conta=()=>`${prog.length} comando${prog.length===1?'':'s'}`;
+    const zera=()=>{ pos=F().ini.slice(); rastro=new Set([pos[0]+','+pos[1]]); atual=-1; erro=-1; };
+    const desenha=()=>{ const Fa=F(); grade.textContent=''; grade.style.gridTemplateColumns=`repeat(${Fa.n},minmax(0,1fr))`;
+      grade.setAttribute('aria-label',`Fase ${f+1}: o robô está na linha ${pos[0]+1}, coluna ${pos[1]+1}, olhando para ${['cima','a direita','baixo','a esquerda'][pos[2]]}. A estrela está na linha ${Fa.fim[0]+1}, coluna ${Fa.fim[1]+1}.`);
+      for(let r=0;r<Fa.n;r++) for(let c=0;c<Fa.n;c++){ const d=el('div','rc'), aqui=pos[0]===r&&pos[1]===c, fim=r===Fa.fim[0]&&c===Fa.fim[1];
+        if(parede(r,c)) d.classList.add('par'); else if(fim&&!aqui) d.textContent='⭐';
+        if(rastro.has(r+','+c)) d.classList.add('ras');
+        if(aqui){ d.classList.add('bot'); d.textContent=SETA[pos[2]]; if(fim) d.classList.add('fim'); }
+        grade.appendChild(d); }
+      lista.textContent=''; prog.forEach((c,i)=>lista.appendChild(el('li',i===erro?'erro':i===atual?'atual':'',`${i+1}. ${NOME[c]}`)));
+      if(!prog.length) lista.appendChild(el('li','vazio','O programa está vazio: toque nos comandos.'));
+      fb.querySelectorAll('button').forEach((b,i)=>{ b.textContent=`Fase ${i+1}${venceu.has(i)?' ✓':''}`; b.classList.toggle('on',i===f); b.setAttribute('aria-pressed',i===f?'true':'false'); }); };
+    const trava=on=>[bF,bL,bR,bRodar,bApaga,bLimpa,...fb.querySelectorAll('button')].forEach(b=>{ b.disabled=on; });
+    const edita=fn=>{ if(rodando) return; fn(); zera(); desenha(); res.textContent=`Programa: ${conta()}.`; };
+    const poe=c=>edita(()=>{ if(prog.length>=MAX){ falar('fala-a',`O programa pode ter no máximo ${MAX} comandos.`); return; } prog.push(c); });
+    bF.onclick=()=>poe('F'); bL.onclick=()=>poe('L'); bR.onclick=()=>poe('R');
+    bApaga.onclick=()=>edita(()=>{ prog.pop(); }); bLimpa.onclick=()=>edita(()=>{ prog=[]; });
+    const acaba=(txt,fala)=>{ rodando=false; trava(false); desenha(); res.textContent=txt; if(fala) falar('fala-a',fala); };
+    bRodar.onclick=()=>{ if(rodando) return; if(!prog.length){ falar('fala-a','Primeiro monte o programa: toque nos comandos.'); return; }
+      rodando=true; trava(true); zera(); desenha(); res.textContent='Rodando...'; let i=0;
+      const anda=()=>{ if(!grade.isConnected) return; // a criança saiu deste passo
+        const c=prog[i], Fa=F(); atual=i;
+        if(c==='L') pos[2]=(pos[2]+3)%4; else if(c==='R') pos[2]=(pos[2]+1)%4;
+        else{ const nr=pos[0]+DR[pos[2]][0], nc=pos[1]+DR[pos[2]][1], fora=nr<0||nc<0||nr>=Fa.n||nc>=Fa.n;
+          if(fora||parede(nr,nc)){ erro=i; acaba(`Opa! No comando ${i+1} (ANDE 1) o robô ia bater ${fora?'na borda':'na parede'}. Ache o erro, apague e tente de novo.`,'Bateu! Siga o programa com o dedo e ache o passo que saiu do caminho.'); return; }
+          pos[0]=nr; pos[1]=nc; rastro.add(nr+','+nc); }
+        desenha(); i++;
+        if(i<prog.length){ setTimeout(anda,VEL); return; }
+        if(pos[0]===Fa.fim[0]&&pos[1]===Fa.fim[1]){ venceu.add(f);
+          const novo=metas.map((m,k)=>m[1]===f&&(!m[2]||prog.length<=m[2])?marca(k):false).some(Boolean), curto=metas.find(m=>m[1]===f&&m[2]&&prog.length>m[2]);
+          acaba(`Chegou à estrela com ${conta()}! ⭐`,(novo?'Chegou! Meta cumprida. ':'Chegou de novo! ')+(curto?`Será que dá com menos comandos? O menor programa tem ${curto[2]}.`:f<fases.length-1?'Agora tente a próxima fase.':'Você venceu a última fase!'));
+        }else acaba(`O robô terminou o programa longe da estrela, com ${conta()}. Faltou algum passo?`,'Quase! Siga o programa com o dedo e veja onde faltou um passo.'); };
+      setTimeout(anda,VEL); };
+    fases.forEach((_,i)=>{ const b=el('button','btn sec'); b.onclick=()=>{ if(rodando) return; f=i; prog=[]; zera(); desenha(); res.textContent=`Fase ${i+1}: leve o robô até a estrela.`; }; fb.appendChild(b); });
+    zera(); desenha(); res.textContent='Fase 1: leve o robô até a estrela.';
+    const box=el('div','robo'); box.id='robo'; box.append(fb,grade,cmds,lista,ctl,res); C.appendChild(box);
+  }}
+};
 function passo(){
   const p=A.passos[A.i], C=$('aula-corpo'); C.textContent='';
   A.snap={log:A.log.length,marcas:A.marcas.length,abertas:A.abertas.length,acertos:A.acertos,conc:JSON.stringify(A.conc),auto:A.auto}; // como estava no começo deste passo
@@ -1403,37 +1800,17 @@ function passo(){
     C.appendChild(nav);
     if(p.t==='papel') falar('fala-a','Agora é longe da tela. Capricha no desenho e explica para o professor.');
     if(p.t==='lab') falar('fala-a','Mão na massa! Faça no computador ou no celular e depois mostre ao professor.');
-  }else if(p.t==='bits'||p.t==='cor'){ // explorar no site: cartões binários ou mistura de luzes. Não conta nota.
-    const h=el('h2','aula-h'); h.append(el('span','aula-ic',p.ic||'🧪'),document.createTextNode(' '+p.h)); C.appendChild(h);
+  }else if(EXPLORA[p.t]){ // explorar no site (cartões, cores, cofre, cifra, robô). Não conta nota.
+    const X=EXPLORA[p.t], h=el('h2','aula-h'); h.append(el('span','aula-ic',p.ic||'🧪'),document.createTextNode(' '+p.h)); C.appendChild(h);
     p.txt.forEach(t=>C.appendChild(el('p','aula-p',t)));
-    const metas=p.metas||[], feitas=new Set(), lm=el('ul','lab-metas'); lm.id='lab-metas'; let mexeu=false; // as metas só contam depois que a criança mexe
-    const pintaMetas=()=>{ lm.textContent=''; metas.forEach((m,k)=>lm.appendChild(el('li',feitas.has(k)?'ok':'',`${feitas.has(k)?'✓':'○'} Faça ${p.t==='bits'?'o número '+m:m[0]}`))); };
-    if(p.t==='bits'){
-      const n=p.n||5, on=new Array(n).fill(false), lin=el('div','bits'+(n>5?' b8':'')); lin.id='bits'; lin.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
-      const res=el('p','bits-res'); res.id='bits-res'; res.setAttribute('aria-live','polite');
-      const conta=()=>{ const v=on.reduce((s,x,i)=>s+(x?2**(n-1-i):0),0); res.textContent=`Binário: ${on.map(x=>x?1:0).join('')} · Número: ${v}`;
-        if(mexeu) metas.forEach((m,k)=>{ if(v===m&&!feitas.has(k)){ feitas.add(k); falar('fala-a',`Isso! ${m} em binário é ${m.toString(2).padStart(n,'0')}.`); } }); pintaMetas(); };
-      on.forEach((_,i)=>{ const val=2**(n-1-i), b=el('button','bit'); b.setAttribute('aria-label',`Cartão de ${val}`);
-        const desenha=()=>{ b.textContent=''; b.append(el('b','',String(val)),el('span','bit-bol',on[i]&&n<=5?'●'.repeat(val):''),el('i','',on[i]?'1':'0')); b.classList.toggle('on',on[i]); b.setAttribute('aria-pressed',on[i]?'true':'false'); };
-        b.onclick=()=>{ mexeu=true; on[i]=!on[i]; desenha(); conta(); }; desenha(); lin.appendChild(b); });
-      C.append(lin,res); conta();
-    }else{
-      const v=[0,0,0], tol=25, nomes=['Vermelho (R)','Verde (G)','Azul (B)'], caixa=el('div','cor-amostra'); caixa.id='cor-amostra';
-      const res=el('p','bits-res'); res.id='cor-res'; res.setAttribute('aria-live','polite');
-      const hex=()=>'#'+v.map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
-      const conta=()=>{ caixa.style.background=`rgb(${v.join(',')})`; res.textContent=`Vermelho ${v[0]} · Verde ${v[1]} · Azul ${v[2]}`+(p.hex?` · código ${hex()}`:'');
-        if(mexeu) metas.forEach((m,k)=>{ if(!feitas.has(k)&&m[1].every((x,j)=>Math.abs(x-v[j])<=tol)){ feitas.add(k); falar('fala-a',`Você fez ${m[0]}!`); } }); pintaMetas(); };
-      const bar=el('div','cor-barras');
-      nomes.forEach((nm,i)=>{ const lb=el('label','cor-lin'), r=document.createElement('input'), num=el('span','cor-num','0');
-        r.type='range'; r.min='0'; r.max='255'; r.step='1'; r.value='0'; r.id='cor-'+'rgb'[i]; r.setAttribute('aria-label',nm);
-        r.oninput=()=>{ mexeu=true; v[i]=+r.value; num.textContent=r.value; conta(); }; lb.append(el('span','',nm),r,num); bar.appendChild(lb); });
-      C.append(caixa,bar,res); conta();
-    }
-    if(metas.length) C.appendChild(lm);
+    const metas=p.metas||[], feitas=new Set(), lm=el('ul','lab-metas'); lm.id='lab-metas';
+    const pinta=()=>{ lm.textContent=''; metas.forEach((m,k)=>lm.appendChild(el('li',feitas.has(k)?'ok':'',`${feitas.has(k)?'✓':'○'} ${X.meta(m)}`))); };
+    falar('fala-a',X.fala);
+    X.monta(p,C,(k,frase)=>{ if(feitas.has(k)) return false; feitas.add(k); if(frase) falar('fala-a',frase); pinta(); return true; });
+    pinta(); if(metas.length) C.appendChild(lm);
     const nav=el('div','aula-nav');
     if(A.i>0&&A.passos[A.i-1].t==='info'){const vb=el('button','btn sec','← Voltar'); vb.onclick=()=>{A.i--;passo();window.scrollTo(0,0);}; nav.appendChild(vb);}
     nav.appendChild(seguir('Fiz, próximo')); C.appendChild(nav);
-    falar('fala-a',p.t==='bits'?'Toque nos cartões e veja o número mudar. Consegue fazer os números da lista?':'Arraste as barras e misture as luzes. Consegue fazer as cores da lista?');
   }else if(p.t==='q'){
     C.appendChild(el('h2','aula-h',p.q));
     const X=el('div','itens'); X.id='opts'; const ex=el('p','aula-expl'); const nav=el('div','aula-nav');
@@ -1606,12 +1983,12 @@ const TEMAS=['O que é um computador','As peças de fora','As peças de dentro',
 const REGRA_TXT={reforco:'Regra de avanço: 80% ou mais segue. De 50% a 79% o aluno faz uma missão curta de reforço, só com os conceitos em que errou, e segue. Abaixo de 50% refaz a aula com outros exemplos.',refazer:'Regra de avanço: abaixo de 80% o aluno refaz a aula inteira com outros exemplos.',livre:'Regra de avanço: nenhuma aula trava. A nota aparece só no painel de alunos.'};
 function pintarMaterias(){
   const L=$('p-materias-lista'); L.textContent='';
-  const TIPO={info:'Explicação',q:'Pergunta',classe:'Classificar',papel:'Desafio no papel',lab:'Mão na massa',aberta:'Resposta escrita',auto:'Autoavaliação',bits:'Explorar no site (cartões binários, sem nota)',cor:'Explorar no site (mistura de cores, sem nota)'};
+  const TIPO=Object.assign({info:'Explicação',q:'Pergunta',classe:'Classificar',papel:'Desafio no papel',lab:'Mão na massa',aberta:'Resposta escrita',auto:'Autoavaliação'},...Object.keys(EXPLORA).map(k=>({[k]:EXPLORA[k].nome})));
   const lista=(tit,ps)=>{const d=el('details','prof-det'); d.appendChild(el('summary','',tit)); const ul=el('ol');
     ps.forEach(p=>{const li=el('li');
       li.append(el('b','',`[${p.s}] ${TIPO[p.t]}: `),document.createTextNode(p.h||p.q||''));
-      if(p.t==='info'||p.t==='papel'||p.t==='lab'||p.t==='bits'||p.t==='cor') li.appendChild(el('div','',p.txt.join(' ')));
-      if(p.metas) li.appendChild(el('div','','Desafios: '+p.metas.map(m=>Array.isArray(m)?m[0]:m).join(', ')+'.'));
+      if(p.t==='info'||p.t==='papel'||p.t==='lab'||EXPLORA[p.t]) li.appendChild(el('div','',p.txt.join(' ')));
+      if(p.metas) li.appendChild(el('div','','Desafios: '+p.metas.map((EXPLORA[p.t]&&EXPLORA[p.t].desafio)||(m=>Array.isArray(m)?m[0]:m)).join(', ')+'.'));
       if(p.t==='q') li.appendChild(el('div','',`Resposta: ${p.o[p.a]}. ${p.e}`));
       if(p.t==='classe') li.appendChild(el('div','',p.itens.map(i=>`${i[0]} = ${p.cats[i[1]]}`).join('; ')));
       ul.appendChild(li);});
