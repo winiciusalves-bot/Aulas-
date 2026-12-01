@@ -202,6 +202,28 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 .aula-expl{margin:12px 0 0;font-size:16px;line-height:1.5;min-height:24px}
 .aula-ta{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;background:#0a1230;border:1.5px solid var(--blue);color:var(--txt);resize:vertical}
 .item.errada{border-color:var(--bad)!important}
+.bits{display:grid;gap:8px;margin:4px 0 10px}
+.bit{min-width:0;min-height:96px;border-radius:12px;border:2px solid var(--line);background:#0a1230;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:8px 4px}
+.bit b{font-size:20px}
+.bit i{font-style:normal;font-size:18px;font-weight:700}
+.bit .bit-bol{font-size:10px;line-height:1.15;color:var(--gold);word-break:break-all;max-width:62px;min-height:12px;text-align:center}
+.bit.on{border-color:var(--gold);background:#2a2410;color:var(--txt)}
+.bit.on i{color:var(--gold)}
+.bits.b8{gap:4px}
+.bits.b8 .bit{min-height:72px;padding:6px 0}
+.bits.b8 .bit b{font-size:15px}
+.bits-res{font-size:18px;font-weight:600;margin:4px 0 12px}
+.lab-metas{list-style:none;padding:0;margin:0 0 12px}
+.lab-metas li{margin:4px 0;color:var(--mut)}
+.lab-metas li.ok{color:var(--ok)}
+.cor-amostra{height:110px;border-radius:14px;border:2px solid var(--line);margin:4px 0 12px;background:#000}
+.cor-barras{display:grid;gap:10px;margin:0 0 8px}
+.cor-lin{display:grid;grid-template-columns:104px 1fr 38px;align-items:center;gap:8px;font-size:15px}
+.cor-lin input{width:100%;min-height:32px}
+.cor-num{text-align:right;font-variant-numeric:tabular-nums}
+#cor-r{accent-color:#ff5d73}
+#cor-g{accent-color:#3fd18c}
+#cor-b{accent-color:#3d8bff}
 .prof-det{margin-top:8px;font-size:14px}.prof-det summary{cursor:pointer;color:var(--cy)}.prof-det li{margin:4px 0;color:var(--mut)}.prof-det b{color:var(--txt)}
 .aluno-aula{border-top:1px solid #1b2a52;margin-top:8px;padding-top:8px}
 .aluno-aula h3{font-size:15px;margin:0 0 4px}
@@ -510,7 +532,7 @@ function pintarMapa(){
   $('msg-mapa').textContent=!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
     :prox&&precisaReforco(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Falta pouco: faça a missão de reforço, que é curta, e a próxima aula abre.`
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
-    :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
+    :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].onde||AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
     :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
   const M=$('mapa'); M.textContent='';
@@ -555,7 +577,8 @@ function pintarMapa(){
 }
 
 /* ---------- Conteúdo das aulas ----------
-   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto). lab = mão na massa no computador ou no celular.
+   Cada passo: s = parte da aula; t = tipo (info, q, classe, papel, lab, aberta, auto, bits, cor). lab = mão na massa no computador ou no celular.
+   bits e cor = explorar no próprio site (cartões binários e mistura de luzes), sem nota; metas = desafios da lista. onde = como o mapa diz onde a aula é feita.
    g:'A' ou g:'B' = só aquele grupo. B:{...} = troca campos para o Grupo B.
    c = conceito medido (aparece no painel do professor). */
 const AULAS={
@@ -728,6 +751,117 @@ const AULAS={
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras a diferença entre um programa e um arquivo. Dê um exemplo de cada.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras a diferença entre sistema operacional, aplicativo e arquivo. Dê um exemplo de cada.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+5:{titulo:'Dados: como tudo vira número',curto:'Dados: como tudo vira número',ap:'📝 Papel e computador',onde:'papel e no computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🔢',h:'Hoje: como tudo vira número',txt:['Na aula passada você viu que tudo o que fica guardado no computador é um arquivo: foto, música, desenho, trabalho da escola.','Hoje você vai descobrir um segredo: por dentro, todo arquivo é feito só de números. E o computador escreve esses números usando só 0 e 1.','No fim da aula você vai mandar uma mensagem secreta em código de computador, que só quem aprendeu hoje consegue decifrar.'],robo:'O seu robô também pensa em números: o sensor mede a distância até a parede e manda um número para a placa.',
+  B:{txt:['Na aula 4 você viu arquivos, extensões e processos. Hoje você vai abrir o arquivo por dentro: tudo o que o computador guarda é número, escrito com só dois algarismos, 0 e 1.','Você vai ver o bit e o byte, contar em binário, descobrir como letras, cores e sons viram números e entender de vez as unidades KB, MB, GB e TB.','No fim, você vai trocar mensagens secretas em binário, do jeito que o computador guarda o texto.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: como você acha que o computador guarda uma foto? Escreva do seu jeito. Aqui não existe resposta errada.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: uma foto, uma música e um texto são coisas bem diferentes. O que você acha que elas têm em comum dentro do computador? Escreva do seu jeito.'}},
+ {s:'Início',t:'q',q:'Revisão: a foto da praia que ficou guardada no celular é...',o:['Um arquivo','Um programa','Uma peça'],a:0,e:'A foto é um arquivo, guardado no armazenamento. Hoje você vai ver do que um arquivo é feito por dentro.',c:'revisão de arquivos',
+  B:{q:'Revisão: o arquivo "praia.jpg" é de que tipo?',o:['Imagem','Música','Programa'],a:0,e:'A extensão .jpg é de imagem. Hoje você vai ver que, por dentro, essa imagem é uma lista enorme de números.'}},
+ {s:'Início',g:'A',t:'q',q:'Revisão: quando você salva um desenho, ele vai da memória RAM para...',o:['O armazenamento, o HD ou o SSD','A tela','O mouse'],a:0,e:'Salvar copia da mesa de trabalho (a RAM) para a estante (o HD ou o SSD). E lá dentro o desenho vira números.',c:'revisão de arquivos'},
+ {s:'Explicação',t:'info',ic:'💡',h:'Ligado e desligado: o bit',txt:['Dentro do computador existem bilhões de chavinhas minúsculas. Cada uma só tem dois jeitos: ligada ou desligada, como o interruptor da luz.','Desligada vale 0. Ligada vale 1. Cada chavinha dessas guarda um bit, a menor informação que existe no computador.','Com um bit só dá para dizer pouca coisa: sim ou não, aceso ou apagado. Mas, juntando muitos bits, dá para guardar qualquer coisa: textos, fotos, músicas e jogos.'],robo:'O sensor de toque do robô funciona como um bit: encostou é 1, não encostou é 0.',
+  B:{txt:['O processador e a memória são feitos de bilhões de transistores, chaves elétricas minúsculas. Cada uma fica em um de dois estados: deixa a corrente passar ou não deixa.','Esses dois estados são escritos como 1 e 0. Cada 0 ou 1 é um bit (do inglês binary digit, dígito binário), a menor unidade de informação.','Por que só dois estados? Porque é fácil e seguro distinguir "tem" e "não tem", mesmo com bilhões de operações por segundo. E cada bit a mais dobra as combinações: 1 bit dá 2 (0 e 1), 2 bits dão 4 (00, 01, 10 e 11) e 3 bits dão 8.']}},
+ {s:'Explicação',t:'q',q:'Um bit pode valer...',o:['Só 0 ou 1','Qualquer número de 0 a 9','Qualquer letra'],a:0,e:'Um bit é como um interruptor: só tem dois jeitos, 0 (desligado) ou 1 (ligado).',c:'bit e byte'},
+ {s:'Explicação',g:'B',t:'q',q:'Com 3 bits, quantas combinações diferentes existem?',o:['8','3','6'],a:0,e:'Cada bit dobra as possibilidades: 2 × 2 × 2 = 8. Elas vão de 000 até 111.',c:'bit e byte'},
+ {s:'Explicação',t:'info',ic:'🃏',h:'Contando com 0 e 1: os cartões de bolinhas',txt:['Imagine 5 cartões. O primeiro tem 1 bolinha, o segundo 2, o terceiro 4, o quarto 8 e o quinto 16. Cada cartão tem o dobro de bolinhas do anterior.','Coloque os cartões em fila, do 16 ao 1. Cada cartão pode ficar virado para cima, e vale 1, ou virado para baixo, e vale 0.','Para saber o número, some as bolinhas dos cartões virados para cima. Exemplo: o 8 e o 2 para cima dão 10, e escrevemos 01010. Esse jeito de escrever números só com 0 e 1 se chama binário.'],
+  B:{h:'Contando em binário',txt:['No nosso jeito de contar, o decimal, cada casa vale 10 vezes a casa da direita: unidade, dezena, centena. No binário, cada casa vale o dobro da casa da direita: 1, 2, 4, 8, 16, 32, 64 e 128.','Para ler um número binário, some o valor das casas que têm 1. Exemplo: 1101 = 8 + 4 + 0 + 1 = 13.','Para escrever um número em binário, comece pela maior casa que cabe nele e vá descendo. 21 = 16 + 4 + 1, então 21 em binário é 10101.','Com 8 casas, ou 8 bits, dá para escrever de 0 (00000000) até 255 (11111111): são 256 números diferentes.']}},
+ {s:'Explicação',t:'bits',ic:'🃏',h:'Vire os cartões',txt:['Toque nos cartões para virar. Cartão aceso vale 1 e mostra as bolinhas; apagado vale 0. Embaixo aparece o número.','Faça os números da lista. Depois faça a sua idade e mostre ao professor.'],n:5,metas:[5,10,17,31],c:'contar em binário',
+  B:{txt:['Toque nas casas para ligar e desligar os bits. Embaixo aparece o número em decimal.','Faça os números da lista. Depois faça a sua idade e mostre ao professor.'],n:8,metas:[13,42,100,255]}},
+ {s:'Explicação',t:'q',q:'Nos cartões 16, 8, 4, 2 e 1, só o 4 e o 1 estão virados para cima. Que número é esse?',o:['5','41','4'],a:0,e:'Somamos as bolinhas dos cartões para cima: 4 + 1 = 5. Em binário: 00101.',c:'contar em binário',
+  B:{q:'Quanto vale o número binário 1011?',o:['11','9','13'],a:0,e:'1011 = 8 + 0 + 2 + 1 = 11.'}},
+ {s:'Explicação',t:'q',q:'Como fica o número 9 nos cartões 16, 8, 4, 2 e 1?',o:['01001: o 8 e o 1 para cima','00111: o 4, o 2 e o 1 para cima','10010: o 16 e o 2 para cima'],a:0,e:'9 = 8 + 1. Ficam para cima só o cartão 8 e o cartão 1: 01001.',c:'contar em binário',
+  B:{q:'Como se escreve 42 em binário?',o:['101010','110010','100110'],a:0,e:'42 = 32 + 8 + 2. As casas 32, 8 e 2 ficam com 1: 101010.'}},
+ {s:'Explicação',g:'B',t:'q',q:'Qual é o maior número que cabe em 8 bits?',o:['255','256','128'],a:0,e:'11111111 = 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255. Contando o zero, são 256 números diferentes.',c:'bit e byte'},
+ {s:'Explicação',t:'info',ic:'📦',h:'O byte: um pacote de 8 bits',txt:['Os bits trabalham em grupos de 8. Um grupo de 8 bits se chama byte.','Um byte guarda um número de 0 até 255, ou uma letra. Cada letra sem acento de um texto ocupa um byte.','Para não confundir: bit é a chavinha. Byte é o pacotinho com 8 chavinhas.'],
+  B:{txt:['Um byte é um grupo de 8 bits. É a unidade que o computador usa para medir o tamanho dos arquivos e da memória.','Um byte guarda 256 valores diferentes: um número de 0 a 255, ou um caractere de texto.','Cuidado com a letra: b minúsculo é bit e B maiúsculo é byte. O tamanho dos arquivos vem em bytes (KB, MB, GB). A velocidade da internet vem em bits por segundo (Mbps). Na aula 6 você vai fazer essa conta.']}},
+ {s:'Explicação',t:'q',q:'Quantos bits tem um byte?',o:['8','2','10'],a:0,e:'Um byte é um pacote de 8 bits.',c:'bit e byte',
+  B:{q:'"Mb" e "MB" são a mesma coisa?',o:['Não: Mb é megabit, e MB é megabyte, 8 vezes maior','Sim, é só um jeito diferente de escrever','Não: MB é 10 vezes maior que Mb'],a:0,e:'b minúsculo é bit e B maiúsculo é byte. Como 1 byte tem 8 bits, 1 MB tem 8 Mb.'}},
+ {s:'Explicação',t:'info',ic:'🔤',h:'Letras viram números',txt:['Para guardar uma letra, o computador usa uma tabela em que cada letra tem o seu número.','Numa brincadeira simples, A é 1, B é 2, C é 3, e assim por diante até o Z, que é 26. Com os cartões de bolinhas, dá para escrever cada letra em binário.','O computador de verdade usa uma tabela maior, em que o A maiúsculo é o número 65. Mas a ideia é a mesma: a letra vira número, e o número vira 0 e 1.'],
+  B:{h:'A tabela de caracteres',txt:['Para guardar texto, existe uma tabela que dá um número a cada caractere: letras, algarismos, espaço e símbolos. A tabela clássica se chama ASCII.','Na ASCII, o A maiúsculo é 65, o B é 66, e assim até o Z, que é 90. O a minúsculo é 97: maiúscula e minúscula são números diferentes. O espaço é 32 e o algarismo 0 é 48.','Em binário, o A (65) é 01000001 e cabe em um byte. Letras com acento, como é e ç, e os emojis vêm de uma tabela maior, o Unicode, e ocupam de 2 a 4 bytes.']}},
+ {s:'Explicação',t:'q',q:'Na brincadeira A = 1, B = 2, C = 3..., que palavra é 3, 1, 19, 1?',o:['CASA','CAMA','BOLA'],a:0,e:'C é 3, A é 1, S é 19 e A é 1: CASA. É assim que a letra vira número.',c:'letras viram números',
+  B:{q:'Na tabela ASCII, o A maiúsculo é 65. Que número é o D maiúsculo?',o:['68','69','4'],a:0,e:'As letras seguem em ordem: A 65, B 66, C 67, D 68.'}},
+ {s:'Explicação',g:'B',t:'q',q:'Para o computador, "Casa" e "casa" são a mesma palavra?',o:['Não: o C maiúsculo (67) e o c minúsculo (99) são números diferentes','Sim, as letras são as mesmas','Só se estiverem em negrito'],a:0,e:'Maiúscula e minúscula têm números diferentes na tabela. Por isso as senhas diferenciam maiúsculas e minúsculas.',c:'letras viram números'},
+ {s:'Explicação',t:'info',ic:'🎨',h:'Cores viram números',txt:['A tela é feita de pixels, os pontinhos de luz que você viu na aula 2. Cada pixel mistura três luzes: vermelha, verde e azul.','A força de cada luz é um número de 0, apagada, até 255, no máximo. Vermelho 255, verde 0 e azul 0 dá vermelho puro.','Misturando as luzes aparecem as outras cores: vermelho com verde dá amarelo. As três no máximo dão branco. As três apagadas dão preto.'],robo:'Se o robô tiver uma luz colorida, o programa manda três números para ela: quanto de vermelho, de verde e de azul.',
+  B:{txt:['Cada pixel guarda a cor como três números, um para cada luz: R (red, vermelho), G (green, verde) e B (blue, azul). É o sistema RGB.','Cada número vai de 0 a 255, então ocupa um byte, e o pixel todo ocupa 3 bytes. São 256 × 256 × 256 = 16.777.216 cores, cerca de 16,7 milhões.','Na luz, a mistura soma: vermelho com verde dá amarelo (255, 255, 0); vermelho com azul dá magenta (255, 0, 255); verde com azul dá ciano (0, 255, 255). Tudo no máximo é branco; tudo em zero é preto. Nos sites, a cor aparece em código: #FF0000 é vermelho puro, porque FF é 255 escrito em hexadecimal.','Uma foto de 12 megapixels tem 12 milhões de pixels. Sem compactar, seriam 36 milhões de bytes, cerca de 36 MB. O formato .jpg compacta, e o arquivo fica bem menor.']}},
+ {s:'Explicação',t:'cor',ic:'🎨',h:'Misture as luzes',txt:['Arraste as três barras: vermelho, verde e azul. Veja a cor e os números mudarem.','Faça as cores da lista.'],metas:[['amarelo',[255,255,0]],['branco',[255,255,255]],['preto',[0,0,0]]],c:'cores viram números',
+  B:{txt:['Arraste as três barras: R, G e B. Veja a cor, os três números e o código da cor mudarem.','Faça as cores da lista. Dica para o cinza: as três luzes iguais, no meio do caminho.'],hex:true,metas:[['amarelo',[255,255,0]],['magenta',[255,0,255]],['ciano',[0,255,255]],['laranja',[255,128,0]],['cinza',[128,128,128]]]}},
+ {s:'Explicação',t:'q',q:'Vermelho 255, verde 255 e azul 0. Que cor aparece?',o:['Amarelo','Roxo','Preto'],a:0,e:'Luz vermelha com luz verde dá amarelo. O azul está apagado.',c:'cores viram números',
+  B:{q:'Um pixel tem R = 0, G = 0 e B = 0. Que cor ele mostra?',o:['Preto','Branco','Azul'],a:0,e:'As três luzes apagadas dão preto. As três em 255 dariam branco.'}},
+ {s:'Explicação',g:'B',t:'q',q:'Quantos bytes ocupa um pixel no sistema RGB comum?',o:['3 bytes, um para cada cor','1 bit','8 bytes'],a:0,e:'São três números de 0 a 255, um para o vermelho, um para o verde e um para o azul. Cada número ocupa um byte.',c:'cores viram números'},
+ {s:'Explicação',t:'info',ic:'🎵',h:'Sons viram números',txt:['O som é um tremor no ar. O microfone sente esse tremor, e o computador mede a força dele muitas e muitas vezes por segundo.','Cada medida vira um número. A música guardada é uma lista enorme desses números.','Na hora de tocar, o computador lê os números e faz a caixa de som tremer do mesmo jeito. Aí você ouve a música.'],robo:'Se o robô tiver microfone, ele também transforma o som em números para decidir o que fazer, como parar quando alguém bate palma.',
+  B:{txt:['O som é uma onda de pressão no ar. O microfone transforma a onda em sinal elétrico, e o computador mede esse sinal em intervalos bem curtos. Cada medida é uma amostra.','No áudio de CD são 44.100 amostras por segundo em cada um dos dois canais (estéreo), e cada amostra é um número de 16 bits, ou 2 bytes.','Isso dá 44.100 × 2 × 2 = 176.400 bytes por segundo, cerca de 10 MB por minuto. O formato .mp3 compacta, e o arquivo fica bem menor.']}},
+ {s:'Explicação',t:'q',q:'Como a música fica guardada no computador?',o:['Como uma lista de números: as medidas do som','Como um disquinho que gira dentro da memória','Como um desenho da caixa de som'],a:0,e:'O computador mede o som muitas vezes por segundo e guarda cada medida como um número.',c:'tudo vira número'},
+ {s:'Explicação',t:'q',q:'Foto, música e texto: o que eles têm em comum dentro do computador?',o:['Todos viram números, guardados como 0 e 1','Nada: cada um é guardado de um jeito mágico','Todos são programas'],a:0,e:'Tudo o que o computador guarda vira número. A foto vira cores, a música vira medidas do som e o texto vira números da tabela de letras.',c:'tudo vira número'},
+ {s:'Explicação',t:'info',ic:'📏',h:'KB, MB, GB e TB: o tamanho dos arquivos',txt:['Arquivo grande tem muitos bytes. Para não escrever números enormes, usamos unidades, como fazemos com o metro e o quilômetro.','Do menor para o maior: KB (quilobyte), MB (megabyte), GB (gigabyte) e TB (terabyte). Cada uma vale cerca de mil vezes a anterior.','Um texto curto tem poucos KB. Uma música tem alguns MB. Um jogo pode ter muitos GB. Um disco grande tem 1 TB ou mais.'],
+  B:{txt:['1 KB é cerca de mil bytes; 1 MB, cerca de mil KB; 1 GB, cerca de mil MB; 1 TB, cerca de mil GB.','Por que "cerca de"? Os fabricantes de discos contam de mil em mil: para eles, 1 GB = 1.000.000.000 bytes. O Windows conta de 1.024 em 1.024, porque 1.024 = 2¹⁰ é um número redondo em binário: para ele, 1 GB = 1.073.741.824 bytes.','Para ter noção: uma página de texto tem poucos KB, uma foto de celular alguns MB, um filme alguns GB e um HD externo 1 ou 2 TB.']}},
+ {s:'Explicação',t:'q',q:'Qual é a ordem certa, do menor para o maior?',o:['KB, MB, GB, TB','GB, KB, TB, MB','TB, GB, MB, KB'],a:0,e:'Quilo, mega, giga, tera: cada um vale cerca de mil vezes o anterior.',c:'unidades de medida',
+  B:{q:'Quantas músicas de 5 MB cabem, mais ou menos, em 1 GB livre?',o:['Cerca de 200','Cerca de 5','Cerca de 5.000'],a:0,e:'1 GB é cerca de 1.000 MB. 1.000 ÷ 5 = 200 músicas.'}},
+ {s:'Explicação',t:'q',q:'O que é maior: uma foto de 3 MB ou um jogo de 3 GB?',o:['O jogo de 3 GB','A foto de 3 MB','Os dois têm o mesmo tamanho'],a:0,e:'GB é cerca de mil vezes maior que MB. O jogo ocupa mais ou menos o espaço de mil fotos dessas.',c:'unidades de medida',
+  B:{q:'Uma foto sem compactar tem 1000 × 1000 pixels e 3 bytes por pixel. Quanto ela ocupa?',o:['Cerca de 3 MB','Cerca de 3 KB','Cerca de 3 GB'],a:0,e:'1000 × 1000 = 1 milhão de pixels. Vezes 3 bytes dá 3 milhões de bytes, cerca de 3 MB.'}},
+ {s:'Explicação',g:'B',t:'info',ic:'🕵️',h:'O mistério dos 477 GB, agora com a conta',txt:['Na aula 1 você viu que um SSD vendido como 512 GB aparece no Windows com menos espaço. Agora dá para fazer a conta.','O fabricante conta 512 GB = 512.000.000.000 bytes. O Windows divide esse número por 1.073.741.824, o GB dele, e chega a cerca de 476,8. Por isso aparece algo entre 476 e 477 GB.','Não sumiu nada: é a mesma quantidade de bytes, medida com duas réguas. Além disso, num computador novo, uma parte do disco já vem ocupada pelo sistema operacional e por uma área de recuperação.']},
+ {s:'Explicação',g:'B',t:'q',q:'Um pendrive de 64 GB aparece no Windows com cerca de 59,6 GB. Por quê?',o:['O Windows conta o GB de 1.024 em 1.024, e o fabricante de mil em mil','O pendrive veio com defeito','Os arquivos apagados continuam ocupando espaço'],a:0,e:'64.000.000.000 ÷ 1.073.741.824 ≈ 59,6. É o mesmo espaço, medido com outra régua.',c:'mil ou 1.024'},
+ {s:'Prática',g:'A',t:'papel',ic:'🃏',h:'Mão na massa: cartões de bolinhas de papel',txt:['Pegue 5 pedaços de papel. Desenhe 1 bolinha no primeiro, 2 no segundo, 4 no terceiro, 8 no quarto e 16 no quinto.','Coloque os cartões em fila, do 16 ao 1. Com o professor, faça os números 3, 12 e 25: vire para cima só os cartões que somam o número.','Escreva a sua idade em binário: 1 para cartão virado para cima e 0 para cartão virado para baixo.','Guarde os cartões: eles vão servir no desafio do fim da aula.']},
+ {s:'Prática',t:'lab',ic:'🧪',h:'Mão na massa: quanto pesa uma palavra?',txt:['No computador: abra o Bloco de Notas, escreva BOLA e salve com o nome bola na pasta que você criou na aula 4.','Ache o arquivo, clique nele com o botão direito e escolha Propriedades. Veja o tamanho: 4 bytes, um para cada letra.','Agora escreva BOLA AZUL, salve de novo e veja o tamanho. Quantos bytes? O espaço também conta!','Sem computador? Faça a conta no papel: cada letra e cada espaço valem 1 byte.','Mostre ao professor os dois tamanhos.'],
+  B:{h:'Mão na massa: veja os números por dentro',txt:['1. Abra a Calculadora do Windows, clique no menu (☰) e escolha Programador. Digite 42 e veja a linha BIN: lá está 101010. Teste a sua idade e o número 255.','2. Abra o Bloco de Notas, escreva só a palavra Casa e salve como casa.txt na pasta Curso. Clique com o botão direito no arquivo, escolha Propriedades e veja o tamanho: 4 bytes, um por letra.','3. Troque o texto por Casa é e salve de novo. O tamanho deve ir para 7 bytes: o espaço ocupa 1 e o é ocupa 2.','4. No Paint, clique em Editar cores e monte a cor com vermelho 255, verde 128 e azul 0. Que cor apareceu?','Mostre tudo ao professor.']}},
+ {s:'Prática',t:'classe',h:'Letra, cor ou som?',txt:'Dentro do computador tudo vira número, mas de que jeito? Toque em um item e depois na caixa certa. Diga o porquê antes de tocar.',cats:{l:'Letras: tabela de caracteres',c:'Cores: vermelho, verde e azul',s:'Som: medidas da onda'},c:'letra, cor ou som',
+  itens:[['a palavra BOLA','l'],['o céu de uma foto','c'],['a música da festa','s'],['o seu nome digitado','l'],['a voz no áudio do celular','s'],['o desenho do robô','c'],['a mensagem de texto','l'],['o latido do cachorro gravado','s']],
+  B:{itens:[['a palavra BOLA','l'],['o céu de uma foto','c'],['a música da festa','s'],['o seu nome digitado','l'],['a voz no áudio do celular','s'],['o desenho do robô','c'],['a mensagem de texto','l'],['o latido do cachorro gravado','s'],['o emoji 😀','l'],['um pixel da tela','c'],['a cor #FF0000 de um site','c'],['o toque do celular','s'],['a senha Casa123','l']]}},
+ {s:'Prática',g:'A',t:'q',q:'Qual destes é o número 6 em binário, com os cartões 16, 8, 4, 2 e 1?',o:['00110','00101','01100'],a:0,e:'6 = 4 + 2. Ficam para cima os cartões 4 e 2: 00110.',c:'contar em binário'},
+ {s:'Prática',g:'B',t:'q',q:'Um texto tem 2.000 letras sem acento. Quanto ele ocupa, mais ou menos?',o:['Cerca de 2 KB','Cerca de 2 MB','Cerca de 2 GB'],a:0,e:'Cada letra sem acento ocupa 1 byte. 2.000 bytes são cerca de 2 KB.',c:'unidades de medida'},
+ {s:'Desafio',t:'papel',ic:'✉️',h:'Desafio: mensagem secreta em binário',txt:['Escolha uma palavra curta, de 3 a 5 letras. Troque cada letra pelo número dela: A = 1, B = 2, C = 3, até Z = 26.','Escreva cada número em binário com os 5 cartões (16, 8, 4, 2, 1). Exemplo: OI vira 15 e 9, que é 01111 01001.','Entregue só os zeros e uns ao professor ou a um colega. Quem decifrar primeiro ganha. Depois é a sua vez de decifrar a mensagem do outro.'],
+  B:{txt:['Escreva uma mensagem de até 8 caracteres e troque cada um pelo número dele na tabela ASCII: A = 65 até Z = 90; a = 97 até z = 122; espaço = 32.','Escreva cada número em binário com 8 bits. Exemplo: Oi vira 79 e 105, que é 01001111 01101001.','Troque mensagens com o professor ou com o outro aluno e decifre a que receber. Para conferir, use a Calculadora no modo Programador.','Para pensar: se a mensagem tivesse um ç, ela caberia em 8 bits por letra? Por quê?']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que é um bit e como o computador guarda uma letra.',c:'explicação final',min:20,
+  B:{q:'Explique com as suas palavras o que é bit, o que é byte e como uma foto vira números. Use um exemplo.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+6:{titulo:'Internet e redes',curto:'Internet e redes',ap:'🌐 Computador ou celular',onde:'computador ou no celular',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🌐',h:'Hoje: internet e redes',txt:['Na aula passada você descobriu que tudo no computador vira número: letras, cores e sons.','Hoje você vai ver como esses números viajam de um aparelho para outro, pela rede e pela internet.','No fim da aula você vai desenhar o caminho de uma mensagem do seu celular até o celular de um amigo.'],robo:'Robôs também conversam em rede: um robô pode mandar para o celular a foto que a câmera dele tirou.',
+  B:{txt:['Na aula 5 você viu que tudo vira bits. Hoje você vai ver como os bits viajam: redes, Wi-Fi, roteadores, servidores e a internet.','Você vai conhecer o endereço IP, o DNS, que traduz o nome de um site em endereço, os pacotes e o cadeado do navegador.','No fim, você vai investigar a sua própria rede com comandos de verdade e desenhar o caminho completo de uma mensagem.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: quando você manda uma mensagem para alguém, por onde você acha que ela passa até chegar? Escreva do seu jeito. Aqui não existe resposta errada.',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: o que você acha que acontece entre digitar o nome de um site e a página aparecer na tela? Escreva do seu jeito.'}},
+ {s:'Início',t:'q',q:'Revisão: dentro do computador, uma foto é guardada como...',o:['Números, escritos com 0 e 1','Tinta colorida','Um pedaço de papel'],a:0,e:'Tudo vira número. E número é fácil de mandar pela rede.',c:'revisão da aula 5',
+  B:{q:'Revisão: quantos bits tem um byte?',o:['8','2','16'],a:0,e:'8 bits formam um byte. Hoje isso vai servir para entender a velocidade da internet.'}},
+ {s:'Explicação',t:'info',ic:'🕸️',h:'O que é uma rede',txt:['Rede é quando dois ou mais aparelhos estão ligados para conversar: trocar mensagens, fotos, jogos e vídeos.','A ligação pode ser por cabo ou sem fio. Sem fio, o mais comum em casa é o Wi-Fi, que usa ondas de rádio, que a gente não vê.','A rede da sua casa liga o celular, o computador, a TV e o videogame. A internet é a rede que liga as redes do mundo inteiro.'],
+  B:{txt:['Rede é um conjunto de aparelhos ligados para trocar dados. A rede da sua casa é uma rede local (em inglês, LAN).','A ligação pode ser por cabo de rede, em geral mais estável e mais rápido, ou por Wi-Fi, que usa ondas de rádio: é mais prático, mas perde força com paredes e distância.','A internet é a rede das redes: milhões de redes ligadas no mundo todo. Entre os continentes, a maior parte dos dados viaja por cabos de fibra óptica no fundo do mar, levando luz.']}},
+ {s:'Explicação',t:'q',q:'O que é uma rede?',o:['Aparelhos ligados para trocar informações','Um programa de desenho','Uma peça de dentro do computador'],a:0,e:'Rede é aparelho ligado em aparelho, por cabo ou sem fio, para conversar.',c:'o que é rede',
+  B:{q:'Qual é a diferença entre a rede da sua casa e a internet?',o:['A rede de casa liga os seus aparelhos; a internet liga milhões de redes do mundo','Não existe diferença','A internet só funciona com cabo'],a:0,e:'A rede de casa é local. A internet é a rede das redes, que liga a sua casa ao resto do mundo.'}},
+ {s:'Explicação',t:'q',q:'O Wi-Fi leva os dados...',o:['Por ondas de rádio, sem fio','Por canos de água','Pelo cabo do fone de ouvido'],a:0,e:'O Wi-Fi usa ondas de rádio, que a gente não vê, para levar os dados sem fio.',c:'o que é rede',
+  B:{q:'O videogame trava no Wi-Fi, no quarto mais longe do roteador. O que costuma ajudar mais?',o:['Ligar o videogame no roteador com um cabo de rede','Trocar o controle','Aumentar o volume da TV'],a:0,e:'O cabo é mais estável. O Wi-Fi perde força com as paredes e a distância.'}},
+ {s:'Explicação',t:'info',ic:'📡',h:'O roteador: o carteiro da casa',txt:['O roteador é a caixinha com luzes que fica em casa, às vezes com anteninhas. É ele que faz o Wi-Fi.','Ele é o carteiro da casa: recebe as mensagens que chegam da internet e entrega cada uma ao aparelho certo. E leva para fora as mensagens que saem.','O roteador fica ligado no cabo da empresa de internet, o provedor. Sem ele, os aparelhos da casa ficam sem internet.'],robo:'Se o robô tiver Wi-Fi, ele também passa pelo roteador para mandar fotos e receber ordens.',
+  B:{txt:['O roteador liga a sua rede local à internet e decide o caminho de cada mensagem. Em casa, ele também costuma fazer o Wi-Fi.','Ele fica ligado ao provedor de internet, a empresa que você paga, em geral por fibra óptica ou por cabo. Muitas vezes o modem do provedor e o roteador estão na mesma caixa.','Na internet existem milhões de roteadores. Cada um olha o endereço de destino da mensagem e passa para o próximo, mais perto do destino, como carteiros de várias cidades.']}},
+ {s:'Explicação',t:'q',q:'Quem entrega para o aparelho certo as mensagens que chegam da internet na sua casa?',o:['O roteador','A impressora','A caixa de som'],a:0,e:'O roteador é o carteiro da casa: recebe da internet e entrega para cada aparelho.',c:'roteador e servidor',
+  B:{q:'O que um roteador faz na internet?',o:['Olha o endereço de destino e passa a mensagem para o próximo, mais perto do destino','Guarda todos os sites do mundo','Escreve as mensagens'],a:0,e:'Os roteadores encaminham as mensagens de um para o outro até chegar ao destino.'}},
+ {s:'Explicação',t:'info',ic:'🗄️',h:'Servidores e a nuvem',txt:['Servidor é um computador que fica ligado o tempo todo, servindo coisas para muita gente: vídeos, jogos, sites e mensagens.','Quando você assiste a um vídeo, ele vem de um servidor que pode estar em outra cidade ou em outro país.','A nuvem não é nuvem de verdade. É o computador de outra pessoa: as fotos guardadas na nuvem estão em servidores de uma empresa.'],
+  B:{txt:['Servidor é um computador que espera pedidos e responde: entrega páginas, vídeos, partidas de jogo e mensagens. Quem faz o pedido, como o seu navegador, é o cliente.','As empresas juntam milhares de servidores em prédios chamados data centers, com energia reserva e refrigeração.','Nuvem é guardar arquivos ou usar programas nos servidores de uma empresa, pela internet. Vantagens: dá para acessar de qualquer aparelho, e nada se perde se o celular quebrar. Cuidados: depende de internet e da segurança da sua conta.']}},
+ {s:'Explicação',t:'q',q:'As fotos "na nuvem" ficam guardadas...',o:['Em servidores de uma empresa, que são computadores','No céu, dentro das nuvens','Só dentro do seu celular'],a:0,e:'A nuvem é o computador de outra pessoa: servidores ligados à internet.',c:'nuvem',
+  B:{q:'Qual é uma vantagem e qual é um cuidado de guardar as fotos na nuvem?',o:['Vantagem: acessa de qualquer aparelho. Cuidado: depende de internet e de uma conta bem protegida','Vantagem: não ocupa espaço em lugar nenhum. Cuidado: nenhum','Vantagem: funciona sem internet. Cuidado: só funciona de dia'],a:0,e:'A nuvem são servidores de uma empresa: dá para acessar de qualquer lugar, mas é preciso internet e cuidar bem da conta.'}},
+ {s:'Explicação',t:'q',q:'Você assiste a um vídeo na internet. De onde ele vem?',o:['De um servidor, que manda o vídeo pela internet','Do roteador, que grava todos os vídeos do mundo','Da tela do celular'],a:0,e:'O vídeo está guardado num servidor. O roteador só entrega o que chega.',c:'roteador e servidor'},
+ {s:'Explicação',t:'info',ic:'🏠',h:'Endereços, sites e aplicativos',txt:['Para uma carta chegar, ela precisa de endereço. Na rede é igual: cada aparelho ligado tem um endereço, que é um número.','O endereço dos sites é difícil de decorar, então usamos nomes. Um serviço da internet troca o nome pelo número, como a agenda do celular troca o nome de uma pessoa pelo telefone dela.','Site é o que você abre no navegador, digitando o endereço. Aplicativo é o programa instalado no celular. Os dois conversam com servidores.'],
+  B:{h:'Endereço IP e DNS',txt:['Cada aparelho na rede tem um endereço IP. No formato mais comum, o IPv4, são quatro números de 0 a 255 separados por pontos, como 192.168.0.10. Cada número cabe em um byte, e o endereço todo tem 32 bits.','Como os endereços IPv4 estão acabando, existe também o IPv6, com 128 bits, escrito em hexadecimal, como 2001:db8::1.','Ninguém decora números de sites. O DNS é a agenda da internet: você digita o nome do site, e o DNS responde com o endereço IP do servidor. Só então o navegador faz o pedido.','Na rede de casa, o roteador dá a cada aparelho um endereço local, muitas vezes começando com 192.168. Para fora, a casa toda costuma aparecer com um único endereço.']}},
+ {s:'Explicação',t:'q',q:'Para que serve o endereço na rede?',o:['Para a mensagem chegar ao aparelho certo','Para deixar a tela mais bonita','Para carregar a bateria'],a:0,e:'Como numa carta, o endereço diz para onde a mensagem vai.',c:'endereço e DNS',
+  B:{q:'O que o DNS faz?',o:['Troca o nome do site pelo endereço IP do servidor','Deixa a internet mais rápida','Guarda as fotos na nuvem'],a:0,e:'O DNS é a agenda da internet: entra o nome, sai o endereço IP.'}},
+ {s:'Explicação',g:'B',t:'q',q:'Qual destes pode ser um endereço IPv4 de verdade?',o:['192.168.0.25','192.168.0.300','192.168.25'],a:0,e:'São quatro números de 0 a 255. O 300 passa de 255, e o último só tem três números.',c:'endereço e DNS'},
+ {s:'Explicação',g:'A',t:'q',q:'Você digita um endereço no navegador e a página abre. Você está usando...',o:['Um site','Um aplicativo instalado','Uma peça do computador'],a:0,e:'Site é o que se abre no navegador pelo endereço. Aplicativo é instalado no aparelho.',c:'site e aplicativo'},
+ {s:'Explicação',g:'B',t:'info',ic:'📦',h:'Pacotes: a mensagem em pedacinhos',txt:['Os dados não viajam inteiros. Uma foto ou um vídeo é dividido em pacotes pequenos, cada um com o endereço de destino e um número de ordem.','Cada pacote pode seguir por um caminho diferente. No destino, os pacotes são juntados na ordem certa e, se um se perder, em geral ele é pedido de novo.','É como mandar um quebra-cabeça pelo correio em vários envelopes numerados: chegando todos, é só montar.']},
+ {s:'Explicação',g:'B',t:'q',q:'Por que a internet divide os arquivos em pacotes?',o:['Para os pedaços seguirem por vários caminhos e só o que se perder ser mandado de novo','Para o arquivo ficar maior','Para apagar o arquivo original'],a:0,e:'Com pacotes, a rede reparte o caminho entre muitos, e um erro não obriga a mandar tudo de novo.',c:'pacotes'},
+ {s:'Explicação',g:'B',t:'info',ic:'🔒',h:'O cadeado: HTTPS',txt:['Quando o endereço do site começa com https, a conversa entre o seu navegador e o site vai criptografada. Ao lado do endereço aparece um cadeado ou, em navegadores mais novos, um ícone de configurações.','Criptografar é embaralhar os dados com uma chave, para quem pegar a mensagem no meio do caminho ver só bagunça. Só quem tem a chave certa desembaralha.','Atenção: o cadeado protege o caminho, mas não garante que o site é honesto. Site de golpe também pode ter cadeado. Confira se o endereço está escrito certo.']},
+ {s:'Explicação',g:'B',t:'q',q:'O site tem cadeado e o endereço começa com https. Isso quer dizer que...',o:['A conversa com o site vai criptografada, mas o site ainda pode ser golpe','O site é com certeza confiável','O site é mais rápido'],a:0,e:'O cadeado protege o caminho dos dados. Quem está do outro lado pode ser qualquer um: confira o endereço.',c:'HTTPS e cadeado'},
+ {s:'Explicação',g:'B',t:'info',ic:'⚡',h:'Velocidade: megabits por segundo',txt:['A velocidade da internet é medida em bits por segundo. Um plano de 100 Mbps passa até 100 milhões de bits por segundo.','Lembra que 1 byte tem 8 bits? Então 100 Mbps baixam no máximo cerca de 12,5 MB por segundo, porque 100 ÷ 8 = 12,5.','Outra medida é o ping: o tempo que um pacote leva para ir até o servidor e voltar, em milissegundos (ms). Nos jogos online, um ping baixo faz mais diferença do que uma velocidade alta.']},
+ {s:'Explicação',g:'B',t:'q',q:'Um plano de 200 Mbps baixa, no máximo, cerca de quantos megabytes por segundo?',o:['25 MB','200 MB','1.600 MB'],a:0,e:'200 megabits ÷ 8 = 25 megabytes por segundo.',c:'velocidade da internet'},
+ {s:'Prática',g:'A',t:'papel',ic:'✉️',h:'Brincadeira do carteiro',txt:['Façam uma rede de gente: cada pessoa é um roteador e fica num canto da sala.','Escreva um bilhete com o nome de quem deve receber, que é o endereço, e uma mensagem curta. Dobre o bilhete.','O bilhete só pode passar para quem está perto. Cada roteador lê o endereço e decide para quem passar, até chegar ao destino.','Agora rasgue uma mensagem maior em 3 pedaços numerados e mande cada pedaço por um caminho diferente. Quem recebe monta na ordem.','Conte ao professor: o que acontece se um pedaço se perder no caminho?']},
+ {s:'Prática',t:'lab',ic:'🧪',h:'Mão na massa: a rede da sua casa',txt:['Com o professor, encontre o roteador da casa. Quantas luzes ele tem? Tem antenas? Que cabos estão ligados nele?','No celular: abra Configurações e depois Wi-Fi. Qual é o nome da rede em que você está? Não escreva a senha do Wi-Fi em lugar nenhum.','Conte quantos aparelhos da casa usam essa rede: celulares, TV, videogame, computador.','Abra o navegador com o professor, entre num site e procure, ao lado do endereço lá em cima, o cadeado ou o ícone de configurações.','Desenhe a rede da sua casa: o roteador no meio e os aparelhos em volta. Mostre ao professor.'],
+  B:{h:'Mão na massa: investigue a sua rede',txt:['1. No Windows, abra o Prompt de Comando: procure por cmd no Iniciar. Digite ipconfig e aperte Enter. Ache o Endereço IPv4 do computador e o Gateway Padrão, que é o endereço do roteador.','2. Digite ping google.com e aperte Enter. Veja que o DNS trocou o nome por um endereço IP, e que cada linha mostra o tempo de ida e volta, em ms.','3. Digite tracert google.com. Cada linha é um roteador no caminho. Quantos saltos até o destino? Pode levar um minuto.','4. No navegador, abra um site com https e clique no cadeado, ou no ícone ao lado do endereço, para ver as informações da conexão segura.','No celular: em Configurações, toque em Wi-Fi e depois na rede em que você está, e procure o endereço IP do aparelho.','Mostre tudo ao professor. Endereços da sua rede não se postam na internet.']}},
+ {s:'Prática',t:'classe',h:'Quem é quem na rede?',txt:'Toque em um item e depois na caixa certa. Diga o porquê antes de tocar.',cats:{a:'Aparelho que usa a rede',r:'Leva e entrega os dados',s:'Servidor ou nuvem'},c:'quem é quem na rede',
+  itens:[['celular','a'],['roteador','r'],['computador que guarda os vídeos de um site','s'],['videogame','a'],['cabo de fibra óptica','r'],['nuvem onde ficam as fotos','s'],['smart TV','a'],['sinal de Wi-Fi','r']],
+  B:{itens:[['celular','a'],['roteador','r'],['computador que guarda os vídeos de um site','s'],['videogame','a'],['cabo de fibra óptica','r'],['nuvem onde ficam as fotos','s'],['smart TV','a'],['sinal de Wi-Fi','r'],['data center','s'],['cabo submarino','r'],['notebook','a'],['servidor do jogo online','s'],['torre de celular','r']]}},
+ {s:'Prática',g:'A',t:'q',q:'O roteador da casa foi desligado. O que acontece com o Wi-Fi?',o:['O Wi-Fi some, e os aparelhos ficam sem internet','Nada muda','O celular desliga sozinho'],a:0,e:'O roteador é quem faz o Wi-Fi e liga a casa à internet.',c:'roteador e servidor'},
+ {s:'Prática',g:'B',t:'q',q:'Você digita o nome de um site e aperta Enter. Qual é a ordem certa?',o:['O DNS acha o IP, o navegador pede a página ao servidor e ela volta em pacotes','O servidor liga para o seu celular e dita a página','O roteador inventa a página e mostra na tela'],a:0,e:'Primeiro o DNS troca o nome pelo IP. Depois o navegador pede, e o servidor responde em pacotes.',c:'endereço e DNS'},
+ {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: o caminho da mensagem',txt:['Desenhe o caminho de uma mensagem do seu celular até o celular de um amigo que mora em outra cidade.','Use estas paradas: o seu celular, o Wi-Fi, o roteador da sua casa, a internet, o servidor do aplicativo de mensagens, a rede do seu amigo e o celular dele.','Desenhe setas e escreva o que acontece em cada parada. Depois conte ao professor quem é o carteiro da sua casa.'],
+  B:{txt:['Desenhe o caminho completo de uma mensagem com foto do seu celular até o celular de um amigo que está na rua, usando dados móveis (4G ou 5G).','Coloque no desenho: o Wi-Fi, o roteador e o provedor da sua casa; a internet, com vários roteadores e cabos; o DNS; o servidor do aplicativo; a torre de celular perto do seu amigo.','Marque onde a foto é dividida em pacotes e onde eles são juntados de novo.','Explique ao professor: o que mudaria se o servidor do aplicativo saísse do ar?']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que o roteador faz e o que é um servidor. Dê um exemplo de cada.',c:'explicação final',min:20,
+  B:{q:'Explique com as suas palavras o que acontece desde o momento em que você digita o nome de um site até a página aparecer. Use as palavras DNS, IP, servidor e pacotes.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]}
 };
 
@@ -854,7 +988,101 @@ const ALT_Q={
 'Você mudou o nome de "foto.jpg" para "foto.mp3". O que acontece?':[
  {q:'Mudar "musica.mp3" para "musica.mp4" transforma a música em vídeo?',o:['Não. O conteúdo continua o mesmo, só a etiqueta mudou','Sim, vira vídeo','Sim, mas sem som'],a:0,e:'A extensão é só a etiqueta do tipo. Para virar outro tipo, é preciso um programa que converta.'}],
 'Qual destes NÃO é trabalho do sistema operacional?':[
- {q:'Qual destes é trabalho do sistema operacional?',o:['Escolher a música que você vai ouvir','Organizar os arquivos e repartir a memória entre os programas','Escrever mensagens por você'],a:1,e:'O sistema gerencia a máquina. Escolher e escrever é com você.'}]
+ {q:'Qual destes é trabalho do sistema operacional?',o:['Escolher a música que você vai ouvir','Organizar os arquivos e repartir a memória entre os programas','Escrever mensagens por você'],a:1,e:'O sistema gerencia a máquina. Escolher e escrever é com você.'}],
+'Revisão: a foto da praia que ficou guardada no celular é...':[
+ {q:'Revisão: o desenho que você salvou na sua pasta, na aula 4, é...',o:['Um programa','Um arquivo','Uma peça'],a:1,e:'O desenho salvo é um arquivo. O Paint, que criou o desenho, é o programa.'}],
+'Revisão: o arquivo "praia.jpg" é de que tipo?':[
+ {q:'Revisão: o arquivo "festa.mp3" é de que tipo?',o:['Imagem','Música','Programa'],a:1,e:'A extensão .mp3 é de som. Hoje você vai ver que, por dentro, a música é uma lista de números.'}],
+'Revisão: quando você salva um desenho, ele vai da memória RAM para...':[
+ {q:'Revisão: onde o seu desenho continua guardado depois que o computador desliga?',o:['Na memória RAM','No armazenamento, o HD ou o SSD','Na tela'],a:1,e:'O HD ou o SSD é a estante: guarda mesmo sem energia. A RAM fica vazia quando o computador desliga.'}],
+'Um bit pode valer...':[
+ {q:'Quantos jeitos diferentes um bit tem?',o:['Dois: 0 ou 1','Dez: de 0 a 9','Vinte e seis: de A a Z'],a:0,e:'O bit é como um interruptor: ligado (1) ou desligado (0).'}],
+'Com 3 bits, quantas combinações diferentes existem?':[
+ {q:'Com 4 bits, quantas combinações diferentes existem?',o:['8','16','4'],a:1,e:'Cada bit dobra as possibilidades: 2 × 2 × 2 × 2 = 16. Elas vão de 0000 até 1111.'}],
+'Nos cartões 16, 8, 4, 2 e 1, só o 4 e o 1 estão virados para cima. Que número é esse?':[
+ {q:'Nos cartões 16, 8, 4, 2 e 1, só o 8 e o 2 estão virados para cima. Que número é esse?',o:['82','10','6'],a:1,e:'Somamos as bolinhas: 8 + 2 = 10. Em binário: 01010.'}],
+'Quanto vale o número binário 1011?':[
+ {q:'Quanto vale o número binário 1110?',o:['14','7','12'],a:0,e:'1110 = 8 + 4 + 2 + 0 = 14.'}],
+'Como fica o número 9 nos cartões 16, 8, 4, 2 e 1?':[
+ {q:'Como fica o número 12 nos cartões 16, 8, 4, 2 e 1?',o:['01100: o 8 e o 4 para cima','00110: o 4 e o 2 para cima','10100: o 16 e o 4 para cima'],a:0,e:'12 = 8 + 4. Ficam para cima o cartão 8 e o cartão 4: 01100.'}],
+'Como se escreve 42 em binário?':[
+ {q:'Como se escreve 37 em binário?',o:['100101','101001','110001'],a:0,e:'37 = 32 + 4 + 1. As casas 32, 4 e 1 ficam com 1: 100101.'}],
+'Qual é o maior número que cabe em 8 bits?':[
+ {q:'Qual é o maior número que cabe em 4 bits?',o:['15','16','8'],a:0,e:'1111 = 8 + 4 + 2 + 1 = 15. Contando o zero, são 16 números diferentes.'}],
+'Quantos bits tem um byte?':[
+ {q:'Quantos bits têm 2 bytes?',o:['16','10','2'],a:0,e:'Cada byte tem 8 bits. 2 × 8 = 16 bits.'}],
+'"Mb" e "MB" são a mesma coisa?':[
+ {q:'Quantos megabits (Mb) cabem em 1 megabyte (MB)?',o:['8','1','1.024'],a:0,e:'1 byte tem 8 bits, então 1 MB tem 8 Mb.'}],
+'Na brincadeira A = 1, B = 2, C = 3..., que palavra é 3, 1, 19, 1?':[
+ {q:'Na brincadeira A = 1, B = 2, C = 3..., que palavra é 2, 15, 12, 1?',o:['BOLA','BOCA','LOBO'],a:0,e:'B é 2, O é 15, L é 12 e A é 1: BOLA.'}],
+'Na tabela ASCII, o A maiúsculo é 65. Que número é o D maiúsculo?':[
+ {q:'Na tabela ASCII, o a minúsculo é 97. Que número é o c minúsculo?',o:['99','98','3'],a:0,e:'As letras seguem em ordem: a 97, b 98, c 99.'}],
+'Para o computador, "Casa" e "casa" são a mesma palavra?':[
+ {q:'A senha certa é "Gato". Se você digitar "gato", o que acontece?',o:['Não entra: o G maiúsculo e o g minúsculo são números diferentes','Entra, porque as letras são as mesmas','Entra só no celular'],a:0,e:'Para o computador, G (71) e g (103) são números diferentes. A senha tem de ser igual, letra por letra.'}],
+'Vermelho 255, verde 255 e azul 0. Que cor aparece?':[
+ {q:'Vermelho 255, verde 255 e azul 255. Que cor aparece?',o:['Preto','Branco','Verde'],a:1,e:'As três luzes no máximo dão branco.'}],
+'Um pixel tem R = 0, G = 0 e B = 0. Que cor ele mostra?':[
+ {q:'Um pixel tem R = 255, G = 0 e B = 255. Que cor ele mostra?',o:['Magenta','Verde','Preto'],a:0,e:'Vermelho com azul dá magenta. O verde está apagado.'}],
+'Quantos bytes ocupa um pixel no sistema RGB comum?':[
+ {q:'Uma imagem tem 100 pixels, com 3 bytes cada. Sem compactar, quanto ela ocupa?',o:['300 bytes','100 bytes','3 bytes'],a:0,e:'100 pixels × 3 bytes = 300 bytes.'}],
+'Como a música fica guardada no computador?':[
+ {q:'Quando você grava a sua voz no celular, o que ele guarda?',o:['Uma lista de números com as medidas do som','Um pedacinho de ar','Uma foto da sua boca'],a:0,e:'O microfone sente o tremor do ar, e o celular guarda as medidas como números.'}],
+'Foto, música e texto: o que eles têm em comum dentro do computador?':[
+ {q:'Um vídeo, dentro do computador, é feito de...',o:['Números: as cores dos pixels de cada quadro e as medidas do som','Pequenos filmes de verdade','Tinta colorida'],a:0,e:'O vídeo junta muitas imagens por segundo e o som. Tudo vira número.'}],
+'Qual é a ordem certa, do menor para o maior?':[
+ {q:'Qual destes é o maior?',o:['1 MB','1 KB','1 TB'],a:2,e:'A ordem é KB, MB, GB e TB. O TB é o maior.'}],
+'Quantas músicas de 5 MB cabem, mais ou menos, em 1 GB livre?':[
+ {q:'Quantos vídeos de 500 MB cabem, mais ou menos, em 2 GB livres?',o:['Cerca de 4','Cerca de 40','Cerca de 400'],a:0,e:'2 GB são cerca de 2.000 MB. 2.000 ÷ 500 = 4 vídeos.'}],
+'O que é maior: uma foto de 3 MB ou um jogo de 3 GB?':[
+ {q:'O que é maior: um texto de 20 KB ou uma música de 4 MB?',o:['O texto de 20 KB','A música de 4 MB','Os dois têm o mesmo tamanho'],a:1,e:'MB é cerca de mil vezes maior que KB. 4 MB são cerca de 4.000 KB.'}],
+'Uma foto sem compactar tem 1000 × 1000 pixels e 3 bytes por pixel. Quanto ela ocupa?':[
+ {q:'Uma tela tem 1920 × 1080 pixels, com 3 bytes por pixel. Uma imagem dessa tela, sem compactar, ocupa cerca de...',o:['6 MB','6 KB','6 GB'],a:0,e:'1920 × 1080 = 2.073.600 pixels. Vezes 3 bytes dá cerca de 6,2 milhões de bytes: uns 6 MB.'}],
+'Um pendrive de 64 GB aparece no Windows com cerca de 59,6 GB. Por quê?':[
+ {q:'Um HD de 1 TB aparece no Windows com cerca de 931 GB. O que aconteceu?',o:['Nada de errado: o Windows mede com a régua de 1.024, e o fabricante com a de 1.000','O HD está estragado','Alguém apagou 69 GB de arquivos'],a:0,e:'1.000.000.000.000 ÷ 1.073.741.824 ≈ 931. É o mesmo disco, medido com outra régua.'}],
+'Qual destes é o número 6 em binário, com os cartões 16, 8, 4, 2 e 1?':[
+ {q:'Qual destes é o número 3 em binário, com os cartões 16, 8, 4, 2 e 1?',o:['00011','00110','00101'],a:0,e:'3 = 2 + 1. Ficam para cima os cartões 2 e 1: 00011.'}],
+'Um texto tem 2.000 letras sem acento. Quanto ele ocupa, mais ou menos?':[
+ {q:'Uma mensagem tem 50 letras sem acento e 10 espaços. Quantos bytes ela ocupa?',o:['60 bytes','50 bytes','6 KB'],a:0,e:'Cada letra sem acento e cada espaço ocupam 1 byte: 50 + 10 = 60 bytes.'}],
+'Revisão: dentro do computador, uma foto é guardada como...':[
+ {q:'Revisão: dentro do computador, uma música é guardada como...',o:['Uma fita que gira','Números: as medidas do som','Notas desenhadas'],a:1,e:'A música vira uma lista de números com as medidas do som. E número viaja fácil pela rede.'}],
+'Revisão: quantos bits tem um byte?':[
+ {q:'Revisão: na tabela ASCII, o A maiúsculo é o número...',o:['1','65','255'],a:1,e:'O A é 65 na tabela ASCII. Hoje você vai ver como esses números viajam pela rede.'}],
+'O que é uma rede?':[
+ {q:'Qual destes é um exemplo de rede?',o:['O celular e o computador da casa ligados no mesmo Wi-Fi','Uma calculadora sozinha na gaveta','Um caderno de desenho'],a:0,e:'Rede é quando aparelhos se ligam para trocar informações, como no Wi-Fi de casa.'}],
+'Qual é a diferença entre a rede da sua casa e a internet?':[
+ {q:'Na escola, os computadores de uma sala trocam arquivos sem sair do prédio. Isso é...',o:['Uma rede local','A nuvem','Um servidor de vídeos'],a:0,e:'Aparelhos ligados num mesmo lugar formam uma rede local (LAN). A internet liga as redes locais do mundo.'}],
+'O Wi-Fi leva os dados...':[
+ {q:'Qual destes é um jeito de ligar um aparelho na rede SEM fio?',o:['Wi-Fi','Cabo de rede','Pendrive'],a:0,e:'O Wi-Fi usa ondas de rádio. O cabo de rede é com fio, e o pendrive só guarda arquivos.'}],
+'O videogame trava no Wi-Fi, no quarto mais longe do roteador. O que costuma ajudar mais?':[
+ {q:'O Wi-Fi está fraco na sala, que fica a três paredes do roteador. Qual é a explicação?',o:['As ondas de rádio do Wi-Fi perdem força com as paredes e a distância','O Wi-Fi não funciona em sala','A TV grande puxa todo o Wi-Fi da casa'],a:0,e:'Paredes e distância enfraquecem o sinal. Um cabo ou um roteador mais perto ajudam.'}],
+'Quem entrega para o aparelho certo as mensagens que chegam da internet na sua casa?':[
+ {q:'Qual caixinha da casa faz o Wi-Fi e liga a casa à internet?',o:['O roteador','O micro-ondas','A geladeira'],a:0,e:'O roteador faz o Wi-Fi e é o carteiro da casa.'}],
+'O que um roteador faz na internet?':[
+ {q:'Uma mensagem sai do Brasil para o Japão. Quem decide o caminho dela?',o:['Os roteadores pelo caminho, cada um passando para o próximo','O celular de quem recebe','A empresa que fez o celular'],a:0,e:'Cada roteador olha o endereço de destino e escolhe o próximo passo.'}],
+'As fotos "na nuvem" ficam guardadas...':[
+ {q:'O que é a "nuvem" da internet?',o:['Computadores de uma empresa que guardam coisas para a gente','Uma nuvem de chuva que guarda fotos','Um aplicativo de desenhar nuvens'],a:0,e:'A nuvem é o computador de outra pessoa: servidores ligados à internet.'}],
+'Qual é uma vantagem e qual é um cuidado de guardar as fotos na nuvem?':[
+ {q:'O celular caiu na piscina e estragou. Que fotos ainda dá para recuperar?',o:['As que estavam guardadas na nuvem','Nenhuma','Só as selfies'],a:0,e:'O que estava na nuvem está nos servidores da empresa e pode ser aberto em outro aparelho, com a sua conta.'}],
+'Você assiste a um vídeo na internet. De onde ele vem?':[
+ {q:'Você joga uma partida online com um amigo. Onde fica o jogo que junta os dois?',o:['Num servidor do jogo, ligado à internet','Dentro do roteador da sua casa','Na caixa de som'],a:0,e:'O servidor do jogo recebe as jogadas dos dois e manda de volta para cada um.'}],
+'Para que serve o endereço na rede?':[
+ {q:'Na rede, cada aparelho ligado tem...',o:['Um endereço, que é um número','Uma cor diferente','Um dono que fica olhando'],a:0,e:'O endereço é um número que faz a mensagem chegar ao aparelho certo.'}],
+'O que o DNS faz?':[
+ {q:'O DNS da internet funciona como...',o:['A agenda de contatos: troca o nome pelo número','O carteiro que leva os pacotes','O cofre que guarda as senhas'],a:0,e:'O DNS recebe o nome do site e devolve o endereço IP. Quem leva os pacotes são os roteadores.'}],
+'Qual destes pode ser um endereço IPv4 de verdade?':[
+ {q:'Qual destes NÃO pode ser um endereço IPv4?',o:['10.0.0.1','172.16.5.4','256.1.1.1'],a:2,e:'Cada número vai de 0 a 255. O 256 não cabe em um byte.'}],
+'Você digita um endereço no navegador e a página abre. Você está usando...':[
+ {q:'Você abriu o jogo pelo ícone que ficou no celular depois de baixar na loja. Isso é...',o:['Um aplicativo instalado','Um site','Um roteador'],a:0,e:'Aplicativo é o programa instalado no aparelho. Site se abre no navegador pelo endereço.'}],
+'Por que a internet divide os arquivos em pacotes?':[
+ {q:'Um pacote de uma foto se perdeu no caminho. O que costuma acontecer?',o:['Só aquele pacote é pedido e mandado de novo','A foto inteira se apaga do celular','A internet da cidade cai'],a:0,e:'Os pacotes são numerados. Quem recebe percebe o que falta e pede de novo só aquele.'}],
+'O site tem cadeado e o endereço começa com https. Isso quer dizer que...':[
+ {q:'O que a criptografia do HTTPS faz?',o:['Embaralha os dados no caminho, para só você e o site entenderem','Deixa o site mais bonito','Prova que o site não é golpe'],a:0,e:'A criptografia protege o caminho. Ela não prova que o site é honesto.'}],
+'Um plano de 200 Mbps baixa, no máximo, cerca de quantos megabytes por segundo?':[
+ {q:'Um arquivo de 50 MB, numa internet de 100 Mbps, leva no mínimo cerca de...',o:['4 segundos','50 segundos','Meio segundo'],a:0,e:'100 Mbps ÷ 8 = 12,5 MB por segundo. 50 ÷ 12,5 = 4 segundos, no mínimo.'}],
+'O roteador da casa foi desligado. O que acontece com o Wi-Fi?':[
+ {q:'O vídeo parou de carregar e o roteador está com todas as luzes apagadas. O que pode ser?',o:['O roteador desligou, e a casa ficou sem internet','A tela do celular quebrou','O vídeo acabou'],a:0,e:'Sem o roteador não tem Wi-Fi nem internet. Peça a um adulto para conferir se ele está ligado na tomada.'}],
+'Você digita o nome de um site e aperta Enter. Qual é a ordem certa?':[
+ {q:'Qual destes passos acontece PRIMEIRO quando você digita o nome de um site?',o:['O DNS troca o nome pelo endereço IP','O servidor manda os pacotes da página','A página aparece na tela'],a:0,e:'Sem o endereço IP, o navegador não sabe para onde mandar o pedido. Por isso o DNS vem primeiro.'}]
 };
 const ALT_C={
 'Entrada, processamento ou saída?':[
@@ -864,7 +1092,11 @@ const ALT_C={
 'Ligue cada peça à sua função':[
  [['chip que faz as contas','p'],['pente de memória','m'],['disco que gira (HD)','g'],['chip que guarda as fotos (SSD)','g'],['placa onde tudo se encaixa','l'],['caixa que recebe a energia da tomada','f'],['peça que desenha o jogo na tela','i'],['ventilador pequeno','v']]],
 'Peça, programa ou arquivo?':[
- [['mouse','h'],['editor de texto','s'],['vídeo da festa','a'],['memória RAM','h'],['aplicativo de desenho','s'],['desenho salvo','a'],['Android','s'],['foto da escola','a']]]
+ [['mouse','h'],['editor de texto','s'],['vídeo da festa','a'],['memória RAM','h'],['aplicativo de desenho','s'],['desenho salvo','a'],['Android','s'],['foto da escola','a']]],
+'Letra, cor ou som?':[
+ [['a palavra GATO','l'],['o pôr do sol numa foto','c'],['o miado gravado','s'],['a lista de compras digitada','l'],['a música do jogo','s'],['a pintura feita no Paint','c'],['o recado no chat','l'],['a buzina gravada no vídeo','s']]],
+'Quem é quem na rede?':[
+ [['tablet','a'],['cabo de rede','r'],['servidor de um jogo online','s'],['notebook','a'],['antena do Wi-Fi','r'],['site que guarda os seus desenhos','s'],['relógio inteligente','a'],['roteador da escola','r']]]
 };
 /* Grupo B tem listas maiores. Sem isto, quem é do B e refaz a aula receberia a lista curta do A. */
 const ALT_C_B={
@@ -875,7 +1107,11 @@ const ALT_C_B={
 'Ligue cada peça à sua função':[
  [['CPU','p'],['chip que faz as contas','p'],['pente de memória','m'],['memória volátil','m'],['disco rígido','g'],['SSD','g'],['cartão de memória do celular','g'],['trilhas de cobre da placa','l'],['carregador do notebook','f'],['fonte de 500 W','f'],['GPU','i'],['cooler','v'],['aletas de metal do dissipador','v']]],
 'Peça, programa ou arquivo?':[
- [['mouse','h'],['editor de texto','s'],['vídeo da festa','a'],['memória RAM','h'],['aplicativo de desenho','s'],['desenho.png','a'],['Linux','s'],['foto-escola.jpg','a'],['SSD','h'],['navegador','s'],['planilha-mesada.xlsx','a'],['antivírus','s'],['musica.mp3','a']]]
+ [['mouse','h'],['editor de texto','s'],['vídeo da festa','a'],['memória RAM','h'],['aplicativo de desenho','s'],['desenho.png','a'],['Linux','s'],['foto-escola.jpg','a'],['SSD','h'],['navegador','s'],['planilha-mesada.xlsx','a'],['antivírus','s'],['musica.mp3','a']]],
+'Letra, cor ou som?':[
+ [['a palavra GATO','l'],['o pôr do sol numa foto','c'],['o miado gravado','s'],['a lista de compras digitada','l'],['a música do jogo','s'],['a pintura feita no Paint','c'],['o recado no chat','l'],['a buzina gravada no vídeo','s'],['o emoji 🚀','l'],['a cor de um pixel da webcam','c'],['a cor #00FF00 de um botão','c'],['o alarme do despertador','s'],['o nome de usuário do jogo','l']]],
+'Quem é quem na rede?':[
+ [['tablet','a'],['cabo de rede','r'],['servidor de e-mail','s'],['notebook da escola','a'],['antena do Wi-Fi','r'],['site que guarda os seus desenhos','s'],['relógio inteligente','a'],['roteador da escola','r'],['servidor de vídeos','s'],['satélite de internet','r'],['impressora com Wi-Fi','a'],['provedor de internet','r'],['servidor do aplicativo de mensagens','s']]]
 };
 function variante(p,v,g){
   if(!v) return p;
@@ -925,7 +1161,8 @@ const LIBERA='livre';
 const AGENDA={
  3:{B:'2026-12-01T15:00:00-03:00',A:'2026-12-01T16:00:00-03:00'},
  4:{B:'2026-12-03T15:00:00-03:00',A:'2026-12-03T16:00:00-03:00'},
- 5:{B:'2026-12-08T15:00:00-03:00',A:'2026-12-08T16:00:00-03:00'}};
+ 5:{B:'2026-12-08T15:00:00-03:00',A:'2026-12-08T16:00:00-03:00'},
+ 6:{B:'2026-12-10T15:00:00-03:00',A:'2026-12-10T16:00:00-03:00'}};
 function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBERA==='agenda'&&AGENDA[n]&&AGENDA[n][g]; return d?new Date(d):null; }
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
@@ -966,7 +1203,25 @@ const RESUMOS={
  'salvar e desligar':'Salvar copia o trabalho da RAM para o armazenamento. "Salvar como" cria um arquivo novo e mantém o original. Para desligar, use o sistema: Iniciar, botão de energia, Desligar.',
  'instalar e desinstalar':'Instale só pela loja oficial (Google Play ou App Store) ou pelo site oficial, com um adulto. Leia as permissões. Desinstale o que não usa para liberar espaço.',
  'processos e gerenciador de tarefas':'Cada programa aberto é um processo, que usa processador e RAM. O Gerenciador de Tarefas (Ctrl + Shift + Esc) mostra os processos. Programa travado: selecione e clique em Finalizar tarefa.',
- 'hardware, programa ou arquivo':'Pergunte: dá para tocar? É peça (hardware). Faz uma tarefa quando você abre? É programa (software), e o sistema operacional também é programa. É algo que você guardou, como foto, música ou trabalho? É arquivo.'
+ 'hardware, programa ou arquivo':'Pergunte: dá para tocar? É peça (hardware). Faz uma tarefa quando você abre? É programa (software), e o sistema operacional também é programa. É algo que você guardou, como foto, música ou trabalho? É arquivo.',
+ 'revisão de arquivos':'Arquivo é tudo o que fica guardado: foto, música, desenho, trabalho. A extensão diz o tipo: .jpg é imagem e .mp3 é música. Salvar copia o arquivo da RAM, a mesa, para o HD ou o SSD, a estante, onde ele fica mesmo com o computador desligado.',
+ 'bit e byte':'Bit é a menor informação do computador: 0 ou 1, como um interruptor desligado ou ligado. Cada bit a mais dobra as combinações. Byte é um pacote de 8 bits e guarda um número de 0 a 255. Bit se escreve com b minúsculo; byte, com B maiúsculo.',
+ 'contar em binário':'No binário, cada casa vale o dobro da casa da direita: 1, 2, 4, 8, 16, 32... Para ler, some as casas que têm 1: 01010 = 8 + 2 = 10. Para escrever, comece pela maior casa que cabe no número e vá descendo.',
+ 'letras viram números':'Cada letra tem um número numa tabela. Na brincadeira, A = 1, B = 2... até Z = 26. Na tabela ASCII do computador, A = 65, B = 66, e o a minúsculo é 97. Maiúscula e minúscula são números diferentes.',
+ 'cores viram números':'Cada pixel mistura três luzes: vermelho, verde e azul (RGB). Cada luz é um número de 0 a 255, e o pixel ocupa 3 bytes. Vermelho com verde dá amarelo; tudo em 255 dá branco; tudo em 0 dá preto.',
+ 'tudo vira número':'Tudo o que o computador guarda vira número: o texto vira números da tabela de letras, a foto vira as cores dos pixels e o som vira medidas da onda, feitas muitas vezes por segundo.',
+ 'mil ou 1.024':'O fabricante conta o GB de mil em mil: 1.000.000.000 bytes. O Windows conta de 1.024 em 1.024: 1.073.741.824 bytes. Por isso um disco de 512 GB aparece com cerca de 477 GB. É o mesmo espaço, medido com outra régua.',
+ 'letra, cor ou som':'Texto vira números da tabela de caracteres, e isso vale para emojis, nomes e senhas. Imagem vira as cores dos pixels: vermelho, verde e azul. Som vira medidas da onda: música, voz, latido, toque do celular.',
+ 'revisão da aula 5':'Tudo o que o computador guarda vira número: letras, cores e sons, escritos com 0 e 1. Um byte tem 8 bits, e na tabela ASCII o A é 65. Números assim viajam fácil pela rede.',
+ 'o que é rede':'Rede é quando aparelhos se ligam para trocar informações, por cabo ou sem fio. O Wi-Fi usa ondas de rádio e perde força com paredes e distância; o cabo é mais estável. A internet é a rede que liga as redes do mundo.',
+ 'roteador e servidor':'O roteador é o carteiro: faz o Wi-Fi da casa, recebe o que chega da internet e entrega ao aparelho certo. Na internet, os roteadores passam as mensagens de um para o outro. O servidor é o computador que fica ligado servindo vídeos, jogos, sites e mensagens.',
+ 'nuvem':'A nuvem é o computador de outra pessoa: servidores de uma empresa que guardam as suas fotos e arquivos. Dá para acessar de qualquer aparelho, mas precisa de internet e de uma conta bem protegida.',
+ 'endereço e DNS':'Cada aparelho na rede tem um endereço, o IP. No IPv4 são quatro números de 0 a 255, como 192.168.0.10. O DNS é a agenda da internet: troca o nome do site pelo endereço IP, e só então o navegador faz o pedido ao servidor.',
+ 'site e aplicativo':'Site se abre no navegador, digitando o endereço. Aplicativo é o programa instalado no aparelho e se abre pelo ícone. Os dois conversam com servidores pela internet.',
+ 'pacotes':'Os dados viajam em pacotes pequenos, numerados e com o endereço de destino. Cada um pode ir por um caminho, e no destino eles são juntados na ordem. Se um se perder, só ele é pedido de novo.',
+ 'HTTPS e cadeado':'Com https, a conversa com o site vai criptografada: quem pegar no meio do caminho vê só bagunça. O cadeado não prova que o site é honesto, porque site de golpe também pode ter. Confira o endereço.',
+ 'velocidade da internet':'A velocidade vem em bits por segundo (Mbps). Para saber em megabytes por segundo, divida por 8: 100 Mbps dão no máximo cerca de 12,5 MB por segundo. O ping é o tempo de ida e volta de um pacote, em ms.',
+ 'quem é quem na rede':'Aparelhos que usam a rede: celular, computador, TV, videogame. O que leva e entrega os dados: roteador, Wi-Fi, cabos, fibra óptica, torres de celular. Servidor ou nuvem: os computadores que guardam e servem vídeos, jogos, sites e fotos.'
 };
 function amostra(itens,max){ // reforço: pega itens de todas as caixas, um de cada vez, para nenhuma caixa ficar vazia
   const por={}, filas=[], esc=[];
@@ -985,6 +1240,7 @@ function passosReforco(n){
   const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da aula ${n}`,txt:[`Você já sabe boa parte da aula ${n}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
   (fracos.length?fracos:[null]).forEach(c=>{
     if(c&&RESUMOS[c]) ps.push({s:'Reforço',t:'info',ic:'💡',h:'Relembrando: '+c,txt:[RESUMOS[c]]});
+    if(c) passosDe(n,S.aluno.grupo,vr).filter(p=>(p.t==='bits'||p.t==='cor')&&p.c===c).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'})));
     todos.filter(p=>!c||p.c===c).slice(0,c?2:6).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'},p.qs?{q:p.qs}:{},p.t==='classe'?{itens:amostra(p.itens,Math.max(6,Object.keys(p.cats).length))}:{})));
   });
   ps.push({s:'Fechamento',t:'auto',q:'Como você se sentiu nesta missão?'});
@@ -1073,7 +1329,23 @@ const EXTRAS={
   B:{q:'Por que é importante ter uma cópia de segurança dos arquivos? Conte o que poderia acontecer sem ela e onde você guardaria a cópia.'}},
  {t:'q',q:'Uma foto tirada com o celular é...',o:['Um arquivo','Um programa','Uma peça'],a:0,e:'A foto é um arquivo, guardado no armazenamento do celular. O aplicativo da câmera é o programa que criou a foto.',c:'extra'},
  {t:'papel',ic:'✏️',h:'Mapa das pastas',txt:['Desenhe como uma árvore as pastas do computador da sua casa, ou as que você gostaria que ele tivesse.','Comece pela pasta Documentos e vá abrindo os galhos: Escola, Fotos, Desenhos, Jogos.','Mostre ao professor onde ficaria o desenho que você salvou na aula.'],
-  B:{h:'Cartaz anti-golpe',txt:['Faça um cartaz com 5 regras para não cair em golpes de arquivo e de aplicativo.','Use o que você aprendeu: a extensão .exe, o nome disfarçado como "foto.jpg.exe", a loja oficial, as permissões e a cópia de segurança.','Para cada regra, desenhe um exemplo de golpe e o que fazer. Apresente ao professor e cole o cartaz perto do computador.']}}]
+  B:{h:'Cartaz anti-golpe',txt:['Faça um cartaz com 5 regras para não cair em golpes de arquivo e de aplicativo.','Use o que você aprendeu: a extensão .exe, o nome disfarçado como "foto.jpg.exe", a loja oficial, as permissões e a cópia de segurança.','Para cada regra, desenhe um exemplo de golpe e o que fazer. Apresente ao professor e cole o cartaz perto do computador.']}}],
+5:[
+ {t:'lab',ic:'📸',h:'Quanto pesa uma foto?',txt:['Pegue um celular com o professor e abra a galeria. Escolha uma foto e procure os detalhes dela: no Android, toque nos três pontinhos ou em Detalhes; no iPhone, toque no i.','Anote quantos MB a foto tem e quantos pixels ela tem, por exemplo 4000 × 3000.','Com o professor, faça a conta: quantas fotos desse tamanho cabem em 1 GB? Dica: 1 GB é cerca de 1.000 MB.','Mostre a conta ao professor.'],
+  B:{h:'Detetive de tamanhos',txt:['1. No Paint, faça um desenho simples, com poucas cores. Salve uma vez como PNG e outra como JPEG, com nomes diferentes, na pasta Curso.','2. No Explorador de Arquivos, veja o tamanho dos dois. Qual ficou menor? Agora faça o mesmo com uma foto de verdade. A resposta mudou?','3. No celular, abra os detalhes de uma foto e anote a resolução (por exemplo 4000 × 3000) e o tamanho em MB. Calcule quanto ela teria sem compactar (pixels × 3 bytes) e compare.','Explique ao professor por que existem formatos que compactam.']}},
+ {t:'aberta',q:'Invente o seu próprio código secreto: como você trocaria letras por números ou por desenhos? Explique e escreva uma palavra nesse código.',c:'extra',min:15,
+  B:{q:'Por que você acha que o computador usa só 0 e 1, e não os dez algarismos de 0 a 9? Explique com as suas palavras.'}},
+ {t:'q',q:'Quantos números diferentes dá para fazer com os 5 cartões de bolinhas, contando o zero?',o:['32','31','5'],a:0,e:'De 0, com tudo virado para baixo, até 31, com tudo para cima: são 32 números.',c:'extra'},
+ {t:'papel',ic:'📿',h:'Pulseira binária',txt:['Faça uma pulseira, ou o desenho de uma pulseira, com contas de duas cores: uma cor vale 0 e a outra vale 1.','Escreva a primeira letra do seu nome em binário, com 5 casas (A = 1, B = 2, até Z = 26), e coloque as contas nessa ordem.','Mostre ao professor e veja se ele consegue descobrir a letra.'],
+  B:{h:'Desenho em números',txt:['Numa folha quadriculada, faça uma grade de 8 por 8 quadradinhos e pinte um desenho simples, como uma carinha ou um coração.','Escreva cada linha em binário: quadradinho pintado vale 1 e vazio vale 0. Você vai ter 8 números de 8 bits.','Entregue só os números ao professor e veja se ele consegue redesenhar. É assim que uma imagem de duas cores é guardada.']}}],
+6:[
+ {t:'lab',ic:'📶',h:'Caça ao Wi-Fi mais forte',txt:['Com o celular, ande pela casa junto com o professor e olhe o desenho do Wi-Fi no alto da tela: quantos tracinhos ele mostra em cada cômodo?','Anote cada cômodo e o número de tracinhos.','Desenhe a planta da casa e pinte de verde onde o sinal é forte e de vermelho onde é fraco. Onde fica o roteador?','Mostre ao professor e diga qual é o melhor lugar da casa para assistir a vídeos.'],
+  B:{h:'Velocidade e ping na prática',txt:['1. Com o professor, abra um site de teste de velocidade da internet e anote três números: download e upload, em Mbps, e o ping, em ms.','2. Converta o download para MB por segundo: divida por 8. Quanto tempo levaria, no mínimo, para baixar um jogo de 50 GB?','3. Faça o teste perto do roteador e depois no cômodo mais longe. O que mudou mais: a velocidade ou o ping?','Mostre as contas ao professor.']}},
+ {t:'aberta',q:'Se a internet da sua casa parasse por um dia inteiro, o que deixaria de funcionar? E o que continuaria funcionando?',c:'extra',min:15,
+  B:{q:'Vale a pena guardar as fotos da família só na nuvem? Dê uma vantagem, um risco e diga o que você faria.'}},
+ {t:'q',q:'Um amigo mandou uma foto e ela demorou para chegar. O que pode ter atrasado?',o:['A internet fraca em algum ponto do caminho, como um Wi-Fi longe do roteador','A foto era bonita demais','A tela do celular estava suja'],a:0,e:'A mensagem passa por muitos pontos. Se um deles estiver lento, como um Wi-Fi fraco, tudo demora.',c:'extra'},
+ {t:'papel',ic:'🥤',h:'Telefone de copo',txt:['Com dois copos de plástico e um barbante comprido, monte um telefone de copo: o professor faz um furinho no fundo de cada copo, o barbante passa pelos dois furos e leva um nó por dentro.','Estiquem bem o barbante. Uma pessoa fala num copo, e a outra escuta no outro.','Desenhe o telefone de copo e marque quem manda a mensagem, por onde ela passa e quem recebe. Ele é com fio ou sem fio? Conte ao professor.'],
+  B:{h:'Projete a rede de uma escola',txt:['Uma escola tem 3 salas com 10 computadores cada, uma sala dos professores e Wi-Fi para os visitantes.','Desenhe a rede: onde ficam o roteador, os cabos e os pontos de Wi-Fi. Separe a rede dos visitantes da rede da escola e explique por quê.','Diga também o que ficaria num servidor da escola e o que poderia ficar na nuvem. Apresente ao professor.']}}]
 };
 function passosExtra(n,g){
   const ps=(EXTRAS[n]||[]).filter(p=>!p.g||p.g===g).map(p=>Object.assign({s:'Missão extra'},p,(g==='B'&&p.B)?p.B:{}));
@@ -1131,6 +1403,37 @@ function passo(){
     C.appendChild(nav);
     if(p.t==='papel') falar('fala-a','Agora é longe da tela. Capricha no desenho e explica para o professor.');
     if(p.t==='lab') falar('fala-a','Mão na massa! Faça no computador ou no celular e depois mostre ao professor.');
+  }else if(p.t==='bits'||p.t==='cor'){ // explorar no site: cartões binários ou mistura de luzes. Não conta nota.
+    const h=el('h2','aula-h'); h.append(el('span','aula-ic',p.ic||'🧪'),document.createTextNode(' '+p.h)); C.appendChild(h);
+    p.txt.forEach(t=>C.appendChild(el('p','aula-p',t)));
+    const metas=p.metas||[], feitas=new Set(), lm=el('ul','lab-metas'); lm.id='lab-metas'; let mexeu=false; // as metas só contam depois que a criança mexe
+    const pintaMetas=()=>{ lm.textContent=''; metas.forEach((m,k)=>lm.appendChild(el('li',feitas.has(k)?'ok':'',`${feitas.has(k)?'✓':'○'} Faça ${p.t==='bits'?'o número '+m:m[0]}`))); };
+    if(p.t==='bits'){
+      const n=p.n||5, on=new Array(n).fill(false), lin=el('div','bits'+(n>5?' b8':'')); lin.id='bits'; lin.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+      const res=el('p','bits-res'); res.id='bits-res'; res.setAttribute('aria-live','polite');
+      const conta=()=>{ const v=on.reduce((s,x,i)=>s+(x?2**(n-1-i):0),0); res.textContent=`Binário: ${on.map(x=>x?1:0).join('')} · Número: ${v}`;
+        if(mexeu) metas.forEach((m,k)=>{ if(v===m&&!feitas.has(k)){ feitas.add(k); falar('fala-a',`Isso! ${m} em binário é ${m.toString(2).padStart(n,'0')}.`); } }); pintaMetas(); };
+      on.forEach((_,i)=>{ const val=2**(n-1-i), b=el('button','bit'); b.setAttribute('aria-label',`Cartão de ${val}`);
+        const desenha=()=>{ b.textContent=''; b.append(el('b','',String(val)),el('span','bit-bol',on[i]&&n<=5?'●'.repeat(val):''),el('i','',on[i]?'1':'0')); b.classList.toggle('on',on[i]); b.setAttribute('aria-pressed',on[i]?'true':'false'); };
+        b.onclick=()=>{ mexeu=true; on[i]=!on[i]; desenha(); conta(); }; desenha(); lin.appendChild(b); });
+      C.append(lin,res); conta();
+    }else{
+      const v=[0,0,0], tol=25, nomes=['Vermelho (R)','Verde (G)','Azul (B)'], caixa=el('div','cor-amostra'); caixa.id='cor-amostra';
+      const res=el('p','bits-res'); res.id='cor-res'; res.setAttribute('aria-live','polite');
+      const hex=()=>'#'+v.map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
+      const conta=()=>{ caixa.style.background=`rgb(${v.join(',')})`; res.textContent=`Vermelho ${v[0]} · Verde ${v[1]} · Azul ${v[2]}`+(p.hex?` · código ${hex()}`:'');
+        if(mexeu) metas.forEach((m,k)=>{ if(!feitas.has(k)&&m[1].every((x,j)=>Math.abs(x-v[j])<=tol)){ feitas.add(k); falar('fala-a',`Você fez ${m[0]}!`); } }); pintaMetas(); };
+      const bar=el('div','cor-barras');
+      nomes.forEach((nm,i)=>{ const lb=el('label','cor-lin'), r=document.createElement('input'), num=el('span','cor-num','0');
+        r.type='range'; r.min='0'; r.max='255'; r.step='1'; r.value='0'; r.id='cor-'+'rgb'[i]; r.setAttribute('aria-label',nm);
+        r.oninput=()=>{ mexeu=true; v[i]=+r.value; num.textContent=r.value; conta(); }; lb.append(el('span','',nm),r,num); bar.appendChild(lb); });
+      C.append(caixa,bar,res); conta();
+    }
+    if(metas.length) C.appendChild(lm);
+    const nav=el('div','aula-nav');
+    if(A.i>0&&A.passos[A.i-1].t==='info'){const vb=el('button','btn sec','← Voltar'); vb.onclick=()=>{A.i--;passo();window.scrollTo(0,0);}; nav.appendChild(vb);}
+    nav.appendChild(seguir('Fiz, próximo')); C.appendChild(nav);
+    falar('fala-a',p.t==='bits'?'Toque nos cartões e veja o número mudar. Consegue fazer os números da lista?':'Arraste as barras e misture as luzes. Consegue fazer as cores da lista?');
   }else if(p.t==='q'){
     C.appendChild(el('h2','aula-h',p.q));
     const X=el('div','itens'); X.id='opts'; const ex=el('p','aula-expl'); const nav=el('div','aula-nav');
@@ -1303,11 +1606,12 @@ const TEMAS=['O que é um computador','As peças de fora','As peças de dentro',
 const REGRA_TXT={reforco:'Regra de avanço: 80% ou mais segue. De 50% a 79% o aluno faz uma missão curta de reforço, só com os conceitos em que errou, e segue. Abaixo de 50% refaz a aula com outros exemplos.',refazer:'Regra de avanço: abaixo de 80% o aluno refaz a aula inteira com outros exemplos.',livre:'Regra de avanço: nenhuma aula trava. A nota aparece só no painel de alunos.'};
 function pintarMaterias(){
   const L=$('p-materias-lista'); L.textContent='';
-  const TIPO={info:'Explicação',q:'Pergunta',classe:'Classificar',papel:'Desafio no papel',lab:'Mão na massa',aberta:'Resposta escrita',auto:'Autoavaliação'};
+  const TIPO={info:'Explicação',q:'Pergunta',classe:'Classificar',papel:'Desafio no papel',lab:'Mão na massa',aberta:'Resposta escrita',auto:'Autoavaliação',bits:'Explorar no site (cartões binários, sem nota)',cor:'Explorar no site (mistura de cores, sem nota)'};
   const lista=(tit,ps)=>{const d=el('details','prof-det'); d.appendChild(el('summary','',tit)); const ul=el('ol');
     ps.forEach(p=>{const li=el('li');
       li.append(el('b','',`[${p.s}] ${TIPO[p.t]}: `),document.createTextNode(p.h||p.q||''));
-      if(p.t==='info'||p.t==='papel'||p.t==='lab') li.appendChild(el('div','',p.txt.join(' ')));
+      if(p.t==='info'||p.t==='papel'||p.t==='lab'||p.t==='bits'||p.t==='cor') li.appendChild(el('div','',p.txt.join(' ')));
+      if(p.metas) li.appendChild(el('div','','Desafios: '+p.metas.map(m=>Array.isArray(m)?m[0]:m).join(', ')+'.'));
       if(p.t==='q') li.appendChild(el('div','',`Resposta: ${p.o[p.a]}. ${p.e}`));
       if(p.t==='classe') li.appendChild(el('div','',p.itens.map(i=>`${i[0]} = ${p.cats[i[1]]}`).join('; ')));
       ul.appendChild(li);});
