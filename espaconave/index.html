@@ -546,7 +546,7 @@ function pintarMapa(){
     if(espera) M.prepend(box); else M.appendChild(box); // esperando o dia da próxima aula: as extras vêm primeiro
   }
   if(S.livre&&ok){ // modo livre do professor: abre qualquer aula, missão de reforço ou missões extras, sem depender da nota nem do calendário
-    const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula, missão de reforço ou missões extras. Aqui o calendário não vale.'));
+    const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula, missão de reforço ou missões extras.'+(LIBERA==='agenda'?' Aqui o calendário não vale.':'')));
     Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',`Aula ${n}`); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
       if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); }
       if(EXTRAS[n]){ const x=el('button','btn sec',`Extras da aula ${n}`); x.style.margin='4px'; x.onclick=()=>abrirExtra(n); box.appendChild(x); } });
@@ -914,12 +914,14 @@ function seguiu(n){ // já pode ir para a próxima aula
   if(aprovada(n)||REGRA==='livre') return true;
   return REGRA==='reforco'&&notaAula(n)>=NOTA_REFORCO&&reforcoFeito(n);
 }
-/* ---------- Calendário: cada aula nova só abre no dia e na hora da aula do grupo ----------
-   LIBERA='agenda': além de vencer a aula anterior, o aluno espera a data abaixo. Quem termina antes faz as missões extras.
-   LIBERA='livre' : a aula seguinte abre assim que a anterior é vencida (como era antes).
-   Datas do ciclo 2 em planejamento-geral.md: terças e quintas, Grupo B às 15h e Grupo A às 16h. Aula sem data aqui não espera.
-   Aula já começada continua aberta. O modo livre do professor ignora o calendário. */
-const LIBERA='agenda';
+/* ---------- Calendário das aulas: DESLIGADO ----------
+   Decisão do professor em 30/11: sem trava de calendário. A aula seguinte abre assim que a anterior é vencida.
+   Quem termina antes do tempo planejado é chamado para as missões extras, e o painel mostra a duração de cada aula.
+   LIBERA='livre' : sem trava (em uso).
+   LIBERA='agenda': além de vencer a aula anterior, o aluno espera a data abaixo. Datas do ciclo 2 em planejamento-geral.md:
+   terças e quintas, Grupo B às 15h e Grupo A às 16h. Aula sem data aqui não espera; aula já começada continua aberta.
+   O modo livre do professor ignora o calendário. */
+const LIBERA='livre';
 const AGENDA={
  3:{B:'2026-12-01T15:00:00-03:00',A:'2026-12-01T16:00:00-03:00'},
  4:{B:'2026-12-03T15:00:00-03:00',A:'2026-12-03T16:00:00-03:00'},
@@ -1183,14 +1185,15 @@ function telaFim(){
   C.appendChild(el('p','aula-p',msg));
   if(A.modo==='aula'&&!A.revisao&&EXTRAS[A.n]&&(nota>=NOTA_MIN||REGRA==='livre')){ // terminou antes do tempo da aula: sugere as missões extras
     const usou=Math.max(0,Math.round((Date.now()-new Date(A.ini).getTime())/60000)), mn=AULAS[A.n].min[S.aluno.grupo==='B'?'B':'A'];
-    if(usou<mn) C.appendChild(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou}. Use o tempo que sobra nas missões extras da aula ${A.n}: elas já estão no mapa.`));
+    if(usou<mn){ const nx=A.n, bx=el('button','btn fica',`⭐ Fazer as missões extras da aula ${nx}`); bx.id='ir-extras'; bx.style.margin='0 0 14px'; bx.onclick=()=>abrirExtra(nx);
+      C.append(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou} ${usou===1?'minuto':'minutos'}. Use o tempo que sobra nas missões extras da aula ${nx}. Elas também ficam no mapa.`),bx); }
   }
   C.appendChild(el('p','aula-p',A.modo==='extra'?'Agora mostre ao professor o que você fez em cada missão.':'Agora explique para o professor, com as suas palavras, o que você aprendeu hoje.'));
   $('finalizar').hidden=true;
 }
 async function finalizar(){
   A.travada=true; $('finalizar').disabled=true;
-  document.querySelectorAll('#aula-corpo button, #aula-corpo textarea').forEach(b=>b.disabled=true);
+  document.querySelectorAll('#aula-corpo button:not(.fica), #aula-corpo textarea').forEach(b=>b.disabled=true);
   if(!A.fim&&A.snap){ A.log.length=A.snap.log; A.marcas.length=A.snap.marcas; A.abertas.length=A.snap.abertas; A.acertos=A.snap.acertos; A.conc=JSON.parse(A.snap.conc); A.auto=A.snap.auto; } // o passo pela metade é refeito na volta, sem contar duas vezes
   if(A.fim||!A.revisao) guardaEm()[A.n]=registro(true);
   const nome=S.aluno.nome;
@@ -1310,7 +1313,7 @@ function pintarMaterias(){
       ul.appendChild(li);});
     d.appendChild(ul); return d;};
   const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.'),el('p','',REGRA_TXT[REGRA]),
-    el('p','',LIBERA==='agenda'?'Calendário ligado: cada aula nova só abre no dia e na hora da aula do grupo, mesmo que o aluno tenha vencido a anterior antes. Quem termina antes faz as missões extras ⭐, que não mudam a nota.':'Calendário desligado: a aula seguinte abre assim que o aluno vence a anterior.')); L.appendChild(intro);
+    el('p','',LIBERA==='agenda'?'Calendário ligado: cada aula nova só abre no dia e na hora da aula do grupo, mesmo que o aluno tenha vencido a anterior antes. Quem termina antes faz as missões extras ⭐, que não mudam a nota.':'Sem trava de calendário: a aula seguinte abre assim que o aluno vence a anterior. Quem termina antes do tempo planejado é chamado para as missões extras ⭐, que não mudam a nota. No painel de alunos, cada aula mostra a duração ao lado do tempo planejado.')); L.appendChild(intro);
   Object.keys(AULAS).forEach(n=>{const a=AULAS[n]; const c=el('div','card');
     c.append(el('h2','',`Aula ${n} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
     const dB=abreEm(+n,'B'), dA=abreEm(+n,'A'); if(dB||dA) c.appendChild(el('p','',`Abre no site: Grupo B ${dB?quando(dB):'sem data'} · Grupo A ${dA?quando(dA):'sem data'}`));
@@ -1329,6 +1332,10 @@ function situacao(k,n){
   if(REGRA==='reforco'&&nota>=NOTA_REFORCO) return rf&&rf.concluida?'abaixo de 80% · fez o reforço e segue':'abaixo de 80% · falta a missão de reforço';
   return `abaixo de ${REGRA==='reforco'?50:80}% · refaz a aula`;
 }
+function grupoDe(r){ // o painel não tem o e-mail: acha o grupo pelo primeiro nome cadastrado em ALUNOS
+  const pn=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
+  const a=Object.values(ALUNOS).find(x=>pn(x.nome)===pn(r.primeiro_nome)); return a?a.grupo:null;
+}
 function cartaoAluno(r){
   const k=r.skin||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
   const tempo=ses.reduce((s,x)=>s+(x.ativo||0),0)/1000;
@@ -1336,7 +1343,8 @@ function cartaoAluno(r){
   const ns=Object.keys(aulas).sort((a,b)=>a-b); const feitas=ns.filter(n=>aulas[n].concluida).length;
   const AUTO={entendi:'entendi tudo',parcial:'entendi uma parte',perdido:'fiquei perdido'};
   const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n], ex=(k.extras||{})[n];
-    const dur=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000)+' min':'—';
+    const dm=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000):null, g=grupoDe(r), pl=g&&AULAS[n]&&AULAS[n].min?AULAS[n].min[g]:null;
+    const dur=dm===null?'—':`${dm} min`+(pl?` · planejada: ${pl} min${dm<pl?' (terminou antes)':''}`:'');
     return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
     <div class="kv"><span>Início</span><span>${pdata(a.inicio)}</span></div>
     <div class="kv"><span>Fim</span><span>${pdata(a.fim)}</span></div>
