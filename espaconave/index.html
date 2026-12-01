@@ -91,6 +91,8 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 
 /* Mapa */
 .mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.mapa-curso{grid-column:1/-1;margin:10px 0 0;font-size:1rem;color:var(--cy)}
+.mapa-curso:first-child{margin-top:0}
 .planeta{background:#0a1230;border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;min-height:150px}
 .planeta i{display:block;width:62px;height:62px;border-radius:50%;margin:0 auto 8px;box-shadow:inset -10px -8px 16px #0009}
 .planeta b{display:block}
@@ -477,7 +479,20 @@ const PLANETAS=[
  {id:'logica',n:'Lógica',d:'Passo a passo, decisão e repetição',aulas:[8,9],c:'radial-gradient(circle at 30% 30%,#ffe29a,#ff8a3d)'},
  {id:'codigo',n:'Código',d:'Programar de verdade',aulas:[10],c:'radial-gradient(circle at 30% 30%,#e0c9ff,#7c4dff)'},
  {id:'robotica',n:'Robótica',d:'Sensores, cérebro e motores',aulas:[11],c:'radial-gradient(circle at 30% 30%,#d6f7ff,#22b8cf)'},
- {id:'criacao',n:'Criação',d:'O seu próprio projeto',aulas:[12],c:'radial-gradient(circle at 30% 30%,#fff6c2,#ffb800)'}];
+ {id:'criacao',n:'Criação',d:'O seu próprio projeto',aulas:[12],c:'radial-gradient(circle at 30% 30%,#fff6c2,#ffb800)'},
+ {id:'empresa',n:'Empresa',d:'Dinheiro, negócios e a Feira da Nave',aulas:[101,102,103,104,105,106,107,108],c:'radial-gradient(circle at 30% 30%,#e3ffd1,#5fae2e)',curso:'empresa'}];
+/* ---------- Cursos ----------
+   Programação: aulas 1 a 12, nos planetas acima. Curso de empresa (a partir de 07/12/2026, às segundas e quartas):
+   as aulas ficam guardadas com os números 101 em diante (101 = aula 1 da empresa), para o progresso não se misturar
+   com o da programação. A aula 1 de cada curso abre com o robô pronto; as outras abrem quando o aluno vence a anterior
+   do mesmo curso. A criança vê "aula 1 da empresa"; o número 101 só existe no código e na conta. */
+const EMP=100;
+const ehEmp=n=>+n>EMP;
+const numAula=n=>ehEmp(n)?+n-EMP:+n;
+const primeira=n=>+n===1||+n===EMP+1;
+const rotulo=n=>ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
+const Rotulo=n=>{const r=rotulo(n); return r.charAt(0).toUpperCase()+r.slice(1);};
+const CURSOS={prog:'💻 Curso de programação',empresa:'💼 Curso de empresa'};
 
 /* ---------- Desenho do robô ---------- */
 function roboSVG(m,c){
@@ -593,17 +608,24 @@ function chatInicio(){
 /* ---------- Mapa ---------- */
 function pintarMapa(){
   const ok=completo(); const feitas=Object.keys(AULAS).filter(n=>feitaAula(+n)).length;
-  const prox=Object.keys(AULAS).map(Number).find(n=>liberada(n)&&!seguiu(n));
-  const espera=Object.keys(AULAS).map(Number).find(n=>esperaData(n));
+  const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)), emp=nums.filter(ehEmp);
+  const prox=prog.find(n=>liberada(n)&&!seguiu(n));
+  const espera=prog.find(n=>esperaData(n));
+  const proxE=emp.find(n=>liberada(n)&&!seguiu(n)); // o curso de empresa anda em paralelo com a programação
+  const msgE=!ok||!proxE?'':precisaReforco(proxE)?` No curso de empresa, a aula ${numAula(proxE)} pede a missão de reforço.`
+    :precisaRefazer(proxE)?` No curso de empresa, a aula ${numAula(proxE)} vai ser refeita com outros exemplos.`
+    :` No curso de empresa, a próxima é a aula ${numAula(proxE)}: ${AULAS[proxE].titulo}.`;
   const pct=n=>Math.round(notaAula(n)*100);
-  $('msg-mapa').textContent=!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
+  $('msg-mapa').textContent=(!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
     :prox&&precisaReforco(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Falta pouco: faça a missão de reforço, que é curta, e a próxima aula abre.`
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
     :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].onde||AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
-    :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
+    :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`)+msgE;
   const M=$('mapa'); M.textContent='';
+  const varios=new Set(PLANETAS.map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
   PLANETAS.forEach(p=>{
+    const cu=p.curso||'prog'; if(varios&&cu!==cursoAnt){ M.appendChild(el('h3','mapa-curso',CURSOS[cu]||cu)); cursoAnt=cu; }
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
     const alvo=prontas.find(n=>liberada(n)&&!seguiu(n));
@@ -612,16 +634,16 @@ function pintarMapa(){
     const espP=prontas.find(n=>esperaData(n));
     let txt;
     if(alvo){ const sv=(S.dados.aulas||{})[alvo], rf=(S.dados.reforcos||{})[alvo]; b.classList.add('aberto'); b.onclick=()=>abrirAula(alvo);
-      txt=precisaReforco(alvo)?`Aula ${alvo} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
-        :precisaRefazer(alvo)?`Aula ${alvo} · ${pct(alvo)}% · toque para refazer com outros exemplos`
-        :`Aula ${alvo} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
+      txt=precisaReforco(alvo)?`Aula ${numAula(alvo)} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
+        :precisaRefazer(alvo)?`Aula ${numAula(alvo)} · ${pct(alvo)}% · toque para refazer com outros exemplos`
+        :`Aula ${numAula(alvo)} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
     else if(feitasP.length){ b.classList.add('feito'); const ult=feitasP[feitasP.length-1]; b.onclick=()=>abrirAula(ult);
-      txt=todas?'✓ Planeta concluído · toque para rever':espP?`✓ ${feitasP.length} de ${p.aulas.length} aulas · a aula ${espP} abre ${quando(abreEm(espP))}`:`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
-    else{ b.disabled=true; txt=!ok&&p.aulas[0]===1?'Termine o robô':espP?`Abre ${quando(abreEm(espP))}`:prontas.length?`Abre depois da aula ${prontas[0]-1}`:'Em breve'; }
+      txt=todas?'✓ Planeta concluído · toque para rever':espP?`✓ ${feitasP.length} de ${p.aulas.length} aulas · a aula ${numAula(espP)} abre ${quando(abreEm(espP))}`:`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
+    else{ b.disabled=true; txt=!ok&&primeira(p.aulas[0])?'Termine o robô':espP?`Abre ${quando(abreEm(espP))}`:prontas.length?`Abre depois da aula ${numAula(prontas[0]-1)}`:'Em breve'; }
     const ic=document.createElement('i'); ic.style.background=p.c; if(p.foto){ic.style.backgroundImage=`url(${p.foto})`;ic.style.backgroundSize='cover';}
     const n=document.createElement('b'); n.textContent=p.n;
     const d=document.createElement('small'); d.style.display='block'; d.textContent=p.d;
-    const q=document.createElement('small'); q.style.display='block'; q.textContent=p.aulas.length>1?`Aulas ${p.aulas[0]} a ${p.aulas[p.aulas.length-1]}`:`Aula ${p.aulas[0]}`;
+    const q=document.createElement('small'); q.style.display='block'; q.textContent=p.aulas.length>1?`Aulas ${numAula(p.aulas[0])} a ${numAula(p.aulas[p.aulas.length-1])}`:`Aula ${numAula(p.aulas[0])}`;
     const st=document.createElement('small'); st.textContent=txt;
     b.append(ic,n,d,q,st); M.appendChild(b);
   });
@@ -631,14 +653,14 @@ function pintarMapa(){
     const box=el('div','card'); box.id='extras'; box.style.gridColumn='1/-1';
     const h=el('h3','',`⭐ Missões extras · ${est} de ${exN.length} ${exN.length>1?'estrelas':'estrela'}`); h.style.margin='0 0 6px';
     box.append(h,el('p','mut','Para quando sobra tempo: desafios no computador, no celular e no papel. Não mudam a nota.'));
-    exN.forEach(n=>{ const sv=ex[n], b=el('button','btn sec',`${sv&&sv.concluida?'⭐':'☆'} Extras da aula ${n}${sv&&sv.passo>0&&!sv.concluida?' · continuar':''}`); b.style.margin='4px'; b.onclick=()=>abrirExtra(n); box.appendChild(b); });
+    exN.forEach(n=>{ const sv=ex[n], b=el('button','btn sec',`${sv&&sv.concluida?'⭐':'☆'} Extras da ${rotulo(n)}${sv&&sv.passo>0&&!sv.concluida?' · continuar':''}`); b.style.margin='4px'; b.onclick=()=>abrirExtra(n); box.appendChild(b); });
     if(espera) M.prepend(box); else M.appendChild(box); // esperando o dia da próxima aula: as extras vêm primeiro
   }
   if(S.livre&&ok){ // modo livre do professor: abre qualquer aula, missão de reforço ou missões extras, sem depender da nota nem do calendário
     const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula, missão de reforço ou missões extras.'+(LIBERA==='agenda'?' Aqui o calendário não vale.':'')));
-    Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',`Aula ${n}`); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
-      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); }
-      if(EXTRAS[n]){ const x=el('button','btn sec',`Extras da aula ${n}`); x.style.margin='4px'; x.onclick=()=>abrirExtra(n); box.appendChild(x); } });
+    Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',Rotulo(n)); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
+      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da ${rotulo(n)}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); }
+      if(EXTRAS[n]){ const x=el('button','btn sec',`Extras da ${rotulo(n)}`); x.style.margin='4px'; x.onclick=()=>abrirExtra(n); box.appendChild(x); } });
     M.appendChild(box);
   }
 }
@@ -1592,7 +1614,8 @@ function seguiu(n){ // já pode ir para a próxima aula
    Quem termina antes do tempo planejado é chamado para as missões extras, e o painel mostra a duração de cada aula.
    LIBERA='livre' : sem trava (em uso).
    LIBERA='agenda': além de vencer a aula anterior, o aluno espera a data abaixo. Datas do ciclo 2 em planejamento-geral.md:
-   terças e quintas, Grupo B às 15h e Grupo A às 16h. Aula sem data aqui não espera; aula já começada continua aberta.
+   terças e quintas, Grupo B às 15h e Grupo A às 16h; a aula 10 passou para a quarta 23/12 (sem aula na véspera de Natal,
+   decisão de 01/12). Aula sem data aqui não espera; aula já começada continua aberta. O curso de empresa não tem datas aqui.
    O modo livre do professor ignora o calendário. */
 const LIBERA='livre';
 const AGENDA={
@@ -1603,13 +1626,13 @@ const AGENDA={
  7:{B:'2026-12-15T15:00:00-03:00',A:'2026-12-15T16:00:00-03:00'},
  8:{B:'2026-12-17T15:00:00-03:00',A:'2026-12-17T16:00:00-03:00'},
  9:{B:'2026-12-22T15:00:00-03:00',A:'2026-12-22T16:00:00-03:00'},
- 10:{B:'2026-12-24T15:00:00-03:00',A:'2026-12-24T16:00:00-03:00'}};
+ 10:{B:'2026-12-23T15:00:00-03:00',A:'2026-12-23T16:00:00-03:00'}};
 function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBERA==='agenda'&&AGENDA[n]&&AGENDA[n][g]; return d?new Date(d):null; }
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
   return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
-function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||n===1||seguiu(n-1))&&noPrazo(n);}
-function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(n===1||seguiu(n-1))&&!noPrazo(n);}
+function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
+function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(primeira(n)||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
 const RESUMOS={
@@ -1722,7 +1745,7 @@ function passosReforco(n){
   const fracos=Object.keys(conc).filter(c=>Array.isArray(conc[c])&&conc[c][1]&&conc[c][0]<conc[c][1])
     .sort((a,b)=>(conc[a][0]/conc[a][1]-conc[b][0]/conc[b][1])||(ordem(a)-ordem(b))||(a<b?-1:a>b?1:0)).slice(0,3);
   const todos=passosDe(n,S.aluno.grupo,vr).filter(p=>p.t==='q'||p.t==='classe');
-  const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da aula ${n}`,txt:[`Você já sabe boa parte da aula ${n}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
+  const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da ${rotulo(n)}`,txt:[`Você já sabe boa parte da ${rotulo(n)}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
   (fracos.length?fracos:[null]).forEach(c=>{
     if(c&&RESUMOS[c]) ps.push({s:'Reforço',t:'info',ic:'💡',h:'Relembrando: '+c,txt:[RESUMOS[c]]});
     if(c) passosDe(n,S.aluno.grupo,vr).filter(p=>EXPLORA[p.t]&&p.c===c).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'})));
@@ -1748,7 +1771,7 @@ function abrirReforco(n){
   retomar((S.dados.reforcos||{})[n]);
   $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent='Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`Missão de reforço · Aula ${n} · ${AULAS[n].titulo}`;
+  $('aula-titulo').textContent=`Missão de reforço · ${Rotulo(n)} · ${AULAS[n].titulo}`;
   const nome=S.aluno.nome;
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos a missão de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missão curta de reforço. Faz direito que a próxima aula abre 😏`:`Oi, ${nome}! Esta missão é curtinha. Depois dela, a próxima aula abre.`));
   tela('v-aula'); passo();
@@ -1774,9 +1797,9 @@ function abrirAula(n,direto){ // direto: modo livre do professor abre a aula mes
   retomar(sv);
   $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar a revisão':'Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`Aula ${n} · ${AULAS[n].titulo} · ${AULAS[n].ap}`+(A.revisao?' · revisão':'');
+  $('aula-titulo').textContent=`${Rotulo(n)} · ${AULAS[n].titulo} · ${AULAS[n].ap}`+(A.revisao?' · revisão':'');
   const nome=S.aluno.nome;
-  falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, aula ${n}. Leia com atenção: depois eu cobro tudo 😏`:`Oi, ${nome}! Vamos para a aula ${n}. Leia com calma, sem pressa.`));
+  falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, ${rotulo(n)}. Leia com atenção: depois eu cobro tudo 😏`:`Oi, ${nome}! Vamos para a ${rotulo(n)}. Leia com calma, sem pressa.`));
   tela('v-aula'); passo();
 }
 /* ---------- Missões extras: para quando sobra tempo na aula ----------
@@ -1869,7 +1892,7 @@ const EXTRAS={
 };
 function passosExtra(n,g){
   const ps=(EXTRAS[n]||[]).filter(p=>!p.g||p.g===g).map(p=>Object.assign({s:'Missão extra'},p,(g==='B'&&p.B)?p.B:{}));
-  return [{s:'Missão extra',t:'info',ic:'⭐',h:`Missões extras da aula ${n}`,txt:['Estas missões são para quando sobra tempo na aula. Muitas são mão na massa: no computador, no celular ou no papel.','Elas não mudam a sua nota. Quando terminar, você ganha uma estrela ⭐ no mapa.','Faça com calma e mostre ao professor cada missão.']}]
+  return [{s:'Missão extra',t:'info',ic:'⭐',h:`Missões extras da ${rotulo(n)}`,txt:['Estas missões são para quando sobra tempo na aula. Muitas são mão na massa: no computador, no celular ou no papel.','Elas não mudam a sua nota. Quando terminar, você ganha uma estrela ⭐ no mapa.','Faça com calma e mostre ao professor cada missão.']}]
     .concat(ps,[{s:'Fechamento',t:'auto',q:'Como você se sentiu nestas missões?'}]);
 }
 function abrirExtra(n){
@@ -1882,7 +1905,7 @@ function abrirExtra(n){
   retomar(sv);
   $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar':'Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`⭐ Missões extras · Aula ${n} · ${AULAS[n].titulo}`;
+  $('aula-titulo').textContent=`⭐ Missões extras · ${Rotulo(n)} · ${AULAS[n].titulo}`;
   const nome=S.aluno.nome;
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos as missões extras de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missões extras. Aqui é mão na massa: quero ver no computador, não só na tela 😏`:`Oi, ${nome}! Missões extras: desafios para fazer no computador, no celular e no papel. Valem estrela!`));
   tela('v-aula'); passo();
@@ -1892,7 +1915,7 @@ function marcar(c,ok,rot,resp,conta){
   if(conta){ const k=c||'geral'; A.conc[k]=A.conc[k]||[0,0]; A.conc[k][1]++; if(ok){A.conc[k][0]++;A.acertos++;} }
 }
 function registro(fim){
-  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da aula ${A.n}`:A.modo==='extra'?`Missões extras da aula ${A.n}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
+  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da ${rotulo(A.n)}`:A.modo==='extra'?`Missões extras da ${rotulo(A.n)}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
 }
 function guardaEm(){ const k=A.modo==='extra'?'extras':A.modo==='reforco'?'reforcos':A.revisao?'revisoes':'aulas'; S.dados[k]=S.dados[k]||{}; return S.dados[k]; } // revisão não muda a nota da aula
 function guardarAndamento(){ if(A.revisao) return; guardaEm()[A.n]=registro(false); salvar(true); }
@@ -3048,9 +3071,9 @@ function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
   const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
-  const abre=!AULAS[px]?'A próxima aula está sendo preparada.':dx?`A aula ${px} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A aula ${px} já está liberada no mapa.`;
+  const abre=!AULAS[px]?(ehEmp(px)?'A próxima aula da empresa está sendo preparada.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
-  if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da aula ${A.n} é sua. O professor vai ler o que você escreveu.`; }
+  if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da ${rotulo(A.n)} é sua. O professor vai ler o que você escreveu.`; }
   else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
   else if(A.revisao){ tit='🎉 Revisão concluída!'; msg=`${base}. A nota que já estava na sua ficha continua valendo.`; }
   else if(nota>=NOTA_MIN||REGRA==='livre'){ msg=`${base} (${pct}%). ${abre}`; }
@@ -3060,8 +3083,8 @@ function telaFim(){
   C.appendChild(el('p','aula-p',msg));
   if(A.modo==='aula'&&!A.revisao&&EXTRAS[A.n]&&(nota>=NOTA_MIN||REGRA==='livre')){ // terminou antes do tempo da aula: sugere as missões extras
     const usou=Math.max(0,Math.round((Date.now()-new Date(A.ini).getTime())/60000)), mn=AULAS[A.n].min[S.aluno.grupo==='B'?'B':'A'];
-    if(usou<mn){ const nx=A.n, bx=el('button','btn fica',`⭐ Fazer as missões extras da aula ${nx}`); bx.id='ir-extras'; bx.style.margin='0 0 14px'; bx.onclick=()=>abrirExtra(nx);
-      C.append(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou} ${usou===1?'minuto':'minutos'}. Use o tempo que sobra nas missões extras da aula ${nx}. Elas também ficam no mapa.`),bx); }
+    if(usou<mn){ const nx=A.n, bx=el('button','btn fica',`⭐ Fazer as missões extras da ${rotulo(nx)}`); bx.id='ir-extras'; bx.style.margin='0 0 14px'; bx.onclick=()=>abrirExtra(nx);
+      C.append(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou} ${usou===1?'minuto':'minutos'}. Use o tempo que sobra nas missões extras da ${rotulo(nx)}. Elas também ficam no mapa.`),bx); }
   }
   C.appendChild(el('p','aula-p',A.modo==='extra'?'Agora mostre ao professor o que você fez em cada missão.':'Agora explique para o professor, com as suas palavras, o que você aprendeu hoje.'));
   $('finalizar').hidden=true;
@@ -3072,7 +3095,7 @@ async function finalizar(){
   if(!A.fim&&A.snap){ A.log.length=A.snap.log; A.marcas.length=A.snap.marcas; A.abertas.length=A.snap.abertas; A.acertos=A.snap.acertos; A.conc=JSON.parse(A.snap.conc); A.auto=A.snap.auto; } // o passo pela metade é refeito na volta, sem contar duas vezes
   if(A.fim||!A.revisao) guardaEm()[A.n]=registro(true);
   const nome=S.aluno.nome;
-  falar('fala-a',A.modo==='extra'?(A.fim?`Missões extras concluídas, ${nome}! ⭐ Guardei tudo.`:A.revisao?`Tudo bem, ${nome}. A sua estrela continua guardada.`:`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`):!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
+  falar('fala-a',A.modo==='extra'?(A.fim?`Missões extras concluídas, ${nome}! ⭐ Guardei tudo.`:A.revisao?`Tudo bem, ${nome}. A sua estrela continua guardada.`:`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`):!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`${Rotulo(A.n)} concluída, ${nome}! Resultado guardado.`);
   await salvar(true);
 }
 
@@ -3194,7 +3217,7 @@ function pintarMaterias(){
   const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.'),el('p','',REGRA_TXT[REGRA]),
     el('p','',LIBERA==='agenda'?'Calendário ligado: cada aula nova só abre no dia e na hora da aula do grupo, mesmo que o aluno tenha vencido a anterior antes. Quem termina antes faz as missões extras ⭐, que não mudam a nota.':'Sem trava de calendário: a aula seguinte abre assim que o aluno vence a anterior. Quem termina antes do tempo planejado é chamado para as missões extras ⭐, que não mudam a nota. No painel de alunos, cada aula mostra a duração ao lado do tempo planejado.')); L.appendChild(intro);
   Object.keys(AULAS).forEach(n=>{const a=AULAS[n]; const c=el('div','card');
-    c.append(el('h2','',`Aula ${n} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
+    c.append(el('h2','',`${Rotulo(n)} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
     const dB=abreEm(+n,'B'), dA=abreEm(+n,'A'); if(dB||dA) c.appendChild(el('p','',`Abre no site: Grupo B ${dB?quando(dB):'sem data'} · Grupo A ${dA?quando(dA):'sem data'}`));
     ['A','B'].forEach(g=>{const ps=passosDe(+n,g); c.appendChild(lista(`Grupo ${g}: ${ps.length} passos, ${contaTotal(ps)} exercícios`,ps));});
     if(EXTRAS[n]) ['A','B'].forEach(g=>{const ps=passosExtra(+n,g); c.appendChild(lista(`⭐ Missões extras do Grupo ${g}: ${ps.length} passos`,ps));});
@@ -3224,7 +3247,7 @@ function cartaoAluno(r){
   const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n], ex=(k.extras||{})[n];
     const dm=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000):null, g=grupoDe(r), pl=g&&AULAS[n]&&AULAS[n].min?AULAS[n].min[g]:null;
     const dur=dm===null?'—':`${dm} min`+(pl?` · planejada: ${pl} min${dm<pl?' (terminou antes)':''}`:'');
-    return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
+    return `<div class="aluno-aula"><h3>${pesc(Rotulo(n))}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
     <div class="kv"><span>Início</span><span>${pdata(a.inicio)}</span></div>
     <div class="kv"><span>Fim</span><span>${pdata(a.fim)}</span></div>
     <div class="kv"><span>Duração</span><span>${dur}</span></div>
