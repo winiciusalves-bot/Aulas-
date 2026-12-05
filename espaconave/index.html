@@ -3129,7 +3129,11 @@ const EXPLORA={
     C.append(box,res);
   }}
 };
+const mistura=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function passo(){
+  // A resposta certa não pode ficar sempre no mesmo lugar: cada vez que a pergunta aparece, a ordem muda.
+  if(A.passos[A.i]&&A.passos[A.i].t==='q'&&A.passos[A.i].o){ const q=A.passos[A.i], ord=mistura(q.o.map((_,k)=>k)); A.passos[A.i]=Object.assign({},q,{o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a)}); }
+  if(A.passos[A.i]&&A.passos[A.i].t==='classe'&&A.passos[A.i].itens) A.passos[A.i]=Object.assign({},A.passos[A.i],{itens:mistura(A.passos[A.i].itens)});
   const p=A.passos[A.i], C=$('aula-corpo'); C.textContent='';
   A.snap={log:A.log.length,marcas:A.marcas.length,abertas:A.abertas.length,acertos:A.acertos,conc:JSON.stringify(A.conc),auto:A.auto}; // como estava no começo deste passo
   const pct=Math.round(A.i/A.passos.length*100);
