@@ -213,6 +213,39 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 .bits.b8 .bit{min-height:72px;padding:6px 0}
 .bits.b8 .bit b{font-size:15px}
 .bits-res{font-size:18px;font-weight:600;margin:4px 0 12px}
+.mm{margin:8px 0 6px}
+.mm-centro{margin:0 auto 4px;width:fit-content;max-width:100%;padding:12px 20px;border-radius:999px;font-weight:800;font-size:1.15rem;text-align:center;background:linear-gradient(135deg,#3d8bff,#9b6bff);color:#fff;box-shadow:0 4px 18px rgba(61,139,255,.35)}
+.mm-galhos{display:grid;gap:10px;margin-left:14px;padding:12px 0 2px 16px;border-left:3px solid rgba(255,255,255,.22)}
+.mm-galho{position:relative;padding:10px 12px;border-radius:14px;background:rgba(12,20,44,.75);border:2px solid var(--mc)}
+.mm-galho::before{content:'';position:absolute;left:-19px;top:22px;width:17px;border-top:3px solid var(--mc)}
+.mm-galho.c0{--mc:#58e6a0}.mm-galho.c1{--mc:#ffd166}.mm-galho.c2{--mc:#7cc4ff}.mm-galho.c3{--mc:#ff9ad5}.mm-galho.c4{--mc:#b69cff}.mm-galho.c5{--mc:#ffab76}
+.mm-tit b{color:var(--mc);font-size:1.05rem}.mm-tit small{display:block;color:var(--mut);font-size:.85rem}
+.mm-folhas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mm-folha{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:15px}
+.mm-vaga{font:inherit;min-width:44px;min-height:32px;padding:2px 10px;border-radius:999px;border:2px dashed var(--mc);background:transparent;color:var(--txt);cursor:pointer}
+.mm-vaga.alvo{background:rgba(255,255,255,.14);outline:2px solid #fff}
+.mm-vaga.ok{border-style:solid;background:var(--mc);color:#04060f;font-weight:700;cursor:default}
+.mm-dica{margin:14px 0 6px;color:var(--mut);font-size:14px}
+.mm-banco{display:flex;flex-wrap:wrap;gap:8px}
+.mm-pal{font:inherit;font-size:15px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);cursor:pointer;min-height:44px}
+.mm-pal[aria-pressed="true"]{background:var(--gold);color:#04060f;border-color:var(--gold);font-weight:700}
+.nao{animation:treme .4s}
+@keyframes treme{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.sq-fluxo{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:0}
+.sq-passo,.sq-volta{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:4px 10px;padding:10px 12px;border-radius:12px;background:rgba(88,230,160,.12);border:2px solid var(--ok)}
+.sq-passo b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#04060f;flex:none}
+.sq-passo small{grid-column:2;font-weight:700;color:var(--gold);font-size:.8rem;letter-spacing:.04em}
+.sq-passo+.sq-passo,.sq-passo+.sq-volta{margin-top:26px;position:relative}
+.sq-passo+.sq-passo::before,.sq-passo+.sq-volta::before{content:'↓';position:absolute;left:18px;top:-25px;font-size:20px;color:var(--ok)}
+.sq-volta{display:block;text-align:center;background:transparent;border-style:dashed;color:var(--ok)}
+.sq-pool{display:grid;gap:8px}
+.sq-item,.pr-item{font:inherit;font-size:15px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);cursor:pointer;min-height:44px}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.pr-col{display:grid;gap:8px;align-content:start}
+.pr-item[aria-pressed="true"]{background:var(--gold);color:#04060f;border-color:var(--gold);font-weight:700}
+.pr-item.ok{cursor:default;color:#04060f;font-weight:600;border-color:transparent}
+.pr-item.ok.c0{background:#58e6a0}.pr-item.ok.c1{background:#ffd166}.pr-item.ok.c2{background:#7cc4ff}.pr-item.ok.c3{background:#ff9ad5}.pr-item.ok.c4{background:#b69cff}.pr-item.ok.c5{background:#ffab76}
+@media (prefers-reduced-motion:reduce){.nao{animation:none;outline:2px solid var(--bad)}}
 .lab-metas{list-style:none;padding:0;margin:0 0 12px}
 .lab-metas li{margin:4px 0;color:var(--mut)}
 .lab-metas li.ok{color:var(--ok)}
@@ -683,6 +716,10 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'O sistema operacional (Windows, Android) é o quê?',o:['Uma peça de hardware','O software que organiza o hardware e os outros programas','Um tipo de memória'],a:1,e:'O sistema operacional é o programa "gerente": ele controla as peças e deixa os outros programas rodarem.',c:'hardware e software'},
  {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: o robô aspirador',txt:['Pegue uma folha e desenhe um robô aspirador.','Marque com setas: onde fica a ENTRADA, onde fica o PROCESSAMENTO e onde fica a SAÍDA.','Depois escreva embaixo o que acontece, passo a passo, quando ele encontra uma cadeira no caminho.','Mostre o desenho para o professor e explique.'],
   B:{h:'Desafio no papel: projete um robô',txt:['Escolha um robô: aspirador, drone de entrega ou braço de fábrica.','Desenhe e marque as entradas, o processamento e as saídas. Coloque pelo menos três entradas e duas saídas.','Escreva o que fica na memória e o que fica no armazenamento desse robô.','Depois descreva, passo a passo, uma situação: o que ele percebe, o que decide e o que faz.','Mostre para o professor e defenda as suas escolhas.']}},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'O ciclo em ordem',m:1,txt:['Toque nos passos na ordem em que eles acontecem.','Dica: pense em entrada, processamento e saída. Qual vem primeiro?'],itens:['Você aperta a tecla A','O teclado manda o sinal para o computador','O processador descobre que é a letra A','A letra A aparece na tela'],rot:['ENTRADA','ENTRADA','PROCESSAMENTO','SAÍDA'],metas:['tudo'],c:'ciclo completo'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['Mapa mental é um desenho que junta tudo o que você aprendeu: o assunto fica no meio e as ideias saem em galhos, como uma árvore.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno, com uma cor para cada galho.'],
+  centro:'💻 Computador',ramos:[{n:'Entrada',ic:'⬅️',d:'traz para dentro',f:['teclado','?microfone','câmera','tela de toque']},{n:'Processamento',ic:'🧠',d:'pensa e decide',f:['?processador','faz contas']},{n:'Saída',ic:'➡️',d:'mostra para fora',f:['tela','?caixa de som','impressora']},{n:'Hardware e software',ic:'🧩',f:['hardware: dá para tocar','software: programas','jogo: ?software']}],metas:['metade','tudo'],c:'hardware e software',
+  B:{ramos:[{n:'Entrada',ic:'⬅️',d:'traz para dentro',f:['teclado','?microfone','câmera','tela de toque']},{n:'Processamento',ic:'🧠',d:'calcula e decide',f:['?processador','também chamado de CPU']},{n:'Saída',ic:'➡️',d:'mostra para fora',f:['tela','?caixa de som','impressora']},{n:'Hardware e software',ic:'🧩',f:['hardware: parte física','software: ?parte lógica','jogo: ?software']},{n:'Memória',ic:'🗄️',f:['RAM: ?mesa de trabalho','HD ou SSD: estante','KB, MB, ?GB, TB']}],iscas:['saída']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras, como se fosse para um amigo: o que é entrada, o que é processamento e o que é saída?',c:'explicação final',min:20},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]},
@@ -721,6 +758,11 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'Um headset (fone com microfone) é o quê?',o:['Só entrada','Só saída','Entrada e saída na mesma peça'],a:2,e:'O microfone é entrada e o fone é saída. O headset junta os dois.',c:'peças de entrada e saída'},
  {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: monte o computador certo',txt:['Três pessoas precisam de um computador: um jogador de videogame, uma escritora e um músico.','Para cada um, faça uma lista das peças de fora que não podem faltar.','Depois explique para o professor por que a lista de cada um ficou diferente.'],
   B:{txt:['Três pessoas precisam de um computador: um jogador profissional, uma escritora que viaja muito e um músico que grava em casa.','Para cada um, liste as peças de fora, diga se cada peça é entrada, saída ou armazenamento e por qual porta ou conexão ela se liga.','Depois escolha as peças de fora do seu próprio robô e justifique cada uma para o professor.']}},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Ligue cada peça ao que ela faz',m:1,txt:['Toque numa peça da esquerda e depois no que ela faz, na direita.','Pergunta mágica: ela traz informação para dentro ou mostra alguma coisa para fora?'],
+  pares:[['🎥 Webcam','leva a sua imagem para dentro'],['🎤 Microfone','leva a sua voz para dentro'],['🖥️ Monitor','mostra a imagem para você'],['🎧 Fone de ouvido','leva o som até o seu ouvido'],['🖨️ Scanner','copia um papel para dentro'],['🖱️ Botão direito do mouse','abre um menu com mais opções'],['🔋 Bateria','dá energia longe da tomada']],metas:['tudo'],c:'peças de entrada e saída'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno, com uma cor para cada galho.'],
+  centro:'🖱️ Peças de fora',ramos:[{n:'Entrada',ic:'⬅️',d:'traz para dentro',f:['teclado','mouse','?webcam','microfone','scanner']},{n:'Saída',ic:'➡️',d:'mostra para fora',f:['?monitor','fone de ouvido','caixa de som','impressora']},{n:'Guardar arquivos',ic:'💾',f:['?pendrive','cartão de memória']},{n:'Encaixes',ic:'🔌',f:['USB','?HDMI','entrada de fone']},{n:'Energia',ic:'🔋',f:['tomada','carregador','?bateria']}],metas:['metade','tudo'],c:'classificar as peças de fora',
+  B:{ramos:[{n:'Entrada',ic:'⬅️',d:'traz para dentro',f:['teclado','mouse','?webcam','microfone','scanner']},{n:'Saída',ic:'➡️',d:'mostra para fora',f:['?monitor','fone de ouvido','caixa de som','impressora']},{n:'Entrada e saída juntas',ic:'🔁',f:['tela de toque','?headset']},{n:'Guardar arquivos',ic:'💾',f:['?pendrive','cartão de memória']},{n:'Encaixes',ic:'🔌',f:['USB: dados e energia','HDMI: ?imagem e som','P2: fone']},{n:'Sem fio',ic:'📶',f:['Bluetooth: peças perto','Wi-Fi: ?internet']}],iscas:['processador']}},
  {s:'Fechamento',t:'aberta',q:'Escolha três peças de fora do computador e explique, com as suas palavras, para que serve cada uma.',c:'explicação final',min:20},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]},
@@ -769,6 +811,10 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'Para jogos pesados, qual peça faz mais diferença na imagem?',o:['A placa de vídeo','O pendrive','A caixa de som'],a:0,e:'Quem desenha as imagens do jogo é a placa de vídeo (GPU).',c:'função de cada peça'},
  {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: a casa do computador',txt:['Desenhe uma casa com vários cômodos.','Escreva em cada parte da casa a peça do computador que faz aquele papel: quem pensa, a mesa de trabalho, a estante, os corredores, o quadro de luz, o ventilador e a artista que pinta.','Mostre o desenho para o professor e explique cada peça.'],
   B:{h:'Desafio no papel: leia uma ficha técnica',txt:['Peça ao professor a ficha técnica de um computador ou celular de verdade.','Para cada linha (processador, memória RAM, armazenamento, placa de vídeo, tela e bateria), escreva o que aquela peça faz.','Diga se essa máquina serve bem para três pessoas: quem estuda, quem joga e quem edita vídeo.','Por fim, escolha uma única peça para trocar e deixar a máquina mais rápida, e justifique para o professor.']}},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'O caminho de um jogo, da estante até a tela',m:1,txt:['Você clicou num jogo. Toque nos passos na ordem em que as peças trabalham.','Dica: o jogo mora na estante e é usado na mesa.'],itens:['Você clica no ícone do jogo','O jogo sai do SSD, a estante','O jogo vai para a RAM, a mesa de trabalho','O processador executa as instruções do jogo','A placa de vídeo desenha a imagem','A imagem aparece no monitor'],metas:['tudo'],c:'RAM e armazenamento'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental: a casa do computador',m:1,txt:['Cada peça de dentro faz o papel de uma parte da casa.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🏠 A casa do computador',ramos:[{n:'Quem pensa',ic:'🧠',f:['?processador','faz contas e decide']},{n:'Mesa de trabalho',ic:'🪑',f:['?memória RAM','apaga quando desliga']},{n:'Estante',ic:'📚',f:['HD ou SSD','?guarda mesmo desligado']},{n:'Corredores',ic:'🛤️',f:['?placa-mãe','liga todas as peças']},{n:'Artista',ic:'🎨',f:['?placa de vídeo','desenha as imagens']},{n:'Quadro de luz',ic:'⚡',f:['?fonte','manda energia para cada peça']},{n:'Ventilador',ic:'🌀',f:['?ventoinha','joga o ar quente para fora']}],metas:['metade','tudo'],c:'função de cada peça',
+  B:{ramos:[{n:'Quem pensa',ic:'🧠',f:['?processador','CPU','vários núcleos']},{n:'Mesa de trabalho',ic:'🪑',f:['?memória RAM','volátil: apaga sem energia']},{n:'Estante',ic:'📚',f:['HD: disco que gira','SSD: ?chips, sem peça que mexe']},{n:'Corredores',ic:'🛤️',f:['?placa-mãe','trilhas de cobre']},{n:'Artista',ic:'🎨',f:['?placa de vídeo','GPU']},{n:'Quadro de luz',ic:'⚡',f:['?fonte','potência em watts']},{n:'Ventilador',ic:'🌀',f:['?ventoinha','dissipador espalha o calor']}],iscas:['monitor']}},
  {s:'Fechamento',t:'aberta',q:'Explique para um amigo a diferença entre a memória RAM e o HD ou SSD. Use a mesa e a estante no seu exemplo.',c:'explicação final',min:20},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]},
@@ -816,6 +862,12 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'Qual destes NÃO é trabalho do sistema operacional?',o:['Repartir o processador entre os programas','Organizar os arquivos nas pastas','Escrever a sua redação por você'],a:2,e:'O sistema gerencia a máquina. A redação é com você, usando um aplicativo.',c:'sistema operacional'},
  {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: arrume a bagunça',txt:['Um computador tem estes arquivos todos misturados: foto da praia, desenho do gato, trabalho de ciências, música da festa, foto da escola, desenho do robô, lição de matemática e vídeo do aniversário.','Desenhe as pastas que você criaria e escreva dentro de cada uma os arquivos que vão nela. Você escolhe a regra: por tipo, por assunto ou por data.','Depois explique ao professor a sua regra e por que ela ajuda a achar as coisas.'],
   B:{h:'Desafio no papel: regras de organização',txt:['A pasta Downloads de alguém tem estes arquivos: IMG_2031.jpg, redacao final FINAL2.docx, musica (1).mp3, Novo Documento de Texto.txt, video.mp4, trabalho.pdf, Screenshot_20261130.png e planilha-gastos.xlsx.','Desenhe uma árvore de pastas para eles e dê a cada arquivo um nome novo e claro. Use uma regra com a data na frente, por exemplo 2026-11-30-trabalho-ciencias.pdf.','Escreva também um plano de cópia de segurança: o que você copiaria, para onde (pendrive, HD externo ou nuvem) e de quanto em quanto tempo.','Explique ao professor as suas regras. Por que pôr a data com o ano primeiro ajuda a ordenar os arquivos?']}},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Ligue os pares',m:1,txt:['Toque num item da esquerda e depois no par dele, na direita.'],
+  pares:[['📷 Foto','abre no visualizador de imagens'],['🎵 Música','abre no tocador'],['📝 Texto','abre no editor de texto'],['👔 Sistema operacional','o gerente do computador'],['🗄️ Pasta','a gaveta dos arquivos'],['💾 Salvar','copia da mesa para a estante']],metas:['tudo'],c:'arquivo e pasta',
+  B:{h:'Ligue cada extensão ao tipo de arquivo',txt:['Toque numa extensão da esquerda e depois no tipo de arquivo, na direita.','Lembre: a extensão é o sobrenome do arquivo.'],pares:[['.jpg','imagem'],['.mp3','som'],['.mp4','vídeo'],['.docx','texto'],['.pdf','documento pronto para ler ou imprimir'],['.exe','programa do Windows']],c:'extensão de arquivo'}},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🗂️ Programas e arquivos',ramos:[{n:'Hardware',ic:'🔧',d:'dá para tocar',f:['teclado','?processador']},{n:'Software',ic:'💿',d:'os programas',f:['?jogos','aplicativos','navegador']},{n:'Sistema operacional',ic:'👔',f:['o ?gerente','Windows','Android']},{n:'Arquivo',ic:'📄',f:['foto','música','fica na ?estante']},{n:'Pasta',ic:'🗄️',f:['a ?gaveta','pasta dentro de pasta']},{n:'Salvar',ic:'💾',f:['salve antes de ?fechar']}],metas:['metade','tudo'],c:'hardware, programa ou arquivo',
+  B:{ramos:[{n:'Hardware e software',ic:'🧩',f:['hardware: as peças','software: ?os programas']},{n:'Sistema operacional',ic:'👔',f:['o ?gerente','Windows, macOS, Linux']},{n:'Arquivo',ic:'📄',f:['nome + ?extensão','ferias.mp4']},{n:'Pasta',ic:'🗄️',f:['caminho: Documentos > Escola']},{n:'Instalar',ic:'📥',f:['só pela ?loja oficial','ou o site de quem fez']},{n:'Processos',ic:'⚙️',f:['programa funcionando','Ctrl + Shift + ?Esc']}],iscas:['bateria']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras a diferença entre um programa e um arquivo. Dê um exemplo de cada.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras a diferença entre sistema operacional, aplicativo e arquivo. Dê um exemplo de cada.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -879,6 +931,10 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'Um texto tem 2.000 letras sem acento. Quanto ele ocupa, mais ou menos?',o:['Cerca de 2 KB','Cerca de 2 MB','Cerca de 2 GB'],a:0,e:'Cada letra sem acento ocupa 1 byte. 2.000 bytes são cerca de 2 KB.',c:'unidades de medida'},
  {s:'Desafio',t:'papel',ic:'✉️',h:'Desafio: mensagem secreta em binário',txt:['Escolha uma palavra curta, de 3 a 5 letras. Troque cada letra pelo número dela: A = 1, B = 2, C = 3, até Z = 26.','Escreva cada número em binário com os 5 cartões (16, 8, 4, 2, 1). Exemplo: OI vira 15 e 9, que é 01111 01001.','Entregue só os zeros e uns ao professor ou a um colega. Quem decifrar primeiro ganha. Depois é a sua vez de decifrar a mensagem do outro.'],
   B:{txt:['Escreva uma mensagem de até 8 caracteres e troque cada um pelo número dele na tabela ASCII: A = 65 até Z = 90; a = 97 até z = 122; espaço = 32.','Escreva cada número em binário com 8 bits. Exemplo: Oi vira 79 e 105, que é 01001111 01101001.','Troque mensagens com o professor ou com o outro aluno e decifre a que receber. Para conferir, use a Calculadora no modo Programador.','Para pensar: se a mensagem tivesse um ç, ela caberia em 8 bits por letra? Por quê?']}},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'Do menor para o maior',m:1,txt:['Toque nas medidas do menor para o maior.','Dica: o bit é a chavinha. O byte é o pacotinho com 8 chavinhas.'],itens:['bit','byte','KB','MB','GB','TB'],rot:['0 ou 1','8 bits','cerca de mil bytes','cerca de mil KB','cerca de mil MB','cerca de mil GB'],metas:['tudo'],c:'unidades de medida'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🔢 Tudo vira número',ramos:[{n:'Bit',ic:'💡',f:['desligado: 0','ligado: ?1']},{n:'Byte',ic:'📦',f:['?8 bits','guarda uma letra']},{n:'Letras',ic:'🔤',f:['cada letra tem um número','no computador, A é ?65']},{n:'Cores',ic:'🎨',f:['vermelho, verde e ?azul','de 0 a 255']},{n:'Sons',ic:'🎵',f:['o microfone mede o tremor','a música é uma lista de ?números']},{n:'Tamanho',ic:'📏',f:['KB, MB, ?GB, TB']}],metas:['metade','tudo'],c:'tudo vira número',
+  B:{ramos:[{n:'Bit',ic:'💡',f:['0 ou ?1','transistor: passa ou não passa']},{n:'Byte',ic:'📦',f:['?8 bits','256 valores']},{n:'Binário',ic:'🃏',f:['1101 = ?13']},{n:'Texto',ic:'🔤',f:['tabela ?ASCII','A = 65']},{n:'Cores',ic:'🎨',f:['RGB','pixel: ?3 bytes']},{n:'Tamanho',ic:'📏',f:['fabricante: de mil em mil','Windows: de ?1.024? em 1.024']}],iscas:['10']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que é um bit e como o computador guarda uma letra.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que é bit, o que é byte e como uma foto vira números. Use um exemplo.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -927,6 +983,10 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'Você digita o nome de um site e aperta Enter. Qual é a ordem certa?',o:['O DNS acha o IP, o navegador pede a página ao servidor e ela volta em pacotes','O servidor liga para o seu celular e dita a página','O roteador inventa a página e mostra na tela'],a:0,e:'Primeiro o DNS troca o nome pelo IP. Depois o navegador pede, e o servidor responde em pacotes.',c:'endereço e DNS'},
  {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: o caminho da mensagem',txt:['Desenhe o caminho de uma mensagem do seu celular até o celular de um amigo que mora em outra cidade.','Use estas paradas: o seu celular, o Wi-Fi, o roteador da sua casa, a internet, o servidor do aplicativo de mensagens, a rede do seu amigo e o celular dele.','Desenhe setas e escreva o que acontece em cada parada. Depois conte ao professor quem é o carteiro da sua casa.'],
   B:{txt:['Desenhe o caminho completo de uma mensagem com foto do seu celular até o celular de um amigo que está na rua, usando dados móveis (4G ou 5G).','Coloque no desenho: o Wi-Fi, o roteador e o provedor da sua casa; a internet, com vários roteadores e cabos; o DNS; o servidor do aplicativo; a torre de celular perto do seu amigo.','Marque onde a foto é dividida em pacotes e onde eles são juntados de novo.','Explique ao professor: o que mudaria se o servidor do aplicativo saísse do ar?']}},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'O caminho de uma mensagem',m:1,txt:['Você mandou uma mensagem para um amigo. Toque nos passos na ordem em que ela viaja.'],itens:['Você manda a mensagem no celular','O Wi-Fi leva a mensagem até o roteador da sua casa','O roteador manda a mensagem para a internet','O servidor do aplicativo recebe a mensagem','O servidor manda para a casa do seu amigo','O celular do amigo mostra a mensagem'],metas:['tudo'],c:'roteador e servidor'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🌐 Internet e redes',ramos:[{n:'Rede',ic:'🔗',f:['aparelhos ligados','cabo ou ?Wi-Fi']},{n:'Roteador',ic:'📮',f:['o ?carteiro da casa','faz o Wi-Fi']},{n:'Servidor',ic:'🏢',f:['fica ligado o tempo todo','nuvem: o computador de ?outra pessoa']},{n:'Endereço',ic:'🏷️',f:['cada aparelho tem um ?número','o nome do site vira número']},{n:'Site e aplicativo',ic:'📱',f:['site abre no ?navegador']}],metas:['metade','tudo'],c:'o que é rede',
+  B:{ramos:[{n:'Rede',ic:'🔗',f:['rede local: LAN','internet: a rede das ?redes']},{n:'Roteador',ic:'📮',f:['liga a casa à internet','decide o ?caminho']},{n:'Servidor e cliente',ic:'🏢',f:['servidor responde','o navegador é o ?cliente']},{n:'Endereço',ic:'🏷️',f:['IP: 4 números de 0 a 255','DNS: nome vira ?IP']},{n:'Pacotes',ic:'🧩',f:['a mensagem em ?pedacinhos']},{n:'Segurança e velocidade',ic:'🔒',f:['HTTPS: o ?cadeado','100 Mbps ÷ 8 = 12,5 MB/s']}],iscas:['bateria']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que o roteador faz e o que é um servidor. Dê um exemplo de cada.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que acontece desde o momento em que você digita o nome de um site até a página aparecer. Use as palavras DNS, IP, servidor e pacotes.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -983,6 +1043,12 @@ const AULAS={
  {s:'Prática',g:'A',t:'q',q:'Qual destes é sinal de golpe?',o:['Mensagem com pressa, prêmio e pedido de senha','Mensagem da professora com o dever de casa','Foto no grupo da família'],a:0,e:'Pressa, prêmio e pedido de senha: os três sinais do golpe.',c:'golpe por mensagem'},
  {s:'Desafio',t:'papel',ic:'🕵️',h:'Desafio no papel: detetive de golpes',txt:['Leia as três mensagens e decida, para cada uma: é golpe ou não é?','Mensagem 1: "PARABÉNS!!! Você ganhou um celular. Clique aqui em 10 minutos." Mensagem 2: "Oi, é a vovó. Domingo tem bolo aqui em casa." Mensagem 3: "Sou da equipe do jogo. Me passa a sua senha que eu dou moedas grátis."','Escreva as pistas de golpe que você achou em cada uma: pressa, prêmio, pedido de senha. Depois desenhe um cartaz com 3 regras para não cair em golpe e mostre ao professor.'],
   B:{h:'Desafio no papel: detetive de golpes',txt:['Leia as três mensagens e decida, para cada uma: é golpe, é arriscada ou é segura? Escreva as pistas que você achou.','Mensagem 1: "Sua conta do jogo será bloqueada hoje. Confirme os seus dados em confirma-conta-jog0.net." Mensagem 2: "Mãe, troquei de número. Me manda um Pix urgente, depois eu explico." Mensagem 3: "Seu pedido foi enviado. Acompanhe pelo aplicativo da loja."','Na mensagem 2, escreva como a mãe pode confirmar se é mesmo o filho sem cair no golpe. Depois crie um passo a passo, em 4 passos, para "recebi uma mensagem estranha: o que eu faço?" e apresente ao professor.']}},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Detetive: o que fazer?',m:1,g:'A',txt:['Toque numa situação da esquerda e depois no que fazer, na direita.'],
+  pares:[['“Você ganhou um prêmio! Clique já!”','é golpe: não clique'],['A senha 123456','senha fraca: troque'],['A senha MeuGatoPulou3Muros!','senha forte'],['Um desconhecido pergunta a sua escola','dado pessoal: não conte'],['Uma foto que você não mostraria à avó','não poste'],['Algo na internet deu medo','conte a um adulto de confiança']],metas:['tudo'],c:'pode ou não pode'},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'Deu errado: o que fazer, na ordem',m:1,g:'B',txt:['Alguém está incomodando você na internet. Toque nos passos na ordem certa.'],itens:['Não responder','Guardar as provas com print','Bloquear e denunciar na plataforma','Contar para um adulto de confiança'],metas:['tudo'],c:'pedir ajuda'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🛡️ Segurança',ramos:[{n:'Senha forte',ic:'🔑',f:['comprida e misturada','uma ?frase que só você lembra']},{n:'Senha é segredo',ic:'🤫',f:['só para quem ?cuida de você']},{n:'Golpe',ic:'🎣',f:['prêmio','?pressa','pedido de senha']},{n:'Dados pessoais',ic:'🏠',f:['endereço','escola','?telefone']},{n:'Pegada digital',ic:'👣',f:['pense antes de ?postar']},{n:'Pedir ajuda',ic:'🙋',f:['conte a um ?adulto de confiança','print e bloqueie']}],metas:['metade','tudo'],c:'senha forte',
+  B:{ramos:[{n:'Senha forte',ic:'🔑',f:['tamanho','?variedade de caracteres']},{n:'Phishing',ic:'🎣',f:['tenta ?pescar os seus dados','pressa e prêmio']},{n:'Duas etapas',ic:'🔐',f:['senha + código','porta com duas ?fechaduras']},{n:'Backup',ic:'💾',f:['regra ?3-2-1']},{n:'Criptografia',ic:'🔤',f:['cifra de César','chave 3: A vira ?D']},{n:'Pedir ajuda',ic:'🙋',f:['não responder, print, bloquear','?contar a um adulto']}],iscas:['123456']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras como é uma senha forte e o que você faz se receber uma mensagem estranha.',c:'explicação final',min:20,
   B:{q:'Monte o plano de segurança digital da sua família em 4 regras. Use as palavras senha, golpe, duas etapas e backup, e explique por que cada regra é importante.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -1035,6 +1101,10 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'Quantos comandos tem o programa mais curto para o robô, olhando para cima, chegar 2 casas acima e 1 casa à direita?',o:['4','3','5'],a:0,e:'ANDE 1, ANDE 1, VIRE À DIREITA, ANDE 1: 4 comandos. São 3 casas para andar e pelo menos 1 virada.',c:'comandos do robô'},
  {s:'Desafio',t:'papel',ic:'✏️',h:'Desafio no papel: o caminho do robô',txt:['Numa folha, desenhe uma grade de 5 por 5 quadradinhos. Marque o robô num canto, olhando para cima, uma estrela em outro lugar e 2 paredes no meio do caminho.','Escreva o programa com setas: ↑ para ANDE 1, ↰ para VIRE À ESQUERDA e ↱ para VIRE À DIREITA.','Troque a folha com o professor: ele segue o seu programa com o dedo. Chegou à estrela? Se não, ache o bug e conserte.'],
   B:{h:'Desafio no papel: algoritmo e fluxograma',txt:['Escolha uma tarefa do dia a dia: preparar um achocolatado, arrumar a mochila ou atravessar a rua.','Escreva o algoritmo com passos numerados e precisos, sem nenhuma instrução ambígua. Depois desenhe o fluxograma, com pelo menos uma pergunta num losango.','O professor vai seguir o seu algoritmo ao pé da letra. Cada bug que ele achar, você conserta. Anote quantos bugs foram achados e consertados.']}},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'Algoritmo de escovar os dentes',m:1,txt:['Toque nos passos na ordem certa.','Se trocar a ordem, vira bagunça: o computador faz exatamente o que está escrito.'],itens:['Pegar a escova','Colocar a pasta','Escovar os dentes','Enxaguar a boca','Lavar a escova'],metas:['tudo'],c:'ordem importa'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🤖 Algoritmo',ramos:[{n:'O que é',ic:'📋',f:['passos em ?ordem','receita de bolo']},{n:'A ordem importa',ic:'🔢',f:['primeiro a meia, depois o ?tênis']},{n:'Instrução precisa',ic:'🎯',f:['sem ?dúvida','“pegue o lápis azul”']},{n:'Comandos do robô',ic:'🕹️',f:['ANDE 1','VIRE À ESQUERDA','VIRE À ?DIREITA']},{n:'Bug',ic:'🐞',f:['erro no programa','consertar é ?depurar']}],metas:['metade','tudo'],c:'algoritmo',
+  B:{ramos:[{n:'O que é',ic:'📋',f:['passos bem definidos','começo, passos e ?fim']},{n:'Ordem e precisão',ic:'🎯',f:['(5 + 2) × 3 = ?21','“ande 3 passos”']},{n:'Comandos do robô',ic:'🕹️',f:['ANDE 1','a direita é a do ?robô']},{n:'Bug',ic:'🐞',f:['erro no programa','consertar é ?depurar']},{n:'Algoritmo melhor',ic:'🏎️',f:['chutar sempre o ?meio']},{n:'Fluxograma',ic:'🔷',f:['oval: início e fim','retângulo: ação','losango: ?pergunta']}],iscas:['17']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras o que é um algoritmo e por que a ordem dos passos importa. Dê um exemplo.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que é um algoritmo, dê um exemplo de bug que você achou hoje e diga como consertou. Use as palavras sequência, instrução precisa e depurar.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -1091,6 +1161,12 @@ const AULAS={
  {s:'Prática',g:'B',t:'q',q:'bateria = 10. REPITA ENQUANTO bateria > 0: ANDE 1. O que acontece?',o:['O robô anda para sempre: a bateria nunca muda','O robô anda 10 casas e para','O robô não anda nada'],a:0,e:'Dentro do laço ninguém diminui a bateria, então bateria > 0 é sempre verdadeiro: laço infinito. Faltou bateria = bateria - 1 dentro do laço.',c:'laço infinito'},
  {s:'Desafio',t:'papel',ic:'🧹',h:'Desafio no papel: as regras do aspirador',txt:['Desenhe o seu quarto visto de cima, numa grade, com a cama, o armário e a porta.','Escreva as regras do seu robô aspirador usando SE e REPITA. Exemplo: REPITA 20 VEZES: SE tem móvel na frente, VIRE À DIREITA; SENÃO, ANDE 1.','Siga as regras com o dedo no desenho. O aspirador passou pelo quarto todo? Ficou preso em algum canto? Mostre ao professor e conte o que você mudaria.'],
   B:{h:'Desafio no papel: o programa do aspirador',txt:['Escreva o programa de um robô aspirador com as variáveis bateria e sujeira (quanta sujeira já tem na caixa), um laço e decisões com E e OU.','Ele deve aspirar quando achar sujeira, desviar dos móveis, voltar para a base quando a bateria estiver abaixo de 20 OU a caixa estiver cheia, e parar na base.','Desenhe também o fluxograma, com os losangos das decisões e a seta que volta para o começo do laço. Depois faça o teste de mesa: simule 5 passos no papel, anotando os valores das variáveis, e apresente ao professor.']}},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Ligue o programa ao que ele faz',m:1,txt:['Toque num programa da esquerda e depois no que ele faz, na direita.'],
+  pares:[['REPITA 4 VEZES: ANDE 1','anda 4 casas'],['REPITA 4 VEZES: ANDE 1, VIRE À DIREITA','dá a volta num quadrado'],['SE parede na frente, vire; SENÃO, ande','a regra do aspirador'],['SE estiver chovendo, guarda-chuva; SENÃO, boné','decide o que levar'],['Uma regra ruim que nunca termina','laço infinito']],metas:['tudo'],c:'repetir e decidir',
+  B:{pares:[['REPITA 4 VEZES: ANDE 1','anda 4 casas'],['REPITA 4 VEZES: ANDE 1, VIRE À DIREITA','dá a volta num quadrado'],['SE parede na frente, vire; SENÃO, ande','a regra do aspirador'],['pontos = pontos + 10','soma 10 na caixa pontos'],['parede à frente E parede à direita','só vale se as duas forem verdade'],['Uma regra ruim que nunca termina','laço infinito']]}},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🔁 Repetir e decidir',ramos:[{n:'REPITA',ic:'🔁',f:['REPITA ?4? VEZES: ANDE 1','o que está dentro acontece de novo']},{n:'Padrão',ic:'🧩',f:['o pedaço que se ?repete']},{n:'SE e SENÃO',ic:'🔀',f:['SE chover: guarda-chuva','SENÃO: ?boné']},{n:'Condição',ic:'❓',f:['só duas respostas: ?sim ou não']},{n:'Robô aspirador',ic:'🧹',f:['SE parede, vire','SENÃO, ?ande']}],metas:['metade','tudo'],c:'repetição',
+  B:{ramos:[{n:'Laço',ic:'🔁',f:['o corpo roda várias vezes','laço dentro de laço: ?aninhado']},{n:'Decisão',ic:'🔀',f:['SE, SENÃO SE, SENÃO','faz só o primeiro ?verdadeiro']},{n:'Variável',ic:'📦',f:['uma caixa com ?nome','pontos = 0']},{n:'Comparar',ic:'⚖️',f:['== é igual','!= é ?diferente']},{n:'E, OU e NÃO',ic:'🔗',f:['E: as ?duas verdadeiras','OU: basta uma']}],iscas:['=']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras para que serve o REPITA e para que serve o SE. Dê um exemplo de cada um.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras a diferença entre repetição e decisão, o que é uma variável e o que é um laço infinito. Use um exemplo do robô aspirador.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -1138,6 +1214,12 @@ const AULAS={
  {s:'Desafio',g:'B',t:'python',ic:'🎯',h:'Desafio: jogo de adivinhar número',txt:['Programe o jogo da aula 8: o computador sorteia um número de 1 a 100 e a pessoa tenta adivinhar. A cada chute, o programa diz "é maior" ou "é menor".','O começo já está pronto. Siga os comentários (as linhas com #) e escreva o resto. Teste o jogo usando a busca binária: quantos chutes você precisou?'],
   exemplos:[['Jogo','import random\nnumero = random.randint(1, 100)\ntentativas = 0\nchute = 0\n# 1. Repita enquanto o chute for diferente do número: while chute != numero:\n# 2. Dentro do laço, leia o chute com int(input("Seu chute: "))\n#    e some 1 em tentativas\n# 3. Se o chute for menor que o número, mostre "É maior!"\n#    Senão, se for maior, mostre "É menor!"\n# 4. Depois do laço, mostre em quantas tentativas a pessoa acertou\n']],
   metas:[['Sorteie o número secreto com random','sorteia'],['Dê a dica "é maior" ou "é menor"','dica'],['Repita os chutes até acertar','repete'],['Mostre no fim quantas tentativas foram','conta']],c:'while'},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Ligue cada parte do Scratch ao que ela faz',m:1,txt:['Toque num item da esquerda e depois no que ele faz, na direita.'],
+  pares:[['Palco','onde a animação aparece'],['Ator','o personagem, como o gato'],['quando ⚑ for clicado','começa o programa'],['espere 1 seg','dá uma pausa'],['Trocar a fantasia','faz parecer que o personagem anda'],['Cenário','o fundo do palco']],metas:['tudo'],c:'blocos do Scratch',
+  B:{h:'Ligue cada linha de Python ao que ela faz',txt:['Toque numa linha da esquerda e depois no que ela faz, na direita.'],pares:[['print("Oi")','mostra Oi na tela'],['nome = input("Nome? ")','pergunta e guarda a resposta'],['int("12")','transforma o texto em número'],['pontos = pontos + 5','soma 5 na caixa pontos'],['while vidas > 0:','repete enquanto tiver vidas'],['random.randint(1, 6)','sorteia um número de 1 a 6']],c:'variável'}},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'🐱 Scratch',ramos:[{n:'Palco',ic:'🎭',f:['onde a animação ?aparece']},{n:'Atores',ic:'🐱',f:['os ?personagens']},{n:'Blocos',ic:'🧱',f:['arrasta e ?encaixa','rodam de cima para baixo']},{n:'Eventos',ic:'🟨',f:['quando ⚑ for ?clicado','quando a tecla espaço for pressionada']},{n:'Animação',ic:'🎬',f:['fantasias','espere 1 seg','?cenário']}],metas:['metade','tudo'],c:'eventos',
+  B:{centro:'🐍 Python',ramos:[{n:'print',ic:'🖨️',f:['?mostra na tela','texto entre aspas']},{n:'Variável',ic:'📦',f:['= quer dizer ?guarde','pontos = pontos + 5']},{n:'input',ic:'⌨️',f:['sempre devolve ?texto','int() vira número']},{n:'if, elif, else',ic:'🔀',f:['recuo de ?4 espaços','== compara']},{n:'while',ic:'🔁',f:['repete ?enquanto for verdade']},{n:'random',ic:'🎲',f:['randint(1, 100)','?sorteia um número']}],c:'if',iscas:['lista']}},
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras como funciona o Scratch: para que servem os blocos amarelos de Eventos e como você fez o personagem andar e falar.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que fazem print, input, if e while, e conte um erro que apareceu hoje e como você consertou.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
@@ -1732,8 +1814,10 @@ function passosReforco(n){
   return ps;
 }
 function retomar(sv){
-  if(sv&&!sv.concluida&&sv.passo>0&&sv.passo<A.passos.length&&sv.nPassos===A.passos.length){
-    A.i=sv.passo; A.log=(sv.respostas||[]).slice(); A.acertos=sv.acertos||0; A.marcas=(sv.marcas||[]).slice(); A.conc=JSON.parse(JSON.stringify(sv.conceitos||{})); A.abertas=(sv.abertas||[]).slice(); A.auto=sv.auto||null; A.ini=sv.inicio||new Date().toISOString();
+  let ip=sv?sv.passo:0, mesmo=!!sv&&sv.nPassos===A.passos.length;
+  if(sv&&!mesmo&&ip>0){ const base=[]; A.passos.forEach((p,i)=>{ if(!p.m) base.push(i); }); if(sv.nPassos===base.length&&ip<base.length){ ip=base[ip]; mesmo=true; } } // passos novos (mapa, sequência, pares) não fazem a criança recomeçar
+  if(sv&&!sv.concluida&&ip>0&&ip<A.passos.length&&mesmo){
+    A.i=ip; A.log=(sv.respostas||[]).slice(); A.acertos=sv.acertos||0; A.marcas=(sv.marcas||[]).slice(); A.conc=JSON.parse(JSON.stringify(sv.conceitos||{})); A.abertas=(sv.abertas||[]).slice(); A.auto=sv.auto||null; A.ini=sv.inicio||new Date().toISOString();
     // total = o que já foi contado + o que falta. Se a lista de itens mudou entre versões do site, a nota ainda pode chegar a 100%.
     const feitos=Object.values(A.conc).reduce((s,c)=>s+((Array.isArray(c)&&+c[1])||0),0);
     if(feitos) A.total=feitos+contaTotal(A.passos.slice(A.i));
@@ -2972,9 +3056,84 @@ const EXPLORA={
       if(!A.travada) falar('fala-a',novo?'Rodou! Meta cumprida. ⭐':'Rodou sem erro! Agora mude alguma coisa e rode de novo.'); };
     mostraEx(); res.textContent=exs.length>1?`Exemplo "${exs[0][0]}". Toque em Rodar.`:'Escreva o código e toque em Rodar.';
     const box=el('div','py'); box.id='py'; box.append(exb,ta,ctl,out,entBox,res); C.appendChild(box);
+  }},
+ /* Mapa mental: o assunto no meio e as ideias em galhos. A criança completa os espaços ❓ com as palavras do banco. Sem nota. */
+ mapa:{nome:'Mapa mental (sem nota)',fala:'Toque numa palavra do banco e depois no espaço ❓ do galho certo. Monte o mapa!',
+  meta:m=>m==='metade'?'Complete metade do mapa':'Complete o mapa todo',desafio:m=>m==='metade'?'completar metade do mapa':'completar o mapa todo',
+  monta(p,C,marca){
+    const metas=p.metas||[], k=id=>metas.indexOf(id), mm=el('div','mm'); mm.id='mm';
+    mm.appendChild(el('div','mm-centro',p.centro));
+    const galhos=el('div','mm-galhos'), vagas=[];
+    p.ramos.forEach((r,ri)=>{ const g=el('div','mm-galho c'+(ri%6)), t=el('div','mm-tit');
+      t.appendChild(el('b','',(r.ic?r.ic+' ':'')+r.n)); if(r.d) t.appendChild(el('small','',r.d)); g.appendChild(t);
+      const fs=el('div','mm-folhas');
+      r.f.forEach(f=>{ const i=f.indexOf('?'), fo=el('span','mm-folha');
+        if(i<0) fo.textContent=f;
+        else { const j=f.indexOf('?',i+1), resp=j<0?f.slice(i+1):f.slice(i+1,j); // '?resposta' ou '?resposta?resto do texto'
+          if(i>0) fo.appendChild(document.createTextNode(f.slice(0,i))); const b=el('button','mm-vaga','❓'); b.dataset.r=resp; b.dataset.g=r.n; b.setAttribute('aria-label','Espaço vazio no galho '+r.n); fo.appendChild(b); vagas.push(b);
+          if(j>=0) fo.appendChild(document.createTextNode(f.slice(j+1))); }
+        fs.appendChild(fo); });
+      g.appendChild(fs); galhos.appendChild(g); });
+    mm.appendChild(galhos);
+    const banco=el('div','mm-banco'); banco.id='mm-banco'; const res=el('p','bits-res'); res.id='mm-res'; res.setAttribute('aria-live','polite');
+    let sel=null, alvo=null, feitas=0; const total=vagas.length;
+    const pal=[...vagas.map(v=>v.dataset.r),...(p.iscas||[])];
+    for(let i=pal.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pal[i],pal[j]]=[pal[j],pal[i]]; }
+    const encaixa=(b,v)=>{
+      if(b.textContent!==v.dataset.r){ v.classList.remove('nao'); void v.offsetWidth; v.classList.add('nao'); b.setAttribute('aria-pressed','false'); sel=null; alvo=null; vagas.forEach(x=>x.classList.remove('alvo'));
+        res.textContent=`“${b.textContent}” não vai aí. Leia o nome do galho: ${v.dataset.g}.`; falar('fala-a','Quase! Leia o nome do galho e pense de novo.'); return; }
+      v.textContent=v.dataset.r; v.className='mm-vaga ok'; v.disabled=true; b.remove(); sel=null; alvo=null; feitas++;
+      res.textContent=feitas<total?`Isso! Faltam ${total-feitas}.`:'Mapa completo! Agora copie no caderno, com uma cor para cada galho.';
+      if(feitas*2>=total&&k('metade')>=0) marca(k('metade'),'Metade do mapa pronta!');
+      if(feitas===total&&k('tudo')>=0) marca(k('tudo'),'Mapa completo! Leia em voz alta, do meio para os galhos.'); };
+    pal.forEach(w=>{ const b=el('button','mm-pal',w); b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{ [...banco.children].forEach(x=>x.setAttribute('aria-pressed','false')); sel=b; b.setAttribute('aria-pressed','true');
+        if(alvo) encaixa(b,alvo); else res.textContent=`Agora toque no ❓ onde “${w}” combina.`; };
+      banco.appendChild(b); });
+    vagas.forEach(v=>v.onclick=()=>{ if(sel) encaixa(sel,v); else { vagas.forEach(x=>x.classList.remove('alvo')); alvo=v; v.classList.add('alvo'); res.textContent='Agora escolha a palavra no banco.'; } });
+    C.append(mm,el('p','mm-dica','Banco de palavras'),banco,res);
+  }},
+ /* Sequência: pôr os passos na ordem certa, como num fluxograma. Sem nota. */
+ ordem:{nome:'Sequência (sem nota)',fala:'Toque nos passos na ordem certa. O que acontece primeiro?',meta:()=>'Monte a sequência inteira',desafio:()=>'montar a sequência inteira',
+  monta(p,C,marca){
+    const fl=el('ol','sq-fluxo'); fl.id='sq-fluxo'; const pool=el('div','sq-pool'); pool.id='sq-pool'; const res=el('p','bits-res'); res.id='sq-res'; res.setAttribute('aria-live','polite');
+    const n=p.itens.length; let ord=[...Array(n).keys()], prox=0;
+    do{ for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ord[i],ord[j]]=[ord[j],ord[i]]; } }while(n>1&&ord.every((x,i)=>x===i));
+    ord.forEach(i=>{ const b=el('button','sq-item',p.itens[i]);
+      b.onclick=()=>{
+        if(i!==prox){ b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); res.textContent=prox===0?'Esse não é o primeiro. O que acontece antes de tudo?':`Ainda não. O que vem logo depois de “${p.itens[prox-1]}”?`; return; }
+        const li=el('li','sq-passo'); li.append(el('b','',String(prox+1)),el('span','',p.itens[i])); if(p.rot&&p.rot[i]) li.appendChild(el('small','',p.rot[i]));
+        fl.appendChild(li); b.remove(); prox++;
+        if(prox===n){ if(p.ciclo) fl.appendChild(el('li','sq-volta','↺ e o ciclo começa de novo')); res.textContent='Sequência completa! Leia de cima para baixo.'; marca(0,'Sequência certinha! Agora fale em voz alta, passo por passo.'); }
+        else res.textContent='Isso! E agora, qual vem?'; };
+      pool.appendChild(b); });
+    C.append(fl,pool,res);
+  }},
+ /* Ligar os pares: cada coisa com o que ela faz ou com o que ela parece. Sem nota. */
+ pares:{nome:'Ligar os pares (sem nota)',fala:'Toque num item da esquerda e depois no par dele na direita.',meta:()=>'Ligue todos os pares',desafio:()=>'ligar todos os pares',
+  monta(p,C,marca){
+    const box=el('div','pr'); box.id='pr'; const E=el('div','pr-col'), D=el('div','pr-col'); E.id='pr-esq'; D.id='pr-dir'; box.append(E,D);
+    const res=el('p','bits-res'); res.id='pr-res'; res.setAttribute('aria-live','polite');
+    const mist=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+    const n=p.pares.length; let sel=null, feitos=0;
+    mist([...Array(n).keys()]).forEach(i=>{ const b=el('button','pr-item',p.pares[i][0]); b.dataset.i=i; b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{ [...E.children].forEach(x=>x.setAttribute('aria-pressed','false')); sel=b; b.setAttribute('aria-pressed','true'); res.textContent='Agora toque no par dele, na direita.'; };
+      E.appendChild(b); });
+    mist([...Array(n).keys()]).forEach(i=>{ const b=el('button','pr-item',p.pares[i][1]); b.dataset.i=i;
+      b.onclick=()=>{
+        if(!sel){ res.textContent='Comece pela esquerda.'; return; }
+        if(sel.dataset.i!==b.dataset.i){ b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); res.textContent=`Não combinam. Leia de novo: “${sel.textContent}”.`; return; }
+        const cor='c'+(feitos%6); [sel,b].forEach(x=>{ x.disabled=true; x.classList.add('ok',cor); x.setAttribute('aria-pressed','false'); }); sel=null; feitos++;
+        res.textContent=feitos<n?`Isso! Faltam ${n-feitos}.`:'Todos ligados!'; if(feitos===n) marca(0,'Todos os pares ligados! Explique um deles para o professor.'); };
+      D.appendChild(b); });
+    C.append(box,res);
   }}
 };
+const mistura=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function passo(){
+  // A resposta certa não pode ficar sempre no mesmo lugar: cada vez que a pergunta aparece, a ordem muda.
+  if(A.passos[A.i]&&A.passos[A.i].t==='q'&&A.passos[A.i].o){ const q=A.passos[A.i], ord=mistura(q.o.map((_,k)=>k)); A.passos[A.i]=Object.assign({},q,{o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a)}); }
+  if(A.passos[A.i]&&A.passos[A.i].t==='classe'&&A.passos[A.i].itens) A.passos[A.i]=Object.assign({},A.passos[A.i],{itens:mistura(A.passos[A.i].itens)});
   const p=A.passos[A.i], C=$('aula-corpo'); C.textContent='';
   A.snap={log:A.log.length,marcas:A.marcas.length,abertas:A.abertas.length,acertos:A.acertos,conc:JSON.stringify(A.conc),auto:A.auto}; // como estava no começo deste passo
   const pct=Math.round(A.i/A.passos.length*100);
