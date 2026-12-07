@@ -532,19 +532,23 @@ const PLANETAS=[
  {id:'codigo',n:'Código',d:'Programar de verdade',aulas:[10],c:'radial-gradient(circle at 30% 30%,#e0c9ff,#7c4dff)'},
  {id:'robotica',n:'Robótica',d:'Sensores, cérebro e motores',aulas:[11],c:'radial-gradient(circle at 30% 30%,#d6f7ff,#22b8cf)'},
  {id:'criacao',n:'Criação',d:'O seu próprio projeto',aulas:[12],c:'radial-gradient(circle at 30% 30%,#fff6c2,#ffb800)'},
- {id:'empresa',n:'Fábrica de Empresas',d:'Sua marca, seu preço, seu lucro',aulas:[101,102,103,104,105,106,107,108,109,110],c:'radial-gradient(circle at 30% 30%,#e3ffd1,#5fae2e)',curso:'empresa'}];
+ {id:'empresa',n:'Fábrica de Empresas',d:'Sua marca, seu preço, seu lucro',aulas:[101,102,103,104,105,106,107,108,109,110],c:'radial-gradient(circle at 30% 30%,#e3ffd1,#5fae2e)',curso:'empresa'},
+ {id:'projeto',n:'Minha Empresa em Python',d:'O sistema da sua empresa, etapa por etapa',aulas:[201,202,203,204],c:'radial-gradient(circle at 30% 30%,#ffe0f0,#c2185b)',curso:'projeto',proj:'empresa-py'}];
 /* ---------- Cursos ----------
    Programação: aulas 1 a 12, nos planetas acima. Curso de empresa (a partir de 07/12/2026, às segundas e quartas):
    as aulas ficam guardadas com os números 101 em diante (101 = aula 1 da empresa), para o progresso não se misturar
    com o da programação. A aula 1 de cada curso abre com o robô pronto; as outras abrem quando o aluno vence a anterior
    do mesmo curso. A criança vê "aula 1 da empresa"; o número 101 só existe no código e na conta. */
-const EMP=100;
-const ehEmp=n=>+n>EMP;
-const numAula=n=>ehEmp(n)?+n-EMP:+n;
-const primeira=n=>+n===1||+n===EMP+1;
-const rotulo=n=>ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
+const EMP=100, PROJ=200;
+const ehProj=n=>+n>PROJ;
+const ehEmp=n=>+n>EMP&&!ehProj(n);
+const numAula=n=>ehProj(n)?+n-PROJ:ehEmp(n)?+n-EMP:+n;
+const primeira=n=>+n===1||+n===EMP+1||+n===PROJ+1;
+const rotulo=n=>ehProj(n)?`etapa ${numAula(n)} do projeto`:ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
+/* Projeto especial: só para quem o professor liberou em skin.projetos (ex.: ['empresa-py']). */
+const temProj=id=>{ const p=S.dados&&S.dados.projetos; return Array.isArray(p)&&p.includes(id); };
 const Rotulo=n=>{const r=rotulo(n); return r.charAt(0).toUpperCase()+r.slice(1);};
-const CURSOS={prog:'💻 Curso de programação',empresa:'🏭 Fábrica de Empresas'};
+const CURSOS={prog:'💻 Curso de programação',empresa:'🏭 Fábrica de Empresas',projeto:'🚀 Projeto especial'};
 
 /* ---------- Desenho do robô ---------- */
 function roboSVG(m,c){
@@ -660,7 +664,7 @@ function chatInicio(){
 /* ---------- Mapa ---------- */
 function pintarMapa(){
   const ok=completo(); const feitas=Object.keys(AULAS).filter(n=>feitaAula(+n)).length;
-  const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)), emp=nums.filter(ehEmp);
+  const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)&&!ehProj(n)), emp=nums.filter(ehEmp);
   const prox=prog.find(n=>liberada(n)&&!seguiu(n));
   const espera=prog.find(n=>esperaData(n));
   const proxE=emp.find(n=>liberada(n)&&!seguiu(n)); // o curso de empresa anda em paralelo com a programação
@@ -676,8 +680,9 @@ function pintarMapa(){
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
     :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`)+msgE;
   const M=$('mapa'); M.textContent='';
-  const varios=new Set(PLANETAS.map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
+  const varios=new Set(PLANETAS.filter(p=>!p.proj||temProj(p.proj)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
   PLANETAS.forEach(p=>{
+    if(p.proj&&!temProj(p.proj)) return;
     const cu=p.curso||'prog'; if(varios&&cu!==cursoAnt){ M.appendChild(el('h3','mapa-curso',CURSOS[cu]||cu)); cursoAnt=cu; }
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
@@ -690,14 +695,14 @@ function pintarMapa(){
       txt=precisaReforco(alvo)?`Aula ${numAula(alvo)} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
         :pedeRefazer(alvo)?`Aula ${numAula(alvo)} · o professor pediu: toque para refazer`
         :precisaRefazer(alvo)?`Aula ${numAula(alvo)} · ${pct(alvo)}% · toque para refazer com outros exemplos`
-        :`Aula ${numAula(alvo)} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
+        :`${ehProj(alvo)?'Etapa':'Aula'} ${numAula(alvo)} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
     else if(feitasP.length){ b.classList.add('feito'); const ult=feitasP[feitasP.length-1]; b.onclick=()=>abrirAula(ult);
       txt=todas?'✓ Planeta concluído · toque para rever':espP?`✓ ${feitasP.length} de ${p.aulas.length} aulas · a aula ${numAula(espP)} abre ${quando(abreEm(espP))}`:`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
     else{ b.disabled=true; txt=!ok&&primeira(p.aulas[0])?'Termine o robô':espP?`Abre ${quando(abreEm(espP))}`:prontas.length?`Abre depois da aula ${numAula(prontas[0]-1)}`:'Em breve'; }
     const ic=document.createElement('i'); ic.style.background=p.c; if(p.foto){ic.style.backgroundImage=`url(${p.foto})`;ic.style.backgroundSize='cover';}
     const n=document.createElement('b'); n.textContent=p.n;
     const d=document.createElement('small'); d.style.display='block'; d.textContent=p.d;
-    const q=document.createElement('small'); q.style.display='block'; q.textContent=p.aulas.length>1?`Aulas ${numAula(p.aulas[0])} a ${numAula(p.aulas[p.aulas.length-1])}`:`Aula ${numAula(p.aulas[0])}`;
+    const q=document.createElement('small'); q.style.display='block'; const pal=p.curso==='projeto'?['Etapas','Etapa']:['Aulas','Aula']; q.textContent=p.aulas.length>1?`${pal[0]} ${numAula(p.aulas[0])} a ${numAula(p.aulas[p.aulas.length-1])}`:`${pal[1]} ${numAula(p.aulas[0])}`;
     const st=document.createElement('small'); st.textContent=txt;
     b.append(ic,n,d,q,st); M.appendChild(b);
   });
@@ -1367,6 +1372,33 @@ const AULAS={
   B:{q:'Explique o seu projeto em Python: a entrada, o processamento e a saída, a função que você criou, o bug mais difícil e o que faria na versão 2.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]},
+/* ---------- Projeto especial: Sistema da Minha Empresa em Python (pedido do professor em 07/12/2026) ----------
+   Só aparece para quem tem skin.projetos com 'empresa-py'. Etapa 1 = 201: produtos. Etapas 2 a 4 (preço e lucro, estoque, caixa e relatório) vêm depois.
+   Os números dos exemplos são inventados para treinar. */
+201:{titulo:'Etapa 1: o cadastro de produtos',curto:'Cadastro de produtos',ap:'🐍 Python no computador',onde:'computador, com apresentação ao investidor no fim',min:{A:90,B:90},passos:[
+ {s:'Início',t:'info',ic:'🚀',h:'O seu projeto: o sistema da sua empresa',txt:['Você terminou o curso de programação antes de todo mundo. Agora vem um projeto de verdade: programar em Python o sistema da empresa que você está criando na Fábrica de Empresas.','São 4 etapas, uma por semana: 1. cadastro de produtos; 2. preço e lucro; 3. estoque; 4. caixa do mês e relatório, também em inglês.','Toda etapa termina com uma apresentação ao investidor, o seu pai. Ele vai pedir uma mudança no código na hora, e você muda na frente dele. Por isso o código tem que ser seu: copiar não funciona aqui.']},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: que 3 produtos ou serviços a sua empresa vai vender? Para cada um, quanto custa para fazer e por quanto você venderia? Pode ser estimativa.',c:'ideia inicial',min:10},
+ {s:'Explicação',t:'info',ic:'📋',h:'Lista dentro de lista: a tabela de produtos',txt:['Na aula 11 você guardou várias leituras numa lista. Agora cada produto tem várias informações: nome, custo e preço. Cada produto vira uma lista pequena, e todas ficam numa lista grande.','produtos = [["Pulseira", 2.0, 6.0], ["Chaveiro", 1.5, 5.0]]. produtos[0] é a pulseira inteira; produtos[0][0] é o nome, produtos[0][1] o custo e produtos[0][2] o preço.','Para cadastrar mais um: produtos.append(["Caneca", 12.0, 30.0]). Para percorrer: for p in produtos:, e dentro do laço p[0] é o nome do produto da vez.']},
+ {s:'Explicação',t:'q',q:'O que este programa mostra?',cod:'produtos = [["Pulseira", 2.0, 6.0], ["Chaveiro", 1.5, 5.0], ["Caneca", 12.0, 30.0]]\nprint(produtos[1][0], produtos[2][2])',o:['Chaveiro 30.0','Pulseira 5.0','Chaveiro 12.0'],a:0,e:'produtos[1] é o chaveiro, e o [0] dele é o nome. produtos[2] é a caneca, e o [2] dela é o preço: 30.0.',c:'lista de listas'},
+ {s:'Explicação',t:'q',q:'Quantas vezes o print roda?',cod:'produtos = [["Pulseira", 2.0, 6.0], ["Chaveiro", 1.5, 5.0]]\nprodutos.append(["Caneca", 12.0, 30.0])\nfor p in produtos:\n    if p[2] > 5:\n        print(p[0])',o:['2 vezes','3 vezes','1 vez'],a:0,e:'Depois do append são 3 produtos. Só a pulseira (6.0) e a caneca (30.0) têm preço maior que 5. O chaveiro custa 5.0, e 5 > 5 é falso.',c:'lista de listas'},
+ {s:'Explicação',t:'info',ic:'💲',h:'f-string: dinheiro com duas casas',txt:['Para escrever um valor no meio do texto, use f-string: um f antes das aspas e o valor entre chaves. print(f"Pulseira custa R$ {6.0}") mostra Pulseira custa R$ 6.0.','Dinheiro tem duas casas depois do ponto. Escreva :.2f dentro das chaves: f"R$ {6:.2f}" mostra R$ 6.00.','No Brasil se usa vírgula nos centavos, mas o Python usa ponto. Por enquanto, deixe o ponto. Na etapa 4 você vai trocar pela vírgula com .replace(".", ",").']},
+ {s:'Explicação',t:'q',q:'O que aparece na tela?',cod:'preco = 7.5\nprint(f"Preço: R$ {preco:.2f}")',o:['Preço: R$ 7.50','Preço: R$ 7.5','Preço: R$ {preco:.2f}'],a:0,e:'O :.2f escreve o número com exatamente duas casas depois do ponto: 7.50.',c:'f-string'},
+ {s:'Explicação',t:'info',ic:'🗂️',h:'O menu do sistema: while True e break',txt:['Todo sistema tem um menu que volta sempre: 1 para cadastrar, 2 para listar, 0 para sair. Quem faz isso é o while True, um laço que repete para sempre.','Para sair do laço, use break. Quando o break roda, o Python pula para a primeira linha depois do laço.','Dentro do menu, cada opção chama uma função sua: def cadastrar(): e def listar():. Assim o programa fica organizado, como uma empresa com setores.']},
+ {s:'Explicação',t:'q',q:'A pessoa digita 2, depois 2 e depois 0. Quantas vezes aparece "Listando"?',cod:'while True:\n    op = input("Opção: ")\n    if op == "0":\n        break\n    elif op == "2":\n        print("Listando")\nprint("Fim")',o:['2 vezes','3 vezes','Nenhuma: dá erro'],a:0,e:'O 2 mostra Listando duas vezes. O 0 roda o break, o laço acaba e aparece Fim.',c:'menu'},
+ {s:'Prática',t:'python',ic:'🐍',h:'Construa o cadastro de produtos',txt:['O começo do sistema já está pronto. Siga os comentários (#) e complete as funções. Troque os produtos de exemplo pelos da SUA empresa.','Teste o menu: liste, cadastre um produto novo, liste de novo e saia com 0.'],
+  exemplos:[['Sistema','# SISTEMA DA MINHA EMPRESA · Etapa 1: produtos\nempresa = "Minha Empresa"   # 1. Troque pelo nome da sua empresa\nprodutos = [["Pulseira", 2.0, 6.0], ["Chaveiro", 1.5, 5.0]]   # nome, custo, preço\n\ndef listar():\n    print(f"--- Produtos da {empresa} ---")\n    # 2. Para cada produto, mostre: número, nome, custo e preço com :.2f\n    #    Exemplo de linha: 1. Pulseira | custo R$ 2.00 | preço R$ 6.00\n\ndef cadastrar():\n    nome = input("Nome do produto: ")\n    # 3. Leia o custo e o preço com float(input(...))\n    # 4. Junte tudo com produtos.append([nome, custo, preco])\n    print("Cadastrado!")\n\nwhile True:\n    print("1 Listar | 2 Cadastrar | 0 Sair")\n    op = input("Opção: ")\n    if op == "0":\n        break\n    elif op == "1":\n        listar()\n    elif op == "2":\n        cadastrar()\n    else:\n        print("Opção inválida")\nprint("Sistema encerrado.")']],
+  metas:[['Crie e use as suas funções com def','funcao'],['Mostre a tabela com R$ e duas casas, pelo menos 3 produtos','tabela'],['Use o menu: pelo menos 3 opções no mesmo uso','menu'],['Conserte um programa com erro e rode sem erro','conserta']],c:'menu'},
+ {s:'Desafio',t:'python',ic:'🏆',h:'Desafio: qual produto dá mais lucro por unidade?',txt:['Lucro por unidade é preço menos custo. Escreva a função lucro(p), que recebe um produto e devolve p[2] - p[1].','Depois percorra a lista e mostre o lucro de cada produto e, no fim, o campeão: o produto com o maior lucro por unidade. Use os produtos da sua empresa.'],
+  exemplos:[['Campeão','produtos = [["Pulseira", 2.0, 6.0], ["Chaveiro", 1.5, 5.0], ["Caneca", 12.0, 30.0]]\n\n# 1. def lucro(p): devolve preço menos custo\n\n# 2. Guarde o primeiro produto como campeão: campeao = produtos[0]\n# 3. Para cada produto, mostre f"{p[0]}: lucro R$ {lucro(p):.2f}"\n#    e, se o lucro dele for maior que o do campeão, ele vira o campeão\n# 4. No fim: print(f"Campeão: {campeao[0]}")']],
+  metas:[['Crie a função lucro com return','funcao'],['Mostre o lucro de cada produto com duas casas','lucros'],['Mostre o campeão no fim','campeao']],c:'lista de listas'},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'O caminho de um cadastro, passo a passo',txt:['Toque nos passos na ordem em que o programa faz.'],itens:['O menu mostra as opções','A pessoa digita 2','O if chama a função cadastrar()','O input lê nome, custo e preço','O append guarda o produto na lista','O while volta e mostra o menu de novo'],metas:['tudo'],c:'menu'},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Ligue cada parte do código à função dela na empresa',txt:['Toque num item da esquerda e depois no que ele faz, na direita.'],pares:[['produtos','a tabela de produtos'],['produtos.append(...)','cadastra um produto novo'],['for p in produtos:','passa por cada produto'],['f"{preco:.2f}"','mostra dinheiro com centavos'],['while True:','o menu que sempre volta'],['break','sai do sistema']],metas:['tudo'],c:'lista de listas'},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da etapa 1',txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. Copie o mapa no caderno: ele é o manual do seu sistema.'],
+  centro:'🏭 Meu sistema',ramos:[{n:'Produtos',ic:'📋',f:['lista de ?listas','nome, custo, preço']},{n:'Cadastrar',ic:'➕',f:['produtos.?append']},{n:'Listar',ic:'📄',f:['for p in ?produtos','f"{preco:.2f}"']},{n:'Menu',ic:'🗂️',f:['while ?True','break para sair']},{n:'Funções',ic:'🧩',f:['def listar()','def ?cadastrar()']},{n:'Lucro',ic:'💰',f:['preço menos ?custo']}],iscas:['False','pop'],metas:['metade','tudo'],c:'menu'},
+ {s:'Fechamento',t:'lab',ic:'🎤',h:'Apresentação ao investidor',txt:['Chame o investidor e mostre o sistema funcionando: liste os produtos, cadastre um novo na frente dele e liste de novo.','O investidor vai pedir uma mudança pequena, por exemplo uma opção nova no menu, uma coluna a mais ou um aviso quando o preço for menor que o custo. Faça a mudança na hora, explicando em voz alta o que está escrevendo.','Explique, falando, o que a função listar() faz linha por linha. Depois toque em Próximo.']},
+ {s:'Fechamento',t:'aberta',q:'Escreva, do seu jeito, como o seu sistema guarda os produtos e como o menu funciona. Conte também qual mudança o investidor pediu e como você fez.',c:'explicação final',min:15},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta etapa?'}
+]},
 /* ---------- Fábrica de Empresas (curso de empresa) ----------
    Conteúdo do documento mestre "Fábrica de Empresas" (Dr.Alves, 01/12/2026). Aula 1 = 101, aula 2 = 102.
    Grupo A (Byte): 60 min. Grupo B (Pixel): 90 min, com o Global Edge (EN). Os números dos exemplos são inventados para treinar a conta. */
@@ -1990,11 +2022,14 @@ function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBER
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
   return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
-function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
+function liberada(n){return completo()&&!!AULAS[n]&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
 function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(primeira(n)||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
 const RESUMOS={
+ 'lista de listas':'Cada produto é uma lista pequena [nome, custo, preço], e todos ficam numa lista grande. produtos[0][2] é o preço do primeiro produto. A contagem começa do 0.',
+ 'f-string':'f-string tem um f antes das aspas e o valor entre chaves: f"R$ {preco:.2f}". O :.2f escreve duas casas depois do ponto.',
+ 'menu':'O menu usa while True para voltar sempre, if e elif para cada opção, e break para sair do laço.',
  'revisão da aula 10':'Na aula 10 você programou de verdade: no Scratch, encaixando blocos, e no Python, com print, variáveis, if e while. O programa roda de cima para baixo e repete o que está dentro do laço.',
  'sensor e atuador':'Todo robô tem SENSOR (entrada: toque, luz, distância, câmera), CÉREBRO ou controlador (processamento: roda o programa) e ATUADOR (saída: motor, luz, som).',
  'laço do robô':'O robô repete sem parar: lê o sensor, decide e mexe o motor. A mesma regra vale a cada passo, porque o mundo muda o tempo todo.',
@@ -3115,6 +3150,10 @@ const CONFERE_PY={
  funcao:r=>r.cont.def>0&&r.cont.print>0,
  linha:r=>r.cont.def>0&&/RETO/.test(r.saida)&&/ESQUERDA/.test(r.saida)&&/DIREITA/.test(r.saida),
  perdeu:r=>{ const n=(r.saida.match(/PROCURE A LINHA/g)||[]).length, ult=r.saida.trim().split('\n').pop()||''; return n>0&&!/PROCURE A LINHA/.test(ult)&&new RegExp('(^|\\D)'+n+'(\\D|$)').test(ult); },
+ tabela:r=>r.cont.def>0&&(r.saida.match(/R\$ ?\d+\.\d\d/g)||[]).length>=3,
+ menu:r=>r.cont.while>0&&r.entradas.length>=3,
+ lucros:r=>r.cont.for+r.cont.while>0&&(r.saida.match(/lucro.*\d+\.\d\d/gi)||[]).length>=2,
+ campeao:r=>/campe[aã]o/i.test(r.saida),
  tabuada:r=>r.cont.for+r.cont.while>0&&/(^|\D)70(\D|$)/.test(r.saida)&&r.saida.trim().split('\n').length>=10};
 /* ---------- Blocos do Scratch desenhados com a cor de cada categoria: [categoria, texto, nível] ----------
    ev Eventos (amarelo), mov Movimento (azul), apa Aparência (roxo), som Som (rosa), con Controle (laranja).
@@ -3626,7 +3665,7 @@ function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
   const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
-  const abre=!AULAS[px]?(ehEmp(px)?'A próxima aula da empresa está sendo preparada.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
+  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?'A próxima aula da empresa está sendo preparada.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
   if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da ${rotulo(A.n)} é sua. O professor vai ler o que você escreveu.`; }
   else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
