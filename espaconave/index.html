@@ -91,6 +91,27 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 
 /* Mapa */
 .mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.mapa-curso{grid-column:1/-1;margin:10px 0 0;font-size:1rem;color:var(--cy)}
+.mapa-curso:first-child{margin-top:0}
+.emp-form{display:grid;gap:8px;margin:6px 0 12px}
+.emp-campo{display:grid;gap:4px;font-size:15px;color:var(--mut)}
+.emp-campo input{font:inherit;color:var(--txt);background:rgba(4,6,15,.6);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.emp-medidor{height:16px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.emp-medidor i{display:block;height:100%;width:0;transition:width .3s}
+.emp-medidor.vermelho i{background:var(--bad)}.emp-medidor.amarelo i{background:var(--gold)}.emp-medidor.verde i{background:var(--ok)}
+.emp-cartao:not(:empty){margin-top:14px;padding:14px 16px;border-radius:var(--r);border:2px solid var(--gold);background:linear-gradient(135deg,rgba(255,209,102,.14),rgba(12,20,44,.9))}
+.emp-cartao h3{margin:4px 0;font-size:1.4rem;color:var(--gold)}
+.emp-cartao p{margin:4px 0}.emp-cartao ul{list-style:none;padding:0;margin:8px 0}
+.emp-cartao small{color:var(--mut)}
+.cor-lin.lab-lin{grid-template-columns:150px 1fr 74px}
+.lab-lin input{width:100%;min-width:0}
+.lab-termo{margin:12px 0 8px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:18px}
+.lab-termo.vermelho{background:rgba(255,154,154,.18);color:var(--bad)}.lab-termo.amarelo{background:rgba(255,209,102,.16);color:var(--gold)}.lab-termo.verde{background:rgba(88,230,160,.16);color:var(--ok)}
+.lab-graf{display:grid;gap:6px;margin:8px 0}
+.lab-barra{min-width:fit-content;white-space:nowrap;padding:6px 10px;border-radius:8px;font-size:14px;font-weight:600;color:#04060f;transition:width .3s;box-sizing:border-box}
+.lab-barra.custo{background:var(--bad)}.lab-barra.lucro{background:var(--ok)}
+.lab-res .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}
+@media (max-width:480px){.cor-lin.lab-lin{grid-template-columns:1fr 74px}.lab-lin span:first-child{grid-column:1/-1}}
 .planeta{background:#0a1230;border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;min-height:150px}
 .planeta i{display:block;width:62px;height:62px;border-radius:50%;margin:0 auto 8px;box-shadow:inset -10px -8px 16px #0009}
 .planeta b{display:block}
@@ -510,7 +531,20 @@ const PLANETAS=[
  {id:'logica',n:'Lógica',d:'Passo a passo, decisão e repetição',aulas:[8,9],c:'radial-gradient(circle at 30% 30%,#ffe29a,#ff8a3d)'},
  {id:'codigo',n:'Código',d:'Programar de verdade',aulas:[10],c:'radial-gradient(circle at 30% 30%,#e0c9ff,#7c4dff)'},
  {id:'robotica',n:'Robótica',d:'Sensores, cérebro e motores',aulas:[11],c:'radial-gradient(circle at 30% 30%,#d6f7ff,#22b8cf)'},
- {id:'criacao',n:'Criação',d:'O seu próprio projeto',aulas:[12],c:'radial-gradient(circle at 30% 30%,#fff6c2,#ffb800)'}];
+ {id:'criacao',n:'Criação',d:'O seu próprio projeto',aulas:[12],c:'radial-gradient(circle at 30% 30%,#fff6c2,#ffb800)'},
+ {id:'empresa',n:'Fábrica de Empresas',d:'Sua marca, seu preço, seu lucro',aulas:[101,102,103,104,105,106,107,108,109,110],c:'radial-gradient(circle at 30% 30%,#e3ffd1,#5fae2e)',curso:'empresa'}];
+/* ---------- Cursos ----------
+   Programação: aulas 1 a 12, nos planetas acima. Curso de empresa (a partir de 07/12/2026, às segundas e quartas):
+   as aulas ficam guardadas com os números 101 em diante (101 = aula 1 da empresa), para o progresso não se misturar
+   com o da programação. A aula 1 de cada curso abre com o robô pronto; as outras abrem quando o aluno vence a anterior
+   do mesmo curso. A criança vê "aula 1 da empresa"; o número 101 só existe no código e na conta. */
+const EMP=100;
+const ehEmp=n=>+n>EMP;
+const numAula=n=>ehEmp(n)?+n-EMP:+n;
+const primeira=n=>+n===1||+n===EMP+1;
+const rotulo=n=>ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
+const Rotulo=n=>{const r=rotulo(n); return r.charAt(0).toUpperCase()+r.slice(1);};
+const CURSOS={prog:'💻 Curso de programação',empresa:'🏭 Fábrica de Empresas'};
 
 /* ---------- Desenho do robô ---------- */
 function roboSVG(m,c){
@@ -626,17 +660,24 @@ function chatInicio(){
 /* ---------- Mapa ---------- */
 function pintarMapa(){
   const ok=completo(); const feitas=Object.keys(AULAS).filter(n=>feitaAula(+n)).length;
-  const prox=Object.keys(AULAS).map(Number).find(n=>liberada(n)&&!seguiu(n));
-  const espera=Object.keys(AULAS).map(Number).find(n=>esperaData(n));
+  const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)), emp=nums.filter(ehEmp);
+  const prox=prog.find(n=>liberada(n)&&!seguiu(n));
+  const espera=prog.find(n=>esperaData(n));
+  const proxE=emp.find(n=>liberada(n)&&!seguiu(n)); // o curso de empresa anda em paralelo com a programação
+  const msgE=!ok||!proxE?'':precisaReforco(proxE)?` No curso de empresa, a aula ${numAula(proxE)} pede a missão de reforço.`
+    :precisaRefazer(proxE)?` No curso de empresa, a aula ${numAula(proxE)} vai ser refeita com outros exemplos.`
+    :` No curso de empresa, a próxima é a aula ${numAula(proxE)}: ${AULAS[proxE].titulo}.`;
   const pct=n=>Math.round(notaAula(n)*100);
-  $('msg-mapa').textContent=!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
+  $('msg-mapa').textContent=(!ok?'Termine o robô para liberar a primeira aula: nome e um poder de cada tipo.'
     :prox&&precisaReforco(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Falta pouco: faça a missão de reforço, que é curta, e a próxima aula abre.`
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
     :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].onde||AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
-    :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`;
+    :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`)+msgE;
   const M=$('mapa'); M.textContent='';
+  const varios=new Set(PLANETAS.map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
   PLANETAS.forEach(p=>{
+    const cu=p.curso||'prog'; if(varios&&cu!==cursoAnt){ M.appendChild(el('h3','mapa-curso',CURSOS[cu]||cu)); cursoAnt=cu; }
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
     const alvo=prontas.find(n=>liberada(n)&&!seguiu(n));
@@ -645,16 +686,16 @@ function pintarMapa(){
     const espP=prontas.find(n=>esperaData(n));
     let txt;
     if(alvo){ const sv=(S.dados.aulas||{})[alvo], rf=(S.dados.reforcos||{})[alvo]; b.classList.add('aberto'); b.onclick=()=>abrirAula(alvo);
-      txt=precisaReforco(alvo)?`Aula ${alvo} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
-        :precisaRefazer(alvo)?`Aula ${alvo} · ${pct(alvo)}% · toque para refazer com outros exemplos`
-        :`Aula ${alvo} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
+      txt=precisaReforco(alvo)?`Aula ${numAula(alvo)} · ${pct(alvo)}% · ${rf&&rf.passo>0&&!rf.concluida?'toque para continuar a missão de reforço':'toque para a missão de reforço'}`
+        :precisaRefazer(alvo)?`Aula ${numAula(alvo)} · ${pct(alvo)}% · toque para refazer com outros exemplos`
+        :`Aula ${numAula(alvo)} · ${AULAS[alvo].ap} · ${sv&&sv.passo>0&&!sv.concluida?'toque para continuar':'toque para começar'}`; }
     else if(feitasP.length){ b.classList.add('feito'); const ult=feitasP[feitasP.length-1]; b.onclick=()=>abrirAula(ult);
-      txt=todas?'✓ Planeta concluído · toque para rever':espP?`✓ ${feitasP.length} de ${p.aulas.length} aulas · a aula ${espP} abre ${quando(abreEm(espP))}`:`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
-    else{ b.disabled=true; txt=!ok&&p.aulas[0]===1?'Termine o robô':espP?`Abre ${quando(abreEm(espP))}`:prontas.length?`Abre depois da aula ${prontas[0]-1}`:'Em breve'; }
+      txt=todas?'✓ Planeta concluído · toque para rever':espP?`✓ ${feitasP.length} de ${p.aulas.length} aulas · a aula ${numAula(espP)} abre ${quando(abreEm(espP))}`:`✓ ${feitasP.length} de ${p.aulas.length} aulas · a próxima está chegando`; }
+    else{ b.disabled=true; txt=!ok&&primeira(p.aulas[0])?'Termine o robô':espP?`Abre ${quando(abreEm(espP))}`:prontas.length?`Abre depois da aula ${numAula(prontas[0]-1)}`:'Em breve'; }
     const ic=document.createElement('i'); ic.style.background=p.c; if(p.foto){ic.style.backgroundImage=`url(${p.foto})`;ic.style.backgroundSize='cover';}
     const n=document.createElement('b'); n.textContent=p.n;
     const d=document.createElement('small'); d.style.display='block'; d.textContent=p.d;
-    const q=document.createElement('small'); q.style.display='block'; q.textContent=p.aulas.length>1?`Aulas ${p.aulas[0]} a ${p.aulas[p.aulas.length-1]}`:`Aula ${p.aulas[0]}`;
+    const q=document.createElement('small'); q.style.display='block'; q.textContent=p.aulas.length>1?`Aulas ${numAula(p.aulas[0])} a ${numAula(p.aulas[p.aulas.length-1])}`:`Aula ${numAula(p.aulas[0])}`;
     const st=document.createElement('small'); st.textContent=txt;
     b.append(ic,n,d,q,st); M.appendChild(b);
   });
@@ -664,14 +705,14 @@ function pintarMapa(){
     const box=el('div','card'); box.id='extras'; box.style.gridColumn='1/-1';
     const h=el('h3','',`⭐ Missões extras · ${est} de ${exN.length} ${exN.length>1?'estrelas':'estrela'}`); h.style.margin='0 0 6px';
     box.append(h,el('p','mut','Para quando sobra tempo: desafios no computador, no celular e no papel. Não mudam a nota.'));
-    exN.forEach(n=>{ const sv=ex[n], b=el('button','btn sec',`${sv&&sv.concluida?'⭐':'☆'} Extras da aula ${n}${sv&&sv.passo>0&&!sv.concluida?' · continuar':''}`); b.style.margin='4px'; b.onclick=()=>abrirExtra(n); box.appendChild(b); });
+    exN.forEach(n=>{ const sv=ex[n], b=el('button','btn sec',`${sv&&sv.concluida?'⭐':'☆'} Extras da ${rotulo(n)}${sv&&sv.passo>0&&!sv.concluida?' · continuar':''}`); b.style.margin='4px'; b.onclick=()=>abrirExtra(n); box.appendChild(b); });
     if(espera) M.prepend(box); else M.appendChild(box); // esperando o dia da próxima aula: as extras vêm primeiro
   }
   if(S.livre&&ok){ // modo livre do professor: abre qualquer aula, missão de reforço ou missões extras, sem depender da nota nem do calendário
     const box=el('div','card'); box.style.gridColumn='1/-1'; box.appendChild(el('p','mut','Modo livre: escolha qualquer aula, missão de reforço ou missões extras.'+(LIBERA==='agenda'?' Aqui o calendário não vale.':'')));
-    Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',`Aula ${n}`); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
-      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da aula ${n}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); }
-      if(EXTRAS[n]){ const x=el('button','btn sec',`Extras da aula ${n}`); x.style.margin='4px'; x.onclick=()=>abrirExtra(n); box.appendChild(x); } });
+    Object.keys(AULAS).map(Number).forEach(n=>{ const b=el('button','btn sec',Rotulo(n)); b.style.margin='4px'; b.onclick=()=>abrirAula(n,true); box.appendChild(b);
+      if(feitaAula(n)){ const r=el('button','btn sec',`Reforço da ${rotulo(n)}`); r.style.margin='4px'; r.onclick=()=>abrirReforco(n); box.appendChild(r); }
+      if(EXTRAS[n]){ const x=el('button','btn sec',`Extras da ${rotulo(n)}`); x.style.margin='4px'; x.onclick=()=>abrirExtra(n); box.appendChild(x); } });
     M.appendChild(box);
   }
 }
@@ -1223,12 +1264,157 @@ const AULAS={
  {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras como funciona o Scratch: para que servem os blocos amarelos de Eventos e como você fez o personagem andar e falar.',c:'explicação final',min:20,
   B:{q:'Explique com as suas palavras o que fazem print, input, if e while, e conte um erro que apareceu hoje e como você consertou.'}},
  {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+/* ---------- Fábrica de Empresas (curso de empresa) ----------
+   Conteúdo do documento mestre "Fábrica de Empresas" (Dr.Alves, 01/12/2026). Aula 1 = 101, aula 2 = 102.
+   Grupo A (Byte): 60 min. Grupo B (Pixel): 90 min, com o Global Edge (EN). Os números dos exemplos são inventados para treinar a conta. */
+101:{titulo:'Ideia, Marca e Diferencial',curto:'Marca e diferencial',ap:'🏭 Papel e computador',onde:'papel e no computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'🏭',h:'Bem-vindo à Fábrica de Empresas',txt:['A partir de hoje, você é dono de uma empresa. Ela é 100% sua.','Nas segundas e quartas, você vai aprender a criar uma marca, calcular o preço, fabricar, vender e cuidar do dinheiro da sua empresa.','Aqui no site, cada um vê só a própria empresa: é o sigilo comercial. Negócio com a empresa de outra pessoa da família só com contrato e pagamento, como empresas de verdade.','Hoje você vai inventar a sua marca: o nome, o produto e o que deixa ele diferente.'],
+  B:{txt:['A partir de hoje, você é dono de uma empresa: 100% sua, com sigilo comercial. No site, cada um vê só a própria empresa, o próprio caixa e o próprio progresso.','Em 10 aulas, a empresa vai passar por tudo: marca, custos, protótipo, vendas, pedido de investimento, contratos, marketing, crises, caixa e reinvestimento.','Negócio com a empresa de outra pessoa da família só com contrato pago (aula 6). Nada de favor.','Hoje: propriedade intelectual, proposta única de valor, nicho e posicionamento. No fim, a sua marca sai com nome, produto, cliente ideal e diferenciais.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: se você pudesse vender uma coisa feita por você, o que seria? Por que alguém compraria?',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: que produto ou serviço você poderia criar e vender com o que já sabe fazer? Quem compraria e por quê?'}},
+ {s:'Explicação',t:'info',ic:'🎁',h:'Produto ou serviço?',txt:['Produto é uma coisa que a pessoa leva para casa: uma pulseira, um caderno decorado, um biscoito.','Serviço é um trabalho que você faz para alguém: lavar o carro, ensinar um jogo, desenhar um convite.','Os dois podem virar empresa. O importante é ser algo que você consegue fazer sozinho, com o que tem em casa.'],
+  B:{txt:['Produto é algo físico ou digital que o cliente recebe: um adesivo, um template, um e-book. Serviço é um trabalho feito para o cliente: editar um vídeo, dar uma aula, criar uma logo.','Produto pode ser feito em quantidade. Serviço depende das suas horas. Isso muda o preço e o quanto a empresa consegue crescer, como você vai ver na aula 2.','Escolha algo que você consegue entregar sozinho, com o que já tem, gastando pouco para começar.']}},
+ {s:'Explicação',t:'classe',h:'Produto ou serviço?',txt:'Toque em um item e depois na caixa certa. Pergunte: a pessoa leva uma coisa ou recebe um trabalho?',cats:{p:'Produto',s:'Serviço'},c:'produto e serviço',
+  itens:[['pulseira de miçanga','p'],['lavar o carro do vizinho','s'],['caderno decorado','p'],['ensinar alguém a jogar um jogo','s'],['biscoito caseiro','p'],['desenhar um convite de aniversário','s'],['chaveiro de feltro','p'],['passear com o cachorro','s']],
+  B:{itens:[['e-book de receitas','p'],['editar um vídeo','s'],['pacote de adesivos digitais','p'],['aula particular de matemática','s'],['camiseta estampada','p'],['criar a logo de uma loja','s'],['template de apresentação','p'],['configurar o celular novo de um avô','s']]}},
+ {s:'Explicação',t:'info',ic:'🤩',h:'O Fator UAU',txt:['Por que alguém compraria de você e não da loja? Porque o seu tem uma coisa especial: o Fator UAU.','Pode ser um desenho feito à mão, uma embalagem bonita, um sabor que ninguém tem ou o nome da pessoa escrito no produto.','Copiar igualzinho o que a loja vende não tem UAU: a loja faz mais rápido e mais barato. O seu precisa ter a sua cara.'],
+  B:{h:'Propriedade intelectual e proposta de valor',txt:['Propriedade intelectual (PI) é o que nasce da sua cabeça: o nome da marca, o desenho, a receita, o texto. É o que torna o produto seu e difícil de copiar. No Brasil, quem registra marcas é o INPI.','Proposta única de valor é a frase que diz por que o cliente deve escolher você: para quem é, que problema resolve e o que tem de diferente.','Nicho é um grupo específico de clientes: quem joga um certo jogo, quem tem cachorro, quem estuda para prova. Posicionamento é o lugar que a sua marca quer ocupar na cabeça desse cliente: a mais bonita, a mais rápida, a mais personalizada.']}},
+ {s:'Explicação',t:'q',q:'O que é o Fator UAU?',o:['O preço mais baixo da cidade','O que deixa o seu produto especial e diferente','Ter muitos produtos para vender'],a:1,e:'O Fator UAU é o motivo para o cliente escolher o seu. Preço baixo qualquer um copia; o seu jeito, não.',c:'diferencial',
+  B:{q:'O que é proposta única de valor?',o:['A frase que diz para quem é, que problema resolve e o que tem de diferente','O preço mais baixo do mercado','A lista de todos os produtos da empresa'],a:0,e:'A proposta única de valor responde, numa frase, por que o cliente deve escolher você e não outro.'}},
+ {s:'Explicação',t:'info',ic:'🔎',h:'O problema que o produto resolve',txt:['Todo produto bom resolve um problema ou traz uma alegria. Um caderno decorado deixa o estudo mais divertido. Um biscoito caseiro mata a fome do lanche.','Pense no seu cliente ideal: quem é a pessoa que mais ia gostar do seu produto? Uma amiga da escola? A vizinha? O avô?','Quanto mais você conhece o cliente, mais fácil acertar no produto.'],
+  B:{txt:['Cliente ideal é a descrição da pessoa que mais precisa do seu produto: idade, do que gosta, onde está e quanto pode pagar.','Produto que não resolve problema vira estoque parado. Antes de fabricar, pergunte: que dor ou desejo isso atende?','Um bom teste é completar a frase: "Eu ajudo [cliente] a [resolver um problema] com [o meu diferencial]".']}},
+ {s:'Prática',t:'marca',ic:'🏭',h:'Construtor da Minha Empresa',txt:['Preencha os dados da sua empresa. O medidor mostra a força do diferencial enquanto você escreve.','Quando o medidor chegar a 60% ou mais, toque em "Gerar o Cartão Oficial da Marca". O cartão fica guardado na sua conta.'],c:'diferencial',
+  metas:[['Preencha o nome, o produto e o cliente ideal','base'],['Escreva 3 diferenciais','difs'],['Chegue a 70% de força','forca'],['Gere o Cartão Oficial da Marca','cartao']]},
+ {s:'Desafio',t:'info',ic:'🏆',h:'Desafio de domínio',txt:['Agora vêm 5 perguntas de desafio sobre tudo o que você viu hoje.','Leia com calma e pense no porquê antes de tocar.']},
+ {s:'Desafio',t:'q',q:'A Lara vende chaveiros iguaizinhos aos da papelaria, pelo mesmo preço. O Téo vende chaveiros com o nome de cada cliente, desenhados por ele. Quem tem uma marca própria?',o:['A Lara','O Téo','Os dois'],a:1,e:'O Téo criou algo que a papelaria não tem: o desenho dele e o nome do cliente. A Lara só copiou.',c:'marca própria',
+  B:{q:'Por que copiar um produto que já existe, sem diferencial, é um mau negócio?',o:['Porque a única arma que sobra é baixar o preço, e quem é maior quase sempre vende mais barato','Porque é proibido vender qualquer coisa parecida','Porque cópia sempre vende mais'],a:0,e:'Sem diferencial, o cliente só compara o preço. Aí ganha quem compra em quantidade e vende mais barato, e esse não é você.'}},
+ {s:'Desafio',t:'q',q:'Qual destas ideias resolve um problema de verdade?',o:['Uma pedra pintada de cinza, sem nada','Um porta-lápis que segura o lápis para não rolar da mesa','Um caderno igual aos outros, só que mais caro'],a:1,e:'O porta-lápis resolve um problema real: o lápis que vive caindo da mesa.',c:'problema do cliente',
+  B:{q:'Você quer vender capinhas de celular. Qual pergunta vem primeiro?',o:['Qual cor está na moda?','Que problema o meu cliente tem que as capinhas de hoje não resolvem?','Quantas capinhas consigo comprar de uma vez?'],a:1,e:'Primeiro o problema do cliente. O produto e o estoque vêm depois.'}},
+ {s:'Desafio',t:'q',q:'O que é propriedade intelectual?',o:['O dinheiro que a empresa tem guardado','A mesa onde você trabalha','O que nasce da sua cabeça: o nome, o desenho, a receita'],a:2,e:'Propriedade intelectual é tudo o que você inventa. É o que deixa o seu produto seu.',c:'propriedade intelectual',
+  B:{q:'Qual destes é propriedade intelectual da sua empresa?',o:['A tesoura que você usa para cortar','O nome e o desenho da sua marca','O papel que você comprou'],a:1,e:'Tesoura e papel são materiais. O nome e o desenho saíram da sua cabeça: são propriedade intelectual.'}},
+ {s:'Desafio',t:'q',q:'Qual destes o cliente acha que vale mais?',o:['Um bolo de pote comum, sem etiqueta','Um bolo de pote com rótulo desenhado, nome da marca e um laço','Os dois valem igual'],a:1,e:'O bolo pode até ser o mesmo, mas o cuidado com a marca e a embalagem faz o cliente achar que vale mais e aceitar pagar mais.',c:'valor percebido',
+  B:{q:'Duas lojas vendem o mesmo adesivo. Uma conta a história do desenho, tem marca e embalagem; a outra manda o adesivo solto num saquinho. O que acontece?',o:['A primeira consegue cobrar mais pelo mesmo adesivo, porque o valor percebido é maior','As duas vão vender igual','A segunda vende mais porque é mais simples'],a:0,e:'Valor percebido é quanto o cliente acha que uma coisa vale. História, marca e embalagem aumentam esse valor.'}},
+ {s:'Desafio',t:'q',q:'A Bia faz cadernos com a capa desenhada por ela e uma história curta na primeira página. Por que alguém pagaria mais por esse caderno do que por um comum?',o:['Porque tem mais folhas','Porque é mais pesado','Porque é único: tem o desenho e a história dela'],a:2,e:'O caderno da Bia não existe em loja nenhuma. O diferencial é o desenho e a história, e isso tem valor.',c:'diferencial',
+  B:{q:'Um caderno comum é vendido em qualquer papelaria. Você faz cadernos com design autoral e uma história na capa. Qual é a melhor estratégia?',o:['Vender pelo mesmo preço do comum, para competir','Mostrar a história e o design para quem gosta disso, e cobrar pelo que é único','Desistir, porque a papelaria é maior'],a:1,e:'Com diferencial claro, você não precisa brigar por preço: vende para o nicho que dá valor ao design autoral.'}},
+ {s:'Desafio',g:'B',t:'info',ic:'🌎',h:'Global Edge (EN): as palavras do mercado',txt:['UVP (Unique Value Proposition) é a proposta única de valor. IP (Intellectual Property) é a propriedade intelectual. Positioning é o posicionamento.','Essas palavras aparecem em vídeos, cursos e sites de negócios do mundo todo.','Missão: escolha uma marca de fora do Brasil do mesmo nicho da sua ideia. Escreva, em uma frase, qual é a UVP dela e o que você adaptaria para o seu cliente aqui.']},
+ {s:'Entrega',t:'papel',ic:'📣',h:'Entrega real: apresente a sua empresa',txt:['Apresente ao professor, que é o Investidor da Fábrica, o nome da sua empresa e o produto.','Mostre o Cartão Oficial da Marca e conte qual é o Fator UAU.','Cuidado com a armadilha: copiar algo pronto sem diferencial, ou escolher um produto difícil demais para fazer sozinho.'],
+  B:{txt:['Apresente ao professor, que é o Investidor da Fábrica, a sua empresa em 30 segundos: para quem é, que problema resolve e por que é diferente.','Mostre o Cartão Oficial da Marca e diga qual parte da marca é propriedade intelectual sua.','Cuidado com a armadilha: copiar algo pronto sem diferencial, ou escolher um produto complexo demais para fabricar sozinho.']}},
+ {s:'Raciocínio',t:'pares',ic:'🔗',h:'Ligue cada ideia ao que ela quer dizer',m:1,txt:['Toque num item da esquerda e depois no que ele quer dizer, na direita.'],
+  pares:[['🎁 Produto','a pessoa leva uma coisa para casa'],['🧽 Serviço','um trabalho que você faz para alguém'],['🤩 Fator UAU','o que deixa o seu produto especial'],['🧠 Propriedade intelectual','o que nasce da sua cabeça: nome, desenho, receita'],['🔎 Problema do cliente','o que o seu produto resolve'],['🏷️ Valor percebido','quanto o cliente acha que vale']],metas:['tudo'],c:'diferencial',
+  B:{pares:[['🎁 Produto','algo que o cliente recebe e pode ser feito em quantidade'],['🧽 Serviço','um trabalho feito para o cliente, que depende das suas horas'],['💡 UVP','para quem é, que problema resolve e o que tem de diferente'],['🧠 IP','o que é seu e difícil de copiar: marca, desenho, receita'],['🎯 Positioning','o lugar que a marca ocupa na cabeça do cliente'],['🏷️ Valor percebido','o motivo de cobrar mais pelo mesmo material']],c:'propriedade intelectual'}},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno, com uma cor para cada galho.'],
+  centro:'🏭 Minha marca',ramos:[{n:'Produto ou serviço',ic:'🎁',f:['produto: leva para casa','serviço: um ?trabalho']},{n:'Fator UAU',ic:'🤩',f:['o que só ?você tem','desenho feito à mão']},{n:'Cliente',ic:'🔎',f:['o produto resolve um ?problema']},{n:'Marca própria',ic:'🏷️',f:['cópia barata não','nome e ?desenho seus']},{n:'Armadilha',ic:'⚠️',f:['preço baixo não é ?diferencial']}],metas:['metade','tudo'],c:'marca própria',
+  B:{centro:'🏭 Minha marca',ramos:[{n:'Produto ou serviço',ic:'🎁',f:['produto: escala','serviço: depende das ?horas']},{n:'Proposta de valor',ic:'💡',f:['para quem, que problema','o que tem de ?diferente']},{n:'Propriedade intelectual',ic:'🧠',f:['marca, desenho, receita','quem registra marcas: ?INPI']},{n:'Cliente ideal',ic:'🎯',f:['idade, gosto, onde está','que ?dor ou desejo atende']},{n:'Valor percebido',ic:'🏷️',f:['história e embalagem','cobrar ?mais pelo mesmo material']},{n:'Global Edge',ic:'🌎',f:['UVP','IP','?Positioning']}],iscas:['preço baixo']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras: qual é o diferencial da sua empresa e por que o cliente compraria de você e não da loja?',c:'explicação final',min:20,
+  B:{q:'Escreva a proposta única de valor da sua empresa: "Eu ajudo [cliente] a [resolver um problema] com [o meu diferencial]". Depois explique por que é difícil copiar.'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
+]},
+102:{titulo:'Custos, Preço e Lucro',curto:'Custos, preço e lucro',ap:'🧮 Papel e computador',onde:'papel e no computador',min:{A:60,B:90},passos:[
+ {s:'Início',t:'info',ic:'💰',h:'Hoje: a matemática da empresa',txt:['Na aula passada você criou a sua marca. Hoje você vai descobrir quanto custa fazer o seu produto e quanto cobrar por ele.','A regra de ouro da Fábrica: nunca vender tomando prejuízo.','No fim, você vai montar a ficha de custo do seu produto.'],
+  B:{txt:['Na aula 1 você criou a marca. Hoje: custo fixo e variável, taxas, valor da sua hora, margem líquida e ponto de equilíbrio.','A regra de ouro da Fábrica: nunca vender tomando prejuízo, e saber provar isso com a conta.','No fim, você monta a ficha de custo real do produto da aula 1.']}},
+ {s:'Início',t:'aberta',q:'Pergunta do dia: se você vende um biscoito por R$ 2, você ganhou R$ 2? Por quê?',c:'ideia inicial',min:5,
+  B:{q:'Pergunta do dia: se a sua empresa vender R$ 100 num mês, quanto disso é seu de verdade? Do que depende?'}},
+ {s:'Início',t:'q',q:'Revisão: o que deixa a sua marca diferente da loja?',o:['Ser mais barata sempre','O diferencial que só você tem','Ter o nome em inglês'],a:1,e:'O diferencial, o Fator UAU, é o que faz o cliente escolher você.',c:'revisão da aula 1',
+  B:{q:'Revisão: qual destas frases é uma proposta única de valor?',o:['"Vendo adesivos."','"Adesivos baratos."','"Adesivos desenhados à mão para quem joga, com o personagem que o cliente escolher."'],a:2,e:'A terceira diz para quem é, o que resolve e o que tem de diferente.'}},
+ {s:'Explicação',t:'info',ic:'🧾',h:'Faturamento e lucro',txt:['Faturamento é todo o dinheiro que entra com as vendas. Se você vende 10 biscoitos a R$ 2, faturou R$ 20.','Mas para fazer os biscoitos você gastou com farinha, açúcar e saquinho. Isso é custo.','Lucro é o que sobra: faturamento menos custos. Se os 10 biscoitos custaram R$ 12 para fazer, o lucro foi R$ 8.'],
+  B:{txt:['Faturamento (ou receita) é tudo o que entra com as vendas. Lucro é o que sobra depois de pagar todos os custos.','Custo variável muda com a quantidade: o material de cada unidade, a embalagem, a taxa de cada venda. O custo do que foi vendido se chama CMV, custo da mercadoria vendida.','Custo fixo não muda com a quantidade: a assinatura de um programa, a internet, uma ferramenta paga todo mês.']}},
+ {s:'Explicação',t:'q',q:'Você vendeu 5 pulseiras a R$ 4 cada. Quanto faturou?',o:['R$ 9','R$ 20','R$ 4'],a:1,e:'5 × 4 = 20. Faturamento é tudo o que entrou, antes de tirar os custos.',c:'faturamento e lucro',
+  B:{q:'Você vendeu 30 adesivos a R$ 3. Cada um custou R$ 1 de material, e você paga R$ 15 por mês num programa de desenho. Qual foi o lucro do mês?',o:['R$ 90','R$ 60','R$ 45'],a:2,e:'Faturamento: 30 × 3 = 90. Custo variável: 30 × 1 = 30. Custo fixo: 15. Lucro: 90 − 30 − 15 = 45.'}},
+ {s:'Explicação',t:'info',ic:'📦',h:'Custo por unidade e custo fixo',txt:['Custo por unidade é quanto custa fazer UM produto.','Exemplo: um pacote de miçangas de R$ 10 dá para 5 pulseiras. Cada pulseira usa R$ 2 de miçanga. Se o fio custa R$ 1 por pulseira, o custo por unidade é R$ 3.','Custo fixo é o que serve para todas as unidades, como uma tesoura ou uma forma de bolo. Ele também precisa voltar com as vendas.'],
+  B:{h:'Margem e ponto de equilíbrio',txt:['Ponto de equilíbrio (break-even) é quantas unidades você precisa vender para pagar todos os custos. Daí para cima, começa o lucro.','A conta: ponto de equilíbrio = custo fixo ÷ (preço − custo variável por unidade). A parte de baixo é a margem de contribuição: quanto cada venda ajuda a pagar o custo fixo.','Margem líquida = lucro ÷ faturamento × 100. Ela mostra quantos centavos de cada real vendido ficam para a empresa.']}},
+ {s:'Explicação',g:'B',t:'info',ic:'💳',h:'Taxas e o valor da sua hora',txt:['Quem recebe por maquininha ou link de pagamento paga uma taxa: uma porcentagem de cada venda fica com a empresa de pagamento. A taxa é custo variável.','O seu tempo também tem preço. Se você trabalha 10 horas no mês na empresa e acha justo ganhar R$ 10 por hora, coloque R$ 100 nos custos.','Se o lucro não paga a sua hora, a empresa está usando o seu trabalho de graça. Aí é hora de subir o preço ou produzir mais rápido.']},
+ {s:'Explicação',t:'q',q:'Um pacote de R$ 12 de papel dá para fazer 6 cadernos. Quanto custa o papel de cada caderno?',o:['R$ 6','R$ 2','R$ 12'],a:1,e:'12 ÷ 6 = 2. Cada caderno usa R$ 2 de papel.',c:'custo por unidade',
+  B:{q:'Preço R$ 10, custo variável R$ 6 por unidade e custo fixo R$ 40 por mês. Qual é o ponto de equilíbrio?',o:['4 unidades','10 unidades','7 unidades'],a:1,e:'Margem de contribuição: 10 − 6 = 4. Ponto de equilíbrio: 40 ÷ 4 = 10 unidades.'}},
+ {s:'Prática',t:'classe',h:'Custo por unidade ou custo fixo?',txt:'Toque em um item e depois na caixa certa. Pergunte: esse gasto aumenta a cada unidade que eu faço?',cats:{u:'Custo por unidade',f:'Custo fixo'},c:'custo fixo e variável',
+  itens:[['miçanga de cada pulseira','u'],['tesoura','f'],['saquinho de cada biscoito','u'],['forma de bolo','f'],['farinha de cada receita','u'],['régua','f'],['etiqueta de cada pote','u'],['grampeador','f']],
+  B:{h:'Custo fixo ou variável?',txt:'Toque em um item e depois na caixa certa. Pergunte: esse gasto cresce quando eu vendo mais?',cats:{f:'Custo fixo',v:'Custo variável'},
+   itens:[['assinatura mensal do programa de edição','f'],['embalagem de cada pedido','v'],['taxa da maquininha em cada venda','v'],['internet do mês','f'],['material de cada unidade','v'],['frete de cada entrega','v'],['anúncio mensal de valor fixo','f'],['domínio do site, pago por ano','f']]}},
+ {s:'Prática',t:'preco',ic:'🧪',h:'Laboratório de Preço e Lucro',txt:['Mexa nas barras e veja o lucro mudar na hora. O termômetro mostra a saúde da empresa: vermelho é prejuízo, amarelo é lucro pequeno e verde é saudável.','Teste preços diferentes. Qual é o menor preço que ainda fica no verde?'],c:'faturamento e lucro',
+  metas:[['Ache um preço que dá prejuízo','prejuizo'],['Chegue ao verde: margem de 20% ou mais','verde'],['Venda exatamente o ponto de equilíbrio','equilibrio']],
+  B:{completo:true,txt:['Mexa nas barras e veja tudo mudar na hora: faturamento, custos, lucro, margem e ponto de equilíbrio. O termômetro mostra a saúde: vermelho é prejuízo, amarelo é margem abaixo de 20% e verde é saudável.','Ligue a taxa e o valor da sua hora. O preço que parecia bom continua no verde?'],
+   metas:[['Ache um preço que dá prejuízo','prejuizo'],['Chegue ao verde: margem de 20% ou mais','verde'],['Venda exatamente o ponto de equilíbrio','equilibrio'],['Com taxa e valor da hora ligados, fique no verde','verdeb']]}},
+ {s:'Desafio',t:'info',ic:'🏆',h:'Desafio de domínio',txt:['Agora vêm 5 perguntas de desafio. Use papel para fazer as contas.','Leia com calma e confira a conta antes de tocar.']},
+ {s:'Desafio',t:'q',q:'O Davi vendeu 8 cookies a R$ 3 e gastou R$ 10 de ingredientes. Qual foi o lucro?',o:['R$ 24','R$ 14','R$ 10'],a:1,e:'Faturamento: 8 × 3 = 24. Lucro: 24 − 10 = 14.',c:'faturamento e lucro',
+  B:{q:'Uma empresa faturou R$ 500 no mês e teve R$ 380 de custos. Qual é a margem líquida?',o:['24%','76%','38%'],a:0,e:'Lucro: 500 − 380 = 120. Margem: 120 ÷ 500 = 0,24, ou seja, 24%.'}},
+ {s:'Desafio',t:'q',q:'A Nina faz pulseiras que custam R$ 3 cada e vende por R$ 2. O que acontece quando ela vende mais?',o:['Ela ganha mais','Nada muda','Ela perde mais dinheiro a cada pulseira'],a:2,e:'Cada pulseira dá R$ 1 de prejuízo. Vender mais só aumenta o prejuízo.',c:'prejuízo',
+  B:{q:'Preço R$ 8 e custo variável R$ 9 por unidade. Vender mais resolve?',o:['Sim, o volume compensa','Não: cada venda aumenta o prejuízo, e não existe ponto de equilíbrio','Só se o custo fixo for zero'],a:1,e:'A margem de contribuição é negativa (8 − 9 = −1). Cada unidade vendida piora o resultado.'}},
+ {s:'Desafio',t:'q',q:'Uma caixa de R$ 20 de lápis de cor dá para decorar 10 cadernos. Quanto custa o lápis de cada caderno?',o:['R$ 2','R$ 10','R$ 20'],a:0,e:'20 ÷ 10 = 2. Esse é o custo por unidade do lápis.',c:'custo por unidade',
+  B:{q:'Qual destes é custo variável?',o:['A assinatura mensal do programa','A embalagem de cada pedido','O computador que você já tem'],a:1,e:'A embalagem aumenta a cada pedido. A assinatura é fixa, e o computador que você já tem não é custo novo por venda.'}},
+ {s:'Desafio',t:'q',q:'Você comprou uma tesoura de R$ 12 para fazer chaveiros. Cada chaveiro dá R$ 2 de lucro antes de pagar a tesoura. Quantos chaveiros pagam a tesoura?',o:['6','12','2'],a:0,e:'12 ÷ 2 = 6. Depois do sexto chaveiro, o lucro é de verdade.',c:'custo fixo',
+  B:{q:'Preço R$ 15, custo variável R$ 5 e custo fixo R$ 60 por mês. Vendendo 10 unidades, qual é o lucro e a margem?',o:['Lucro de R$ 40 e margem de 27%','Lucro de R$ 100 e margem de 67%','Lucro de R$ 90 e margem de 60%'],a:0,e:'Faturamento: 150. Custos: 50 variáveis + 60 fixos = 110. Lucro: 40. Margem: 40 ÷ 150 ≈ 27%. O ponto de equilíbrio era 60 ÷ 10 = 6 unidades.'}},
+ {s:'Desafio',t:'q',q:'Você vende um bolo de pote por R$ 6. O material custa R$ 4 e você leva 1 hora para fazer cada um. O que está faltando na conta?',o:['Nada: o lucro é R$ 2 e pronto','O valor do seu tempo: R$ 2 por uma hora de trabalho é pouco','A cor do pote'],a:1,e:'O seu tempo também vale. Se você leva uma hora para ganhar R$ 2, talvez precise de um preço melhor ou de um jeito mais rápido de fazer.',c:'taxas e valor da hora',
+  B:{q:'Você vende por R$ 20, o custo variável é R$ 12 e a maquininha cobra 5% da venda. Você leva 30 minutos por unidade e quer ganhar R$ 12 por hora. Quanto sobra de lucro por unidade?',o:['R$ 1','R$ 8','R$ 7'],a:0,e:'Taxa: 5% de 20 = R$ 1. Sua meia hora: R$ 6. 20 − 12 − 1 − 6 = R$ 1. Sobra quase nada: o preço está apertado.'}},
+ {s:'Desafio',g:'B',t:'info',ic:'🌎',h:'Global Edge (EN): as palavras do mercado',txt:['COGS (Cost of Goods Sold) é o CMV. Gross Margin é a margem bruta: (preço − custo variável) ÷ preço. Break-even Point é o ponto de equilíbrio.','Pricing Power é o poder de preço: conseguir cobrar mais sem perder clientes. Ele vem do diferencial que você criou na aula 1.','Missão: calcule a Gross Margin do seu produto em porcentagem e anote na ficha de custo.']},
+ {s:'Entrega',t:'papel',ic:'📝',h:'Entrega real: a ficha de custo',txt:['No papel, faça a ficha de custo do produto que você criou na aula 1: liste cada material, quanto custa o pacote e quanto vai em UMA unidade.','Some e descubra o custo por unidade. Anote também o custo fixo, como uma ferramenta. Depois escolha um preço que dê lucro.','Cuidado com a armadilha: achar que todo dinheiro que entra é lucro e esquecer de guardar o dinheiro para comprar material de novo.'],
+  B:{txt:['Monte a ficha de custo real do produto da aula 1: custo variável por unidade (material, embalagem, taxa), custos fixos do mês e o valor da sua hora.','Escolha o preço e calcule a margem líquida e o ponto de equilíbrio. Confira no Laboratório se fica no verde.','Cuidado com a armadilha: achar que todo dinheiro que entra é lucro e esquecer de repor o material. Mostre a ficha ao professor, o Investidor.']}},
+ {s:'Raciocínio',t:'ordem',ic:'🔢',h:'A conta do lucro, passo a passo',m:1,txt:['Toque nos passos na ordem certa para descobrir o lucro.'],itens:['Somar o que entrou com as vendas (faturamento)','Tirar o custo de cada unidade vendida','Tirar o custo fixo do mês','O que sobrou é o lucro'],metas:['tudo'],c:'faturamento e lucro',
+  B:{itens:['Faturamento: quantidade × preço','Tirar o custo variável (material, embalagem, taxa)','Tirar o custo fixo do mês','Tirar o valor da sua hora','O que sobrou é o lucro líquido','Margem = lucro ÷ faturamento']}},
+ {s:'Mapa mental',t:'mapa',ic:'🧠',h:'Mapa mental da aula',m:1,txt:['O assunto fica no meio e as ideias saem em galhos.','Toque numa palavra do banco e depois no ❓ do galho certo. No fim, copie o mapa no caderno.'],
+  centro:'💰 Preço e lucro',ramos:[{n:'Faturamento',ic:'🧾',f:['tudo o que ?entrou','10 × R$ 2 = R$ 20']},{n:'Custo por unidade',ic:'📦',f:['R$ 12 ÷ 6 cadernos = R$ ?2']},{n:'Custo fixo',ic:'✂️',f:['tesoura','?forma de bolo']},{n:'Lucro',ic:'💚',f:['o que ?sobra','faturamento − custos']},{n:'Prejuízo',ic:'🔴',f:['vender abaixo do ?custo']},{n:'Armadilha',ic:'⚠️',f:['esquecer de ?repor o material']}],metas:['metade','tudo'],c:'custo por unidade',
+  B:{ramos:[{n:'Faturamento',ic:'🧾',f:['quantidade × ?preço']},{n:'Custo variável',ic:'📦',f:['cresce quando ?vendo mais','material, embalagem, taxa']},{n:'Custo fixo',ic:'🗓️',f:['internet do mês','não muda com a ?quantidade']},{n:'Sua hora',ic:'⏱️',f:['tempo também é ?custo']},{n:'Ponto de equilíbrio',ic:'⚖️',f:['fixo ÷ (preço − ?variável)']},{n:'Termômetro',ic:'🌡️',f:['vermelho: prejuízo','amarelo: margem abaixo de ?20%']},{n:'Global Edge',ic:'🌎',f:['COGS','Gross Margin','?Break-even']}],iscas:['faturamento é lucro']}},
+ {s:'Fechamento',t:'aberta',q:'Explique com as suas palavras a diferença entre faturamento e lucro. Depois diga qual preço você escolheu para o seu produto e por quê.',c:'explicação final',min:20,
+  B:{q:'Mostre a conta do seu produto: custo variável, custo fixo, preço, margem líquida e ponto de equilíbrio. Esse preço é saudável? Por quê?'}},
+ {s:'Fechamento',t:'auto',q:'Como você se sentiu nesta aula?'}
 ]}
 };
 
 /* ---------- Variantes para quem refaz a aula: mesmos conceitos, outros exemplos ----------
    Chave = pergunta ou título do exercício. A ordem das respostas também gira a cada refação. */
 const ALT_Q={
+/* Fábrica de Empresas, Banco Alternativo (quem refaz a aula). Aula 1 da empresa: barraca de limonada. Aula 2: brigadeiros e stickers. */
+'O que é o Fator UAU?':[
+ {q:'Na barraca de limonada, qual destas coisas é um Fator UAU?',o:['Limonada igual à do mercado','Copo ilustrado e receita secreta de limão com hortelã','Cobrar mais caro sem motivo'],a:1,e:'O copo ilustrado e a receita secreta só existem na sua barraca. Isso é o Fator UAU.'}],
+'O que é proposta única de valor?':[
+ {q:'Qual é uma boa proposta única de valor para uma barraca de limonada?',o:['"Limonada."','"Limonada gelada com hortelã, feita na hora, para quem sai do treino com sede."','"A limonada mais barata do mundo."'],a:1,e:'A segunda diz para quem é (quem sai do treino), o problema (sede) e o diferencial (hortelã, feita na hora).'}],
+'A Lara vende chaveiros iguaizinhos aos da papelaria, pelo mesmo preço. O Téo vende chaveiros com o nome de cada cliente, desenhados por ele. Quem tem uma marca própria?':[
+ {q:'A Duda vende limonada igual à de caixinha. O Leo vende limonada temática, com receita secreta e copo ilustrado. Quem tem uma marca própria?',o:['A Duda','O Leo','Nenhum dos dois'],a:1,e:'O Leo criou um tema, uma receita e um copo que só ele tem. A Duda revende o que todo mundo tem.'}],
+'Por que copiar um produto que já existe, sem diferencial, é um mau negócio?':[
+ {q:'Uma barraca vende a mesma limonada de caixinha que o mercado vende. Qual é o problema?',o:['Só dá para competir baixando o preço, e o mercado quase sempre vende mais barato','Limonada não vende','É proibido vender limonada'],a:0,e:'Sem diferencial, o cliente só olha o preço, e o mercado compra em quantidade e vende mais barato.'}],
+'Qual destas ideias resolve um problema de verdade?':[
+ {q:'Qual limonada resolve um problema real?',o:['Limonada quente, ao meio-dia, no verão','Limonada gelada vendida na saída do treino, quando todo mundo está com sede','Limonada sem copo'],a:1,e:'Na saída do treino, a pessoa está com sede: a limonada gelada resolve isso na hora.'}],
+'Você quer vender capinhas de celular. Qual pergunta vem primeiro?':[
+ {q:'Você quer abrir uma barraca de limonada. Qual pergunta vem primeiro?',o:['Qual vai ser a cor da barraca?','Onde estão as pessoas com sede e o que elas não encontram hoje?','Quantos limões cabem na geladeira?'],a:1,e:'Primeiro o cliente e o problema dele. Cor e estoque vêm depois.'}],
+'O que é propriedade intelectual?':[
+ {q:'Na barraca de limonada, o que é propriedade intelectual?',o:['O limão','A jarra','A receita secreta e o desenho do copo'],a:2,e:'Limão e jarra são materiais. A receita e o desenho saíram da sua cabeça.'}],
+'Qual destes é propriedade intelectual da sua empresa?':[
+ {q:'Qual destes é propriedade intelectual da barraca de limonada?',o:['O açúcar','A jarra de vidro','O nome da barraca e a receita secreta'],a:2,e:'O nome e a receita foram inventados por você: são propriedade intelectual. Açúcar e jarra são materiais.'}],
+'Qual destes o cliente acha que vale mais?':[
+ {q:'Qual limonada o cliente acha que vale mais?',o:['Limonada num copo plástico sem nada','Limonada temática, com copo ilustrado e o nome da barraca','As duas valem igual'],a:1,e:'A limonada pode até ser parecida, mas o tema, o copo e a marca fazem o cliente achar que vale mais.'}],
+'Duas lojas vendem o mesmo adesivo. Uma conta a história do desenho, tem marca e embalagem; a outra manda o adesivo solto num saquinho. O que acontece?':[
+ {q:'Duas barracas vendem a mesma limonada. Uma tem nome, copo ilustrado e conta a história da receita da avó; a outra não tem nada disso. O que acontece?',o:['As duas vendem pelo mesmo preço','A primeira pode cobrar mais, porque o valor percebido é maior','A segunda vende mais'],a:1,e:'História, marca e copo aumentam o valor percebido: o cliente aceita pagar mais.'}],
+'A Bia faz cadernos com a capa desenhada por ela e uma história curta na primeira página. Por que alguém pagaria mais por esse caderno do que por um comum?':[
+ {q:'A barraca "Limão Galáctico" tem tema espacial, receita secreta e copo ilustrado. Por que alguém pagaria mais por essa limonada?',o:['Porque tem mais gelo','Porque é única: tem tema, receita secreta e copo ilustrado','Porque é mais doce'],a:1,e:'Ninguém mais tem aquele tema, aquela receita e aquele copo. É isso que vale mais.'}],
+'Um caderno comum é vendido em qualquer papelaria. Você faz cadernos com design autoral e uma história na capa. Qual é a melhor estratégia?':[
+ {q:'A limonada do mercado é barata. A sua tem receita secreta e copo ilustrado. Qual é a melhor estratégia?',o:['Vender mais barato que o mercado','Mostrar o diferencial para quem dá valor a ele e cobrar pelo que é único','Copiar a do mercado'],a:1,e:'Com diferencial, você vende para quem valoriza a sua limonada, sem brigar por preço com o mercado.'}],
+'Você vendeu 5 pulseiras a R$ 4 cada. Quanto faturou?':[
+ {q:'Você vendeu 12 brigadeiros a R$ 2 cada. Quanto faturou?',o:['R$ 14','R$ 24','R$ 12'],a:1,e:'12 × 2 = 24. Faturamento é tudo o que entrou.'}],
+'Você vendeu 30 adesivos a R$ 3. Cada um custou R$ 1 de material, e você paga R$ 15 por mês num programa de desenho. Qual foi o lucro do mês?':[
+ {q:'Você vendeu 40 stickers a R$ 2. Cada um custou R$ 0,50 de material, e você paga R$ 20 por mês num programa. Qual foi o lucro do mês?',o:['R$ 80','R$ 60','R$ 40'],a:2,e:'Faturamento: 40 × 2 = 80. Custo variável: 40 × 0,50 = 20. Fixo: 20. Lucro: 80 − 20 − 20 = 40.'}],
+'Um pacote de R$ 12 de papel dá para fazer 6 cadernos. Quanto custa o papel de cada caderno?':[
+ {q:'Uma lata de R$ 15 de chocolate dá para 30 brigadeiros. Quanto de chocolate vai em cada brigadeiro?',o:['R$ 0,50','R$ 2','R$ 15'],a:0,e:'15 ÷ 30 = 0,50. Cada brigadeiro usa R$ 0,50 de chocolate.'}],
+'Preço R$ 10, custo variável R$ 6 por unidade e custo fixo R$ 40 por mês. Qual é o ponto de equilíbrio?':[
+ {q:'Stickers: preço R$ 3, custo variável R$ 1 e custo fixo R$ 30 por mês. Qual é o ponto de equilíbrio?',o:['10 unidades','15 unidades','30 unidades'],a:1,e:'Margem de contribuição: 3 − 1 = 2. Ponto de equilíbrio: 30 ÷ 2 = 15 unidades.'}],
+'O Davi vendeu 8 cookies a R$ 3 e gastou R$ 10 de ingredientes. Qual foi o lucro?':[
+ {q:'A Bel vendeu 20 brigadeiros a R$ 2 e gastou R$ 15 de ingredientes. Qual foi o lucro?',o:['R$ 40','R$ 25','R$ 15'],a:1,e:'Faturamento: 20 × 2 = 40. Lucro: 40 − 15 = 25.'}],
+'Uma empresa faturou R$ 500 no mês e teve R$ 380 de custos. Qual é a margem líquida?':[
+ {q:'A fábrica de brigadeiros faturou R$ 200 no mês e teve R$ 150 de custos. Qual é a margem líquida?',o:['25%','75%','50%'],a:0,e:'Lucro: 200 − 150 = 50. Margem: 50 ÷ 200 = 0,25, ou seja, 25%.'}],
+'A Nina faz pulseiras que custam R$ 3 cada e vende por R$ 2. O que acontece quando ela vende mais?':[
+ {q:'Cada brigadeiro custa R$ 1,50 para fazer e é vendido por R$ 1. O que acontece se vender 100?',o:['Ganha R$ 100','Perde R$ 50','Ganha R$ 50'],a:1,e:'Cada brigadeiro dá R$ 0,50 de prejuízo. 100 × 0,50 = R$ 50 de prejuízo.'}],
+'Preço R$ 8 e custo variável R$ 9 por unidade. Vender mais resolve?':[
+ {q:'Stickers: preço R$ 2 e custo variável R$ 2,50 por unidade. Qual é o ponto de equilíbrio?',o:['50 unidades','Não existe: cada venda dá prejuízo','100 unidades'],a:1,e:'A margem de contribuição é negativa (2 − 2,50 = −0,50). Nenhuma quantidade paga os custos.'}],
+'Uma caixa de R$ 20 de lápis de cor dá para decorar 10 cadernos. Quanto custa o lápis de cada caderno?':[
+ {q:'Um pacote de R$ 9 de papel adesivo dá para 30 stickers. Quanto custa o papel de cada sticker?',o:['R$ 0,30','R$ 3','R$ 9'],a:0,e:'9 ÷ 30 = 0,30. Cada sticker usa R$ 0,30 de papel.'}],
+'Qual destes é custo variável?':[
+ {q:'Qual destes é custo fixo na fábrica de brigadeiros?',o:['O chocolate de cada brigadeiro','A forminha de cada brigadeiro','A assinatura mensal do aplicativo de vendas'],a:2,e:'A assinatura é a mesma todo mês, venda muito ou pouco. Chocolate e forminha aumentam a cada brigadeiro.'}],
+'Você comprou uma tesoura de R$ 12 para fazer chaveiros. Cada chaveiro dá R$ 2 de lucro antes de pagar a tesoura. Quantos chaveiros pagam a tesoura?':[
+ {q:'Você comprou uma panela de R$ 20 para fazer brigadeiros. Cada brigadeiro dá R$ 1 de lucro antes de pagar a panela. Quantos brigadeiros pagam a panela?',o:['10','20','1'],a:1,e:'20 ÷ 1 = 20. Depois do vigésimo brigadeiro, o lucro é de verdade.'}],
+'Preço R$ 15, custo variável R$ 5 e custo fixo R$ 60 por mês. Vendendo 10 unidades, qual é o lucro e a margem?':[
+ {q:'Brigadeiros: preço R$ 3, custo variável R$ 1 e custo fixo R$ 40 por mês. Vendendo 50, qual é o lucro e a margem?',o:['Lucro de R$ 60 e margem de 40%','Lucro de R$ 100 e margem de 67%','Lucro de R$ 110 e margem de 73%'],a:0,e:'Faturamento: 150. Custos: 50 variáveis + 40 fixos = 90. Lucro: 60. Margem: 60 ÷ 150 = 40%. O ponto de equilíbrio era 40 ÷ 2 = 20 brigadeiros.'}],
+'Você vende um bolo de pote por R$ 6. O material custa R$ 4 e você leva 1 hora para fazer cada um. O que está faltando na conta?':[
+ {q:'Você vende 10 brigadeiros por R$ 15. O material custa R$ 10 e você leva 2 horas para fazer. O que está faltando na conta?',o:['Nada: o lucro é R$ 5 e pronto','O valor do seu tempo: R$ 5 por 2 horas de trabalho é pouco','O nome da panela'],a:1,e:'O seu tempo também vale. R$ 5 por 2 horas é R$ 2,50 por hora.'}],
+'Você vende por R$ 20, o custo variável é R$ 12 e a maquininha cobra 5% da venda. Você leva 30 minutos por unidade e quer ganhar R$ 12 por hora. Quanto sobra de lucro por unidade?':[
+ {q:'Stickers: preço R$ 5, custo variável R$ 2, maquininha de 4%, 10 minutos por unidade e você quer ganhar R$ 12 por hora. Quanto sobra de lucro por unidade?',o:['R$ 3','R$ 0,80','R$ 2,80'],a:1,e:'Taxa: 4% de 5 = R$ 0,20. Seus 10 minutos: R$ 2. 5 − 2 − 0,20 − 2 = R$ 0,80.'}],
 'Qual destes NÃO é um computador?':[
  {q:'Qual destes NÃO é um computador?',o:['Tablet','Smart TV','Um pote de vidro'],a:2,e:'O pote não segue programa nenhum. Tablet e smart TV são computadores.'}],
 'Você fala "que horas são?" para o celular e ele responde em voz alta. Qual parte foi a ENTRADA?':[
@@ -1588,6 +1774,13 @@ const ALT_Q={
  {q:'Qual palavra este programa mostra agora?',cod:'x = 8\nif x > 5:\n    print("grande")\nelif x > 2:\n    print("médio")\nelse:\n    print("pequeno")',o:['grande','médio','pequeno'],a:0,e:'x > 5 é verdadeiro, então mostra "grande" e pula o resto, mesmo com x > 2 também verdadeiro.'}]
 };
 const ALT_C={
+/* Fábrica de Empresas */
+'Produto ou serviço?':[
+ [['bolo de pote','p'],['cortar a grama do vizinho','s'],['marcador de página pintado','p'],['ajudar a arrumar um quarto','s'],['pulseira com nome','p'],['contar histórias numa festa','s'],['slime caseiro','p'],['regar as plantas de alguém que viajou','s']]],
+'Custo por unidade ou custo fixo?':[
+ [['chocolate de cada brigadeiro','u'],['panela','f'],['forminha de cada brigadeiro','u'],['colher de pau','f'],['papel adesivo de cada sticker','u'],['tesoura','f'],['saquinho de cada pedido','u'],['estilete','f']]],
+'Custo fixo ou variável?':[
+ [['aluguel da barraca, por mês','f'],['copo de cada limonada','v'],['taxa do link de pagamento em cada venda','v'],['plano de celular do mês','f'],['limão de cada jarra','v'],['entrega de cada pedido por aplicativo','v'],['curso pago uma vez por mês','f'],['licença anual de um programa','f']]],
 'Entrada, processamento ou saída?':[
  [['impressora','s'],['câmera','e'],['processador','p'],['alto-falante do robô','s'],['sensor de toque do robô','e'],['controle remoto da TV','e'],['luz de aviso do robô','s'],['placa do robô que decide','p']]],
 'Que tipo de peça é esta?':[
@@ -1611,7 +1804,9 @@ const ALT_C={
 };
 /* Grupo B tem listas maiores. Sem isto, quem é do B e refaz a aula receberia a lista curta do A. */
 const ALT_C_B={
-'Entrada, processamento ou saída?':[
+/* Fábrica de Empresas */
+'Produto ou serviço?':[
+ [['curso gravado em vídeo','p'],['traduzir um texto','s'],['pacote de fontes de letra','p'],['montar o site de uma loja','s'],['caneca personalizada','p'],['cuidar das redes sociais de um negócio','s'],['planilha pronta de orçamento','p'],['fotografar um aniversário','s']]],'Entrada, processamento ou saída?':[
  [['impressora','s'],['câmera','e'],['processador','p'],['alto-falante do robô','s'],['sensor de toque do robô','e'],['controle remoto da TV','e'],['luz de aviso do robô','s'],['placa do robô que decide','p'],['projetor','s'],['scanner','e'],['caixa de som','s'],['teclado do celular','e'],['chip que faz as contas','p']]],
 'Que tipo de peça é esta?':[
  [['impressora','s'],['câmera','e'],['cartão de memória','g'],['fone de ouvido','s'],['scanner','e'],['HD externo','g'],['caixa de som','s'],['touchpad','e'],['pendrive','g'],['monitor','s'],['projetor','s'],['microfone','e'],['leitor de código de barras','e'],['SSD externo','g'],['joystick','e']]],
@@ -1674,7 +1869,8 @@ function seguiu(n){ // já pode ir para a próxima aula
    Quem termina antes do tempo planejado é chamado para as missões extras, e o painel mostra a duração de cada aula.
    LIBERA='livre' : sem trava (em uso).
    LIBERA='agenda': além de vencer a aula anterior, o aluno espera a data abaixo. Datas do ciclo 2 em planejamento-geral.md:
-   terças e quintas, Grupo B às 15h e Grupo A às 16h. Aula sem data aqui não espera; aula já começada continua aberta.
+   terças e quintas, Grupo B às 15h e Grupo A às 16h; a aula 10 passou para a quarta 23/12 (sem aula na véspera de Natal,
+   decisão de 01/12). Aula sem data aqui não espera; aula já começada continua aberta. O curso de empresa não tem datas aqui.
    O modo livre do professor ignora o calendário. */
 const LIBERA='livre';
 const AGENDA={
@@ -1685,13 +1881,13 @@ const AGENDA={
  7:{B:'2026-12-15T15:00:00-03:00',A:'2026-12-15T16:00:00-03:00'},
  8:{B:'2026-12-17T15:00:00-03:00',A:'2026-12-17T16:00:00-03:00'},
  9:{B:'2026-12-22T15:00:00-03:00',A:'2026-12-22T16:00:00-03:00'},
- 10:{B:'2026-12-24T15:00:00-03:00',A:'2026-12-24T16:00:00-03:00'}};
+ 10:{B:'2026-12-23T15:00:00-03:00',A:'2026-12-23T16:00:00-03:00'}};
 function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBERA==='agenda'&&AGENDA[n]&&AGENDA[n][g]; return d?new Date(d):null; }
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
   return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
-function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||n===1||seguiu(n-1))&&noPrazo(n);}
-function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(n===1||seguiu(n-1))&&!noPrazo(n);}
+function liberada(n){return completo()&&!!AULAS[n]&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
+function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(primeira(n)||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
 const RESUMOS={
@@ -1804,7 +2000,7 @@ function passosReforco(n){
   const fracos=Object.keys(conc).filter(c=>Array.isArray(conc[c])&&conc[c][1]&&conc[c][0]<conc[c][1])
     .sort((a,b)=>(conc[a][0]/conc[a][1]-conc[b][0]/conc[b][1])||(ordem(a)-ordem(b))||(a<b?-1:a>b?1:0)).slice(0,3);
   const todos=passosDe(n,S.aluno.grupo,vr).filter(p=>p.t==='q'||p.t==='classe');
-  const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da aula ${n}`,txt:[`Você já sabe boa parte da aula ${n}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
+  const ps=[{s:'Reforço',t:'info',ic:'🛠️',h:`Missão de reforço da ${rotulo(n)}`,txt:[`Você já sabe boa parte da ${rotulo(n)}: fez ${Math.round(notaAula(n)*100)}%.`,'Esta missão é curta. Ela só tem o que ficou difícil, com outros exemplos.','Quando você terminar, a próxima aula abre.']}];
   (fracos.length?fracos:[null]).forEach(c=>{
     if(c&&RESUMOS[c]) ps.push({s:'Reforço',t:'info',ic:'💡',h:'Relembrando: '+c,txt:[RESUMOS[c]]});
     if(c) passosDe(n,S.aluno.grupo,vr).filter(p=>EXPLORA[p.t]&&p.c===c).forEach(p=>ps.push(Object.assign({},p,{s:'Reforço'})));
@@ -1832,7 +2028,7 @@ function abrirReforco(n){
   retomar((S.dados.reforcos||{})[n]);
   $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent='Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`Missão de reforço · Aula ${n} · ${AULAS[n].titulo}`;
+  $('aula-titulo').textContent=`Missão de reforço · ${Rotulo(n)} · ${AULAS[n].titulo}`;
   const nome=S.aluno.nome;
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos a missão de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missão curta de reforço. Faz direito que a próxima aula abre 😏`:`Oi, ${nome}! Esta missão é curtinha. Depois dela, a próxima aula abre.`));
   tela('v-aula'); passo();
@@ -1858,9 +2054,9 @@ function abrirAula(n,direto){ // direto: modo livre do professor abre a aula mes
   retomar(sv);
   $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar a revisão':'Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`Aula ${n} · ${AULAS[n].titulo} · ${AULAS[n].ap}`+(A.revisao?' · revisão':'');
+  $('aula-titulo').textContent=`${Rotulo(n)} · ${AULAS[n].titulo} · ${AULAS[n].ap}`+(A.revisao?' · revisão':'');
   const nome=S.aluno.nome;
-  falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, aula ${n}. Leia com atenção: depois eu cobro tudo 😏`:`Oi, ${nome}! Vamos para a aula ${n}. Leia com calma, sem pressa.`));
+  falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, ${rotulo(n)}. Leia com atenção: depois eu cobro tudo 😏`:`Oi, ${nome}! Vamos para a ${rotulo(n)}. Leia com calma, sem pressa.`));
   tela('v-aula'); passo();
 }
 /* ---------- Missões extras: para quando sobra tempo na aula ----------
@@ -1949,11 +2145,25 @@ const EXTRAS={
  {t:'q',q:'Qual bloco faz uma coisa se repetir para sempre?',o:['sempre','espere 1 seg','diga Olá!'],a:0,e:'O bloco laranja "sempre" é de Controle: repete o que está dentro sem parar, até você clicar no sinal vermelho de parar.',c:'extra',
   B:{q:'O que aparece com print(3 * "ha")?',o:['hahaha','3ha','Dá erro'],a:0,e:'Multiplicar um texto por um número inteiro repete o texto: 3 * "ha" dá hahaha.'}},
  {t:'papel',ic:'🎞️',h:'Roteiro da animação',txt:['Antes de programar, desenhe o roteiro: 3 quadrinhos, um para cada cena, como numa história em quadrinhos.','Embaixo de cada quadrinho, escreva os blocos que vai usar: qual evento começa, o que o personagem diz e para onde ele anda.','Depois programe no Scratch e confira se ficou igual ao roteiro.'],
-  B:{h:'Teste de mesa do while',txt:['No papel, siga este programa linha por linha e anote o valor de cada variável a cada volta: total = 0, n = 1; enquanto n <= 5: total = total + n e n = n + 1; no fim, mostre total.','Faça uma tabela com as colunas n e total. Quantas voltas o laço dá? Qual valor aparece no fim?','Depois confira no Python do site, na missão da tabuada, digitando o programa e rodando.']}}]
+  B:{h:'Teste de mesa do while',txt:['No papel, siga este programa linha por linha e anote o valor de cada variável a cada volta: total = 0, n = 1; enquanto n <= 5: total = total + n e n = n + 1; no fim, mostre total.','Faça uma tabela com as colunas n e total. Quantas voltas o laço dá? Qual valor aparece no fim?','Depois confira no Python do site, na missão da tabuada, digitando o programa e rodando.']}}],
+101:[
+ {t:'lab',ic:'🔍',h:'Raio-X do concorrente',txt:['Escolha um concorrente de verdade: uma loja, uma marca ou alguém que vende algo parecido com o seu produto.','Com o professor, olhe o produto dele (na loja, na embalagem ou no site) e anote: o que ele faz bem?','Agora escreva 2 melhorias que a SUA empresa vai fazer para ser diferente dele.','Mostre o raio-X ao professor.'],
+  B:{txt:['Escolha um concorrente real do seu nicho: uma marca, uma loja ou um perfil que vende algo parecido.','Analise: qual é a proposta de valor dele, para quem ele vende, quanto cobra e como se apresenta (nome, cores, embalagem, fotos).','Liste o que ele faz bem e 2 melhorias que a sua empresa vai fazer para se posicionar diferente.','Mostre o raio-X ao professor, o Investidor.']}},
+ {t:'aberta',q:'Crie um slogan de até 5 palavras para a sua empresa. Depois explique o que ele quer dizer.',c:'extra',min:10},
+ {g:'B',t:'papel',ic:'🎤',h:'Elevator pitch de 30 segundos',txt:['Elevator pitch é a apresentação curta que cabe numa viagem de elevador: uns 30 segundos.','Escreva o seu: quem você é, o que a sua empresa vende, para quem, que problema resolve e por que é diferente.','Treine em voz alta com um cronômetro. Passou de 30 segundos? Corte palavras. Depois apresente ao professor.']},
+ {t:'q',q:'Qual destes nomes de empresa tem mais cara de marca própria?',o:['Loja de Coisas','Pulseiras','Miçanga Mágica da Ju'],a:2,e:'Um nome com personalidade é fácil de lembrar e mostra quem está por trás. "Loja de Coisas" serve para qualquer um.',c:'extra',
+  B:{q:'Qual destes é um bom posicionamento para uma marca de adesivos?',o:['"Adesivos para todo mundo."','"Adesivos de personagens de games, desenhados à mão, para quem quer personalizar o notebook."','"Os adesivos mais baratos."'],a:1,e:'Ele escolhe um nicho (quem joga), um diferencial (desenho à mão) e um uso (personalizar o notebook).'}}],
+102:[
+ {t:'lab',ic:'🧪',h:'Três preços no laboratório',txt:['No papel, teste 3 preços diferentes para o seu produto: um baixo, um médio e um alto.','Para cada preço, anote o lucro e quantas unidades você precisa vender.','Escolha o preço que dá um bom lucro com menos esforço e explique ao professor por quê.'],
+  B:{txt:['No papel, teste 3 preços para o seu produto: um baixo, um médio e um alto.','Para cada um, anote a margem líquida e o ponto de equilíbrio, com taxa e valor da hora incluídos.','Escolha o preço que dá o melhor lucro com menos esforço e defenda a escolha para o professor.']}},
+ {t:'lab',ic:'🏷️',h:'Pesquisa de preço',txt:['Com o professor, pesquise o preço de 2 concorrentes que vendem algo parecido com o seu produto: numa loja, numa feira ou num site.','Anote o nome do concorrente, o produto e o preço.','Compare com o seu preço: o seu está mais caro ou mais barato? O seu diferencial justifica a diferença?']},
+ {t:'aberta',q:'Depois de pesquisar os concorrentes, você mudaria o preço do seu produto? Por quê?',c:'extra',min:15},
+ {t:'q',q:'Você fez 10 pulseiras e vendeu todas por R$ 30 no total. O material custou R$ 18. Quanto você precisa guardar para fazer mais 10 pulseiras?',o:['R$ 30','R$ 18','R$ 12'],a:1,e:'Para repor o material, guarde os R$ 18. O lucro de verdade são os R$ 12 que sobram.',c:'extra',
+  B:{q:'Você vende por R$ 12 com custo variável de R$ 4 e custo fixo de R$ 80 por mês. Para ter R$ 120 de lucro no mês, quantas unidades precisa vender?',o:['25','15','40'],a:0,e:'Cada venda contribui com 12 − 4 = 8. Você precisa cobrir 80 de custo fixo + 120 de lucro = 200. 200 ÷ 8 = 25 unidades.'}}]
 };
 function passosExtra(n,g){
   const ps=(EXTRAS[n]||[]).filter(p=>!p.g||p.g===g).map(p=>Object.assign({s:'Missão extra'},p,(g==='B'&&p.B)?p.B:{}));
-  return [{s:'Missão extra',t:'info',ic:'⭐',h:`Missões extras da aula ${n}`,txt:['Estas missões são para quando sobra tempo na aula. Muitas são mão na massa: no computador, no celular ou no papel.','Elas não mudam a sua nota. Quando terminar, você ganha uma estrela ⭐ no mapa.','Faça com calma e mostre ao professor cada missão.']}]
+  return [{s:'Missão extra',t:'info',ic:'⭐',h:`Missões extras da ${rotulo(n)}`,txt:['Estas missões são para quando sobra tempo na aula. Muitas são mão na massa: no computador, no celular ou no papel.','Elas não mudam a sua nota. Quando terminar, você ganha uma estrela ⭐ no mapa.','Faça com calma e mostre ao professor cada missão.']}]
     .concat(ps,[{s:'Fechamento',t:'auto',q:'Como você se sentiu nestas missões?'}]);
 }
 function abrirExtra(n){
@@ -1966,7 +2176,7 @@ function abrirExtra(n){
   retomar(sv);
   $('finalizar').disabled=false;$('finalizar').hidden=false;$('finalizar').textContent=A.revisao?'Encerrar':'Guardar e continuar depois';
   $('prof-a').innerHTML=prof().svg;
-  $('aula-titulo').textContent=`⭐ Missões extras · Aula ${n} · ${AULAS[n].titulo}`;
+  $('aula-titulo').textContent=`⭐ Missões extras · ${Rotulo(n)} · ${AULAS[n].titulo}`;
   const nome=S.aluno.nome;
   falar('fala-a',A.i>0?`Bem-vindo de volta, ${nome}! Continuamos as missões extras de onde você parou.`:(S.aluno.grupo==='B'?`${nome}, missões extras. Aqui é mão na massa: quero ver no computador, não só na tela 😏`:`Oi, ${nome}! Missões extras: desafios para fazer no computador, no celular e no papel. Valem estrela!`));
   tela('v-aula'); passo();
@@ -1976,7 +2186,7 @@ function marcar(c,ok,rot,resp,conta){
   if(conta){ const k=c||'geral'; A.conc[k]=A.conc[k]||[0,0]; A.conc[k][1]++; if(ok){A.conc[k][0]++;A.acertos++;} }
 }
 function registro(fim){
-  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da aula ${A.n}`:A.modo==='extra'?`Missões extras da aula ${A.n}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
+  return {v:A.v||0,data:HOJE(),titulo:A.modo==='reforco'?`Reforço da ${rotulo(A.n)}`:A.modo==='extra'?`Missões extras da ${rotulo(A.n)}`:AULAS[A.n].titulo,inicio:A.ini,fim:fim?new Date().toISOString():null,marcas:A.marcas,concluida:A.fim,acertos:A.acertos,total:A.total,tentativas:A.log.length,respostas:A.log,conceitos:A.conc,abertas:A.abertas,auto:A.auto,passo:A.i,nPassos:A.passos.length};
 }
 function guardaEm(){ const k=A.modo==='extra'?'extras':A.modo==='reforco'?'reforcos':A.revisao?'revisoes':'aulas'; S.dados[k]=S.dados[k]||{}; return S.dados[k]; } // revisão não muda a nota da aula
 function guardarAndamento(){ if(A.revisao) return; guardaEm()[A.n]=registro(false); salvar(true); }
@@ -3057,6 +3267,83 @@ const EXPLORA={
     mostraEx(); res.textContent=exs.length>1?`Exemplo "${exs[0][0]}". Toque em Rodar.`:'Escreva o código e toque em Rodar.';
     const box=el('div','py'); box.id='py'; box.append(exb,ta,ctl,out,entBox,res); C.appendChild(box);
   }},
+ /* Fábrica de Empresas, aula 1: Construtor da Minha Empresa. O cartão fica em S.dados.empresa (só a criança e o professor veem). */
+ marca:{nome:'Construtor da Minha Empresa (sem nota)',fala:'Escreva o nome, o produto, o cliente e os diferenciais. Olhe o medidor subir!',meta:m=>m[0],
+  monta(p,C,marca){
+    const e0=(S.dados&&S.dados.empresa)||{}, f=el('div','emp-form'); f.id='emp-form'; let mexeu=false;
+    const campo=(id,rot,ph,val,max)=>{ const lb=el('label','emp-campo'), i=document.createElement('input'); i.type='text'; i.id=id; i.maxLength=max||60; i.placeholder=ph; i.value=val||'';
+      i.setAttribute('autocomplete','off'); lb.append(el('span','',rot),i); f.appendChild(lb); return i; };
+    const nome=campo('emp-nome','Nome da empresa','Ex.: Miçanga Mágica',e0.nome,40);
+    const prod=campo('emp-prod','Produto ou serviço autoral','Ex.: pulseiras com o nome do cliente',e0.produto,80);
+    const cli=campo('emp-cli','Cliente ideal','Ex.: meninas de 8 a 12 anos que gostam de cor',e0.cliente,80);
+    const difs=[0,1,2].map(k=>campo('emp-dif'+k,`Diferencial ${k+1}`,['Ex.: desenho feito à mão','Ex.: embalagem com laço','Ex.: entrega no mesmo dia'][k],(e0.difs||[])[k],80));
+    const med=el('div','emp-medidor'), bar=el('i',''), txt=el('p','bits-res'); med.id='emp-medidor'; txt.id='emp-forca'; txt.setAttribute('aria-live','polite'); med.appendChild(bar);
+    const dica=el('p','mut'); dica.id='emp-dica';
+    const gera=el('button','btn','🏷️ Gerar o Cartão Oficial da Marca'); gera.id='emp-gerar';
+    const cart=el('div','emp-cartao'); cart.id='emp-cartao';
+    const v=i=>i.value.trim(), BARATO=/barat|menor pre|mais em conta/i;
+    const forca=()=>{ let s=0; const d=difs.map(v).filter(Boolean);
+      if(v(nome).length>=3) s+=15; if(v(prod).length>=8) s+=20; else if(v(prod)) s+=8; if(v(cli).length>=8) s+=20; else if(v(cli)) s+=8;
+      d.forEach(x=>{ s+=BARATO.test(x)?0:(x.length>=12?15:7); });
+      return Math.min(100,s); };
+    const desenhaCartao=e=>{ cart.textContent=''; if(!e||!e.nome) return;
+      cart.append(el('small','','Cartão Oficial da Marca'),el('h3','',e.nome),el('p','',e.produto||''),el('p','mut','Para: '+(e.cliente||'')));
+      const ul=el('ul',''); (e.difs||[]).forEach(x=>ul.appendChild(el('li','','⭐ '+x))); cart.append(ul,el('small','',`Força do diferencial: ${e.forca}% · ${e.em?new Date(e.em).toLocaleDateString('pt-BR'):''}`)); };
+    const conta=()=>{ const s=forca(), d=difs.map(v).filter(Boolean);
+      bar.style.width=s+'%'; med.className='emp-medidor '+(s>=70?'verde':s>=40?'amarelo':'vermelho'); med.setAttribute('aria-label',`Força do diferencial: ${s}%`);
+      txt.textContent=`Força do diferencial: ${s}%`;
+      dica.textContent=d.some(x=>BARATO.test(x))?'Preço baixo não é diferencial: qualquer loja maior consegue baixar mais. O que só você tem?'
+        :!v(nome)||!v(prod)||!v(cli)?'Comece pelo nome, pelo produto e pelo cliente ideal.'
+        :d.length<3?'Escreva 3 diferenciais: o que deixa o seu produto especial?'
+        :d.some(x=>x.length<12)?'Explique melhor cada diferencial: diga como ele é, com pelo menos umas 3 palavras.'
+        :'Marca forte! Gere o cartão.';
+      gera.disabled=s<60;
+      if(mexeu){ if(v(nome)&&v(prod)&&v(cli)) marca(0,'Boa! A empresa já tem nome, produto e cliente.'); if(d.length===3) marca(1,'Três diferenciais! Agora capriche em cada um.'); if(s>=70) marca(2,'Passou de 70%: diferencial forte!'); } };
+    gera.onclick=()=>{ if(forca()<60) return; const e={nome:v(nome),produto:v(prod),cliente:v(cli),difs:difs.map(v).filter(Boolean),forca:forca(),em:new Date().toISOString()};
+      S.dados.empresa=e; desenhaCartao(e); salvar(true); marca(3,'Cartão Oficial da Marca gerado e guardado na sua conta!'); };
+    [nome,prod,cli,...difs].forEach(i=>i.oninput=()=>{ mexeu=true; conta(); });
+    C.append(f,med,txt,dica,gera,cart); conta(); desenhaCartao(e0);
+  }},
+ /* Fábrica de Empresas, aula 2: Laboratório de Preço e Lucro. p.completo liga a taxa e o valor da hora (Grupo B). */
+ preco:{nome:'Laboratório de Preço e Lucro (sem nota)',fala:'Arraste as barras e olhe o termômetro. Vermelho é prejuízo, verde é saudável!',meta:m=>m[0],
+  monta(p,C,marca){
+    const R=n=>'R$ '+n.toFixed(2).replace('.',','), metas=p.metas||[], k=id=>metas.findIndex(m=>m[1]===id); let mexeu=false;
+    const def=[['custo','Custo por unidade (R$)',0.5,30,0.5,2],['fixo','Custo fixo do mês (R$)',0,200,5,20],['preco','Preço de venda (R$)',0.5,60,0.5,3],['qtd','Quantidade vendida',0,200,1,20]];
+    if(p.completo) def.push(['taxa','Taxa da maquininha (%)',0,10,0.5,0],['hora','Valor da sua hora (R$)',0,30,1,0],['horas','Horas trabalhadas no mês',0,40,1,0]);
+    const v={}, bar=el('div','cor-barras');
+    def.forEach(([id,nm,mi,ma,st,ini])=>{ v[id]=ini; const lb=el('label','cor-lin lab-lin'), r=document.createElement('input'), num=el('span','cor-num');
+      r.type='range'; r.min=mi; r.max=ma; r.step=st; r.value=ini; r.id='lab-'+id; r.setAttribute('aria-label',nm);
+      const mostra=()=>{ num.textContent=id==='qtd'||id==='horas'?String(v[id]):id==='taxa'?String(v[id]).replace('.',',')+'%':R(v[id]); };
+      r.oninput=()=>{ mexeu=true; v[id]=+r.value; mostra(); conta(); }; mostra(); lb.append(el('span','',nm),r,num); bar.appendChild(lb); });
+    const termo=el('div','lab-termo'); termo.id='lab-termo';
+    const graf=el('div','lab-graf'), bC=el('div','lab-barra custo'), bL=el('div','lab-barra lucro'); graf.append(bC,bL);
+    const res=el('div','lab-res'); res.id='lab-res'; res.setAttribute('aria-live','polite');
+    const conta=()=>{
+      const fat=v.preco*v.qtd, taxas=fat*(v.taxa||0)/100, varc=v.custo*v.qtd, mao=(v.hora||0)*(v.horas||0);
+      const custos=v.fixo+varc+taxas+mao, lucro=fat-custos, margem=fat>0?lucro/fat:0;
+      const contrib=v.preco*(1-(v.taxa||0)/100)-v.custo, be=contrib>0?Math.ceil((v.fixo+mao)/contrib-1e-9):null;
+      const cor=lucro<0?'vermelho':margem<0.2?'amarelo':'verde';
+      termo.className='lab-termo '+cor; termo.textContent=cor==='vermelho'?'🌡️ Prejuízo':cor==='amarelo'?'🌡️ Atenção: margem abaixo de 20%':'🌡️ Saudável';
+      const top=Math.max(fat,custos,1);
+      bC.style.width=(custos/top*100)+'%'; bC.textContent='Custos '+R(custos);
+      bL.style.width=(Math.max(lucro,0)/top*100)+'%'; bL.textContent=(lucro<0?'Prejuízo ':'Lucro ')+R(Math.abs(lucro));
+      res.textContent='';
+      const lin=(a,b)=>{ const d=el('div','kv'); d.append(el('span','',a),el('span','',b)); res.appendChild(d); };
+      lin('Faturamento',`${v.qtd} × ${R(v.preco)} = ${R(fat)}`);
+      lin('Custo das unidades',`${v.qtd} × ${R(v.custo)} = ${R(varc)}`);
+      lin('Custo fixo',R(v.fixo));
+      if(p.completo){ lin('Taxas',R(taxas)); lin('Sua hora',`${v.horas} h × ${R(v.hora)} = ${R(mao)}`); }
+      lin(lucro<0?'Prejuízo':'Lucro',R(Math.abs(lucro)));
+      lin('Margem',fat>0?Math.round(margem*100)+'%':'—');
+      lin('Ponto de equilíbrio',be===null?'não existe: cada venda dá prejuízo':`${be} unidade(s)`);
+      if(!mexeu) return;
+      if(lucro<0&&k('prejuizo')>=0) marca(k('prejuizo'),'Prejuízo! Viu como preço baixo demais faz a empresa perder dinheiro?');
+      if(lucro>0&&margem>=0.2&&k('verde')>=0) marca(k('verde'),'Verde! Margem saudável.');
+      if(be!==null&&be>0&&v.qtd===be&&k('equilibrio')>=0) marca(k('equilibrio'),`Isso! Com ${be} vendas os custos estão pagos. Daí para cima é lucro.`);
+      if(p.completo&&v.taxa>0&&v.hora>0&&v.horas>0&&lucro>0&&margem>=0.2&&k('verdeb')>=0) marca(k('verdeb'),'Verde mesmo pagando a taxa e a sua hora. Preço de dono!');
+    };
+    C.append(bar,termo,graf,res); conta();
+  }},
  /* Mapa mental: o assunto no meio e as ideias em galhos. A criança completa os espaços ❓ com as palavras do banco. Sem nota. */
  mapa:{nome:'Mapa mental (sem nota)',fala:'Toque numa palavra do banco e depois no espaço ❓ do galho certo. Monte o mapa!',
   meta:m=>m==='metade'?'Complete metade do mapa':'Complete o mapa todo',desafio:m=>m==='metade'?'completar metade do mapa':'completar o mapa todo',
@@ -3207,9 +3494,9 @@ function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
   const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
-  const abre=!AULAS[px]?'A próxima aula está sendo preparada.':dx?`A aula ${px} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A aula ${px} já está liberada no mapa.`;
+  const abre=!AULAS[px]?(ehEmp(px)?'A próxima aula da empresa está sendo preparada.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
-  if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da aula ${A.n} é sua. O professor vai ler o que você escreveu.`; }
+  if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da ${rotulo(A.n)} é sua. O professor vai ler o que você escreveu.`; }
   else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
   else if(A.revisao){ tit='🎉 Revisão concluída!'; msg=`${base}. A nota que já estava na sua ficha continua valendo.`; }
   else if(nota>=NOTA_MIN||REGRA==='livre'){ msg=`${base} (${pct}%). ${abre}`; }
@@ -3219,8 +3506,8 @@ function telaFim(){
   C.appendChild(el('p','aula-p',msg));
   if(A.modo==='aula'&&!A.revisao&&EXTRAS[A.n]&&(nota>=NOTA_MIN||REGRA==='livre')){ // terminou antes do tempo da aula: sugere as missões extras
     const usou=Math.max(0,Math.round((Date.now()-new Date(A.ini).getTime())/60000)), mn=AULAS[A.n].min[S.aluno.grupo==='B'?'B':'A'];
-    if(usou<mn){ const nx=A.n, bx=el('button','btn fica',`⭐ Fazer as missões extras da aula ${nx}`); bx.id='ir-extras'; bx.style.margin='0 0 14px'; bx.onclick=()=>abrirExtra(nx);
-      C.append(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou} ${usou===1?'minuto':'minutos'}. Use o tempo que sobra nas missões extras da aula ${nx}. Elas também ficam no mapa.`),bx); }
+    if(usou<mn){ const nx=A.n, bx=el('button','btn fica',`⭐ Fazer as missões extras da ${rotulo(nx)}`); bx.id='ir-extras'; bx.style.margin='0 0 14px'; bx.onclick=()=>abrirExtra(nx);
+      C.append(el('p','aula-p',`⭐ Esta aula foi pensada para cerca de ${mn} minutos e você terminou em ${usou} ${usou===1?'minuto':'minutos'}. Use o tempo que sobra nas missões extras da ${rotulo(nx)}. Elas também ficam no mapa.`),bx); }
   }
   C.appendChild(el('p','aula-p',A.modo==='extra'?'Agora mostre ao professor o que você fez em cada missão.':'Agora explique para o professor, com as suas palavras, o que você aprendeu hoje.'));
   $('finalizar').hidden=true;
@@ -3231,7 +3518,7 @@ async function finalizar(){
   if(!A.fim&&A.snap){ A.log.length=A.snap.log; A.marcas.length=A.snap.marcas; A.abertas.length=A.snap.abertas; A.acertos=A.snap.acertos; A.conc=JSON.parse(A.snap.conc); A.auto=A.snap.auto; } // o passo pela metade é refeito na volta, sem contar duas vezes
   if(A.fim||!A.revisao) guardaEm()[A.n]=registro(true);
   const nome=S.aluno.nome;
-  falar('fala-a',A.modo==='extra'?(A.fim?`Missões extras concluídas, ${nome}! ⭐ Guardei tudo.`:A.revisao?`Tudo bem, ${nome}. A sua estrela continua guardada.`:`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`):!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`Aula ${A.n} concluída, ${nome}! Resultado guardado.`);
+  falar('fala-a',A.modo==='extra'?(A.fim?`Missões extras concluídas, ${nome}! ⭐ Guardei tudo.`:A.revisao?`Tudo bem, ${nome}. A sua estrela continua guardada.`:`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`):!A.fim&&A.revisao?`Revisão encerrada, ${nome}. Ela não muda a sua nota. Quando quiser, é só começar de novo.`:!A.fim?`Guardei até onde você chegou, ${nome}. Na próxima vez continuamos daqui.`:A.modo==='reforco'?`Missão concluída, ${nome}! Resultado guardado.`:A.revisao?`Revisão concluída, ${nome}!`:`${Rotulo(A.n)} concluída, ${nome}! Resultado guardado.`);
   await salvar(true);
 }
 
@@ -3353,7 +3640,7 @@ function pintarMaterias(){
   const intro=el('div','card'); intro.append(el('h2','','Antes das aulas: montar o robô'),el('p','','O aluno dá um nome, escolhe um modelo e um poder de cada tipo (perceber, pensar e agir). Depois inventa um poder novo pelo chat. Só então a aula 1 abre.'),el('p','',REGRA_TXT[REGRA]),
     el('p','',LIBERA==='agenda'?'Calendário ligado: cada aula nova só abre no dia e na hora da aula do grupo, mesmo que o aluno tenha vencido a anterior antes. Quem termina antes faz as missões extras ⭐, que não mudam a nota.':'Sem trava de calendário: a aula seguinte abre assim que o aluno vence a anterior. Quem termina antes do tempo planejado é chamado para as missões extras ⭐, que não mudam a nota. No painel de alunos, cada aula mostra a duração ao lado do tempo planejado.')); L.appendChild(intro);
   Object.keys(AULAS).forEach(n=>{const a=AULAS[n]; const c=el('div','card');
-    c.append(el('h2','',`Aula ${n} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
+    c.append(el('h2','',`${Rotulo(n)} · ${a.titulo}`),el('p','',`${a.ap} · mínimo ${a.min.A} min no Grupo A e ${a.min.B} min no Grupo B`));
     const dB=abreEm(+n,'B'), dA=abreEm(+n,'A'); if(dB||dA) c.appendChild(el('p','',`Abre no site: Grupo B ${dB?quando(dB):'sem data'} · Grupo A ${dA?quando(dA):'sem data'}`));
     ['A','B'].forEach(g=>{const ps=passosDe(+n,g); c.appendChild(lista(`Grupo ${g}: ${ps.length} passos, ${contaTotal(ps)} exercícios`,ps));});
     if(EXTRAS[n]) ['A','B'].forEach(g=>{const ps=passosExtra(+n,g); c.appendChild(lista(`⭐ Missões extras do Grupo ${g}: ${ps.length} passos`,ps));});
@@ -3383,7 +3670,7 @@ function cartaoAluno(r){
   const blocos=ns.map(n=>{const a=aulas[n]; const conc=a.conceitos||{}; const marcas=Array.isArray(a.marcas)?a.marcas:[]; const rf=(k.reforcos||{})[n], rv=(k.revisoes||{})[n], ex=(k.extras||{})[n];
     const dm=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000):null, g=grupoDe(r), pl=g&&AULAS[n]&&AULAS[n].min?AULAS[n].min[g]:null;
     const dur=dm===null?'—':`${dm} min`+(pl?` · planejada: ${pl} min${dm<pl?' (terminou antes)':''}`:'');
-    return `<div class="aluno-aula"><h3>Aula ${pesc(n)}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
+    return `<div class="aluno-aula"><h3>${pesc(Rotulo(n))}${a.titulo?' · '+pesc(a.titulo):''}<span class="bola ${a.concluida?'feito':'falta'}">${a.concluida?'concluída':'em andamento'+(a.nPassos?' ('+pesc(a.passo||0)+' de '+pesc(a.nPassos)+')':'')}</span></h3>
     <div class="kv"><span>Início</span><span>${pdata(a.inicio)}</span></div>
     <div class="kv"><span>Fim</span><span>${pdata(a.fim)}</span></div>
     <div class="kv"><span>Duração</span><span>${dur}</span></div>
@@ -3400,6 +3687,7 @@ function cartaoAluno(r){
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
   return `<div class="card"><h2>${pesc(r.primeiro_nome)}<span class="bola ${feitas?'feito':'falta'}">${feitas} aula(s) concluída(s)</span></h2>
     <div class="kv"><span>Robô</span><span>${pesc((k.robo&&k.robo.nome)||'sem robô')}</span></div>
+    ${k.empresa&&k.empresa.nome?`<div class="kv"><span>Empresa (Fábrica)</span><span>${pesc(k.empresa.nome)} · força ${pesc(k.empresa.forca)}%</span></div><p class="resp-ab"><b>${pesc(k.empresa.produto)}</b><br>Cliente ideal: ${pesc(k.empresa.cliente)}<br>Diferenciais: ${pesc((k.empresa.difs||[]).join('; '))}</p>`:''}
     <div class="kv"><span>Estrelas das missões extras</span><span>${Object.values(k.extras||{}).filter(x=>x&&x.concluida).length}</span></div>
     <div class="kv"><span>Sessões</span><span>${ses.length||(k.acessos||[]).length}</span></div>
     <div class="kv"><span>Tempo de uso</span><span>${pmin(tempo)}</span></div>
