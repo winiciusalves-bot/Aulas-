@@ -510,6 +510,11 @@ const $=id=>document.getElementById(id);
    O perfil (primeiro nome, grupo e turma) fica em skin.perfil. Quem está em ALUNOS (família) nunca vê esta tela. */
 const TURMAS={'ferias-a':{turma:'Férias jan/2027',grupo:'A'},'ferias-b':{turma:'Férias jan/2027',grupo:'B'}};
 const perfilOk=p=>!!(p&&typeof p.nome==='string'&&p.nome.trim()&&(p.grupo==='A'||p.grupo==='B'));
+/* Cursos de cada turma de fora. Sem "cursos" na linha da turma, ela vê só a programação (as 12 missões da página de venda);
+   para abrir também a Fábrica de Empresas, acrescente cursos:['prog','empresa'] na linha da turma em TURMAS.
+   A família (ALUNOS) e o modo livre do professor veem tudo, como sempre. */
+const cursosTurma=()=>{ if(S.livre||!S.key||ALUNOS[S.key]) return null; const pf=S.dados&&S.dados.perfil, t=pf&&TURMAS[pf.codigo]; return (t&&t.cursos)||['prog']; };
+const veCurso=c=>{ const l=cursosTurma(); return !l||l.includes(c||'prog'); };
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const S={key:null,aluno:null,uid:null,rowId:null,online:false,dados:{robo:null,aulas:{}}};
 
@@ -566,6 +571,7 @@ const ehProj=n=>+n>PROJ;
 const ehEmp=n=>+n>EMP&&!ehProj(n);
 const numAula=n=>ehProj(n)?+n-PROJ:ehEmp(n)?+n-EMP:+n;
 const primeira=n=>+n===1||+n===EMP+1||+n===PROJ+1;
+const cursoDe=n=>ehProj(n)?'projeto':ehEmp(n)?'empresa':'prog';
 const rotulo=n=>ehProj(n)?`etapa ${numAula(n)} do projeto`:ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
 /* Projeto especial: só para quem o professor liberou em skin.projetos (ex.: ['empresa-py']). */
 const temProj=id=>{ const p=S.dados&&S.dados.projetos; return Array.isArray(p)&&p.includes(id); };
@@ -689,7 +695,7 @@ function pintarMapa(){
   const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)&&!ehProj(n)), emp=nums.filter(ehEmp);
   const prox=prog.find(n=>liberada(n)&&!seguiu(n));
   const espera=prog.find(n=>esperaData(n));
-  const proxE=emp.find(n=>liberada(n)&&!seguiu(n)); // o curso de empresa anda em paralelo com a programação
+  const proxE=veCurso('empresa')?emp.find(n=>liberada(n)&&!seguiu(n)):undefined; // o curso de empresa anda em paralelo com a programação
   const msgE=!ok||!proxE?'':precisaReforco(proxE)?` No curso de empresa, a aula ${numAula(proxE)} pede a missão de reforço.`
     :precisaRefazer(proxE)?` No curso de empresa, a aula ${numAula(proxE)} vai ser refeita com outros exemplos.`
     :` No curso de empresa, a próxima é a aula ${numAula(proxE)}: ${AULAS[proxE].titulo}.`;
@@ -700,11 +706,13 @@ function pintarMapa(){
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
     :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].onde||AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
+    :cursosTurma()&&prog.length&&prog.every(n=>feitaAula(n))?`Você concluiu as ${prog.length} missões do curso. Parabéns! Peça a um responsável para abrir o botão "Relatório para os pais", aqui em cima.`
     :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`)+msgE;
   const M=$('mapa'); M.textContent='';
-  const varios=new Set(PLANETAS.filter(p=>!p.proj||temProj(p.proj)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
+  const varios=new Set(PLANETAS.filter(p=>(!p.proj||temProj(p.proj))&&veCurso(p.curso)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
   PLANETAS.forEach(p=>{
     if(p.proj&&!temProj(p.proj)) return;
+    if(!veCurso(p.curso)) return; // turma de fora: só os cursos da turma
     const cu=p.curso||'prog'; if(varios&&cu!==cursoAnt){ M.appendChild(el('h3','mapa-curso',CURSOS[cu]||cu)); cursoAnt=cu; }
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
@@ -2776,7 +2784,7 @@ function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBER
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
   return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
-function liberada(n){return completo()&&!!AULAS[n]&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
+function liberada(n){return completo()&&!!AULAS[n]&&veCurso(cursoDe(n))&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
 function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(primeira(n)||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
@@ -4736,7 +4744,7 @@ function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
   const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
-  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?(numAula(px)>10?'Você concluiu as 10 aulas da Fábrica de Empresas. Parabéns! Agora é mostrar a empresa ao Investidor.':'A próxima aula da empresa está sendo preparada.'):'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
+  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?(numAula(px)>10?'Você concluiu as 10 aulas da Fábrica de Empresas. Parabéns! Agora é mostrar a empresa ao Investidor.':'A próxima aula da empresa está sendo preparada.'):cursosTurma()?'Você concluiu todas as missões do curso. Parabéns! Peça a um responsável para abrir o "Relatório para os pais" no hangar.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
   if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da ${rotulo(A.n)} é sua. O professor vai ler o que você escreveu.`; }
   else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
