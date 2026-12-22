@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espaçonave: curso de férias de computação para crianças</title>
+<meta name="description" content="Curso online de computação, lógica e programação para crianças de 8 a 16 anos. 12 missões, no ritmo da criança, com relatório para os pais.">
+<style>
+:root{--fundo:#050a1e;--cartao:#0e1838;--linha:#22346a;--txt:#eef2ff;--mut:#aab6dd;--cta:#22c55e;--dest:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--txt);line-height:1.55;font-size:17px}
+main{max-width:920px;margin:0 auto;padding:0 18px 60px}
+header{text-align:center;padding:54px 18px 34px;background:radial-gradient(circle at 50% 0,#1b2f6e,#050a1e 70%)}
+h1{font-size:clamp(1.7rem,5vw,2.6rem);margin:0 0 12px}
+h2{font-size:1.4rem;margin:40px 0 12px}
+header p{max-width:60ch;margin:0 auto 20px;color:var(--mut)}
+.cta{display:inline-block;background:var(--cta);color:#04210f;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:12px;font-size:1.05rem}
+.cta:focus-visible,a:focus-visible{outline:3px solid var(--dest);outline-offset:3px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px}
+.cartao h3{margin:0 0 6px;font-size:1.05rem;color:var(--dest)}
+.cartao p{margin:0;color:var(--mut)}
+ol,ul{padding-left:22px}
+li{margin:6px 0}
+.preco{background:var(--cartao);border:2px solid var(--dest);border-radius:16px;padding:24px;text-align:center;margin-top:16px}
+.preco b{font-size:2.2rem;color:var(--dest);display:block}
+.nota{font-size:.9rem;color:var(--mut)}
+a{color:#9cc2ff}
+footer{text-align:center;color:var(--mut);font-size:.9rem;padding:24px 18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Férias com missão: seu filho entende o computador por dentro e escreve os primeiros programas</h1>
+  <p>Curso online para crianças e adolescentes de 8 a 16 anos. São 12 missões numa espaçonave: a criança monta o próprio robô, viaja por planetas e aprende de verdade, no ritmo dela.</p>
+  <a class="cta" href="#" data-msg="Olá! Quero uma vaga no curso de férias da Espaçonave.">Quero uma vaga</a>
+</header>
+<main>
+  <h2>O que a criança aprende</h2>
+  <div class="grade">
+    <div class="cartao"><h3>Planeta Máquina</h3><p>O que é um computador, as peças de fora e de dentro, programas, sistema e arquivos.</p></div>
+    <div class="cartao"><h3>Planeta Dados</h3><p>Como texto, cor e som viram número.</p></div>
+    <div class="cartao"><h3>Planeta Internet</h3><p>Como a rede funciona, senhas fortes, golpes e vida digital com segurança.</p></div>
+    <div class="cartao"><h3>Planeta Lógica</h3><p>Algoritmo, sequência, decisão e repetição, guiando um robô por labirintos.</p></div>
+    <div class="cartao"><h3>Planeta Código</h3><p>Os primeiros programas: blocos para os menores, Python para os maiores.</p></div>
+    <div class="cartao"><h3>Robótica e projeto final</h3><p>Sensores, cérebro e motores, e um projeto para mostrar em casa.</p></div>
+  </div>
+
+  <h2>Como funciona</h2>
+  <ol>
+    <li>Você reserva a vaga pelo WhatsApp e paga por Pix.</li>
+    <li>Recebe o usuário, a senha e o código da turma. A criança não precisa de e-mail.</li>
+    <li>Ela entra pelo computador ou pelo celular, quando quiser, e faz uma missão por vez. Cada missão leva de 40 a 90 minutos.</li>
+    <li>Você acompanha tudo no botão "Relatório para os pais": aulas concluídas, acertos e o que vale rever.</li>
+  </ol>
+
+  <h2>Por que é diferente</h2>
+  <ul>
+    <li><b>Dois níveis:</b> um para 8 a 12 anos e outro, mais puxado, para 13 a 16.</li>
+    <li><b>Não deixa passar sem aprender:</b> com menos de 80% de acertos, a criança recebe uma missão de reforço só com o que errou.</li>
+    <li><b>Sem decoreba:</b> as alternativas mudam de lugar a cada tentativa e há mapas mentais e exercícios de raciocínio.</li>
+    <li><b>Sem anúncios e sem bate-papo com desconhecidos.</b></li>
+  </ul>
+
+  <div class="preco">
+    <b id="preco">R$ 97</b>
+    por criança, acesso por 60 dias às 12 missões
+    <p class="nota">Irmãos: a segunda vaga sai por R$ 67. Pagamento por Pix. Se a criança não se adaptar nos primeiros 7 dias, devolvo o valor.</p>
+    <a class="cta" href="#" data-msg="Olá! Quero uma vaga no curso de férias da Espaçonave.">Reservar pelo WhatsApp</a>
+  </div>
+
+  <h2>Privacidade da criança</h2>
+  <p>O site guarda só o primeiro nome, o robô que ela montou e o progresso nas aulas. Não pede e-mail, foto, endereço nem telefone da criança. O acesso só é criado depois que o responsável lê e aceita o <a href="termo.html">termo de autorização</a>.</p>
+</main>
+<footer>Espaçonave · curso de computação para crianças · atendimento por WhatsApp</footer>
+<script>
+// Número de atendimento com DDI e DDD, só dígitos (ex.: 55219XXXXXXXX). Vazio = botões desligados.
+const WHATS="";
+document.querySelectorAll("a.cta").forEach(a=>{
+  if(WHATS) a.href="https://wa.me/"+WHATS+"?text="+encodeURIComponent(a.dataset.msg);
+  else a.addEventListener("click",e=>{e.preventDefault();a.textContent="Atendimento ainda não configurado";});
+});
+</script>
+</body>
+</html>

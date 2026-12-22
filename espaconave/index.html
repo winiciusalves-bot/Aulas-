@@ -410,7 +410,7 @@ a.btn.link{text-decoration:none;margin:0 0 14px}
 
 <!-- HANGAR -->
 <section id="v-hangar" hidden>
-  <div class="topo"><h2 id="ola"></h2><button id="sair" class="btn sec">Sair</button></div>
+  <div class="topo"><h2 id="ola"></h2><span><button id="relatorio" class="btn sec" type="button">Relatório para os pais</button> <button id="sair" class="btn sec">Sair</button></span></div>
   <div class="card fala"><span id="prof-h"></span><div class="balao" id="fala-h" aria-live="polite"></div></div>
   <div class="grade">
     <div class="card previa">
@@ -506,6 +506,15 @@ const SB_KEY='sb_publishable_Ee1penIBv8waTVZHe4dSXg_dA98_hMz';
 const DOMINIO='@aulas.local';              // endereço interno, nunca recebe e-mail
 const ALUNOS={kaique:{nome:'Kaique',grupo:'B'},bernardo:{nome:'Bernardo',grupo:'B'},joaolucas:{nome:'João Lucas',grupo:'A'},myrella:{nome:'Myrella',grupo:'A'}};
 const $=id=>document.getElementById(id);
+/* Turmas de fora (curso de férias). O código vai para o responsável junto com o usuário e a senha; ele só escolhe o grupo e o nome da turma.
+   O perfil (primeiro nome, grupo e turma) fica em skin.perfil. Quem está em ALUNOS (família) nunca vê esta tela. */
+const TURMAS={'ferias-a':{turma:'Férias jan/2027',grupo:'A'},'ferias-b':{turma:'Férias jan/2027',grupo:'B'}};
+const perfilOk=p=>!!(p&&typeof p.nome==='string'&&p.nome.trim()&&(p.grupo==='A'||p.grupo==='B'));
+/* Cursos de cada turma de fora. Sem "cursos" na linha da turma, ela vê só a programação (as 12 missões da página de venda);
+   para abrir também a Fábrica de Empresas, acrescente cursos:['prog','empresa'] na linha da turma em TURMAS.
+   A família (ALUNOS) e o modo livre do professor veem tudo, como sempre. */
+const cursosTurma=()=>{ if(S.livre||!S.key||ALUNOS[S.key]) return null; const pf=S.dados&&S.dados.perfil, t=pf&&TURMAS[pf.codigo]; return (t&&t.cursos)||['prog']; };
+const veCurso=c=>{ const l=cursosTurma(); return !l||l.includes(c||'prog'); };
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const S={key:null,aluno:null,uid:null,rowId:null,online:false,dados:{robo:null,aulas:{}}};
 
@@ -562,6 +571,7 @@ const ehProj=n=>+n>PROJ;
 const ehEmp=n=>+n>EMP&&!ehProj(n);
 const numAula=n=>ehProj(n)?+n-PROJ:ehEmp(n)?+n-EMP:+n;
 const primeira=n=>+n===1||+n===EMP+1||+n===PROJ+1;
+const cursoDe=n=>ehProj(n)?'projeto':ehEmp(n)?'empresa':'prog';
 const rotulo=n=>ehProj(n)?`etapa ${numAula(n)} do projeto`:ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
 /* Projeto especial: só para quem o professor liberou em skin.projetos (ex.: ['empresa-py']). */
 const temProj=id=>{ const p=S.dados&&S.dados.projetos; return Array.isArray(p)&&p.includes(id); };
@@ -685,7 +695,7 @@ function pintarMapa(){
   const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)&&!ehProj(n)), emp=nums.filter(ehEmp);
   const prox=prog.find(n=>liberada(n)&&!seguiu(n));
   const espera=prog.find(n=>esperaData(n));
-  const proxE=emp.find(n=>liberada(n)&&!seguiu(n)); // o curso de empresa anda em paralelo com a programação
+  const proxE=veCurso('empresa')?emp.find(n=>liberada(n)&&!seguiu(n)):undefined; // o curso de empresa anda em paralelo com a programação
   const msgE=!ok||!proxE?'':precisaReforco(proxE)?` No curso de empresa, a aula ${numAula(proxE)} pede a missão de reforço.`
     :precisaRefazer(proxE)?` No curso de empresa, a aula ${numAula(proxE)} vai ser refeita com outros exemplos.`
     :` No curso de empresa, a próxima é a aula ${numAula(proxE)}: ${AULAS[proxE].titulo}.`;
@@ -696,11 +706,13 @@ function pintarMapa(){
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
     :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].onde||AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
+    :cursosTurma()&&prog.length&&prog.every(n=>feitaAula(n))?`Você concluiu as ${prog.length} missões do curso. Parabéns! Peça a um responsável para abrir o botão "Relatório para os pais", aqui em cima.`
     :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`)+msgE;
   const M=$('mapa'); M.textContent='';
-  const varios=new Set(PLANETAS.filter(p=>!p.proj||temProj(p.proj)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
+  const varios=new Set(PLANETAS.filter(p=>(!p.proj||temProj(p.proj))&&veCurso(p.curso)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
   PLANETAS.forEach(p=>{
     if(p.proj&&!temProj(p.proj)) return;
+    if(!veCurso(p.curso)) return; // turma de fora: só os cursos da turma
     const cu=p.curso||'prog'; if(varios&&cu!==cursoAnt){ M.appendChild(el('h3','mapa-curso',CURSOS[cu]||cu)); cursoAnt=cu; }
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
@@ -2772,7 +2784,7 @@ function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBER
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
   return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
-function liberada(n){return completo()&&!!AULAS[n]&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
+function liberada(n){return completo()&&!!AULAS[n]&&veCurso(cursoDe(n))&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
 function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(primeira(n)||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
@@ -4732,7 +4744,7 @@ function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
   const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
-  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?(numAula(px)>10?'Você concluiu as 10 aulas da Fábrica de Empresas. Parabéns! Agora é mostrar a empresa ao Investidor.':'A próxima aula da empresa está sendo preparada.'):'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
+  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?(numAula(px)>10?'Você concluiu as 10 aulas da Fábrica de Empresas. Parabéns! Agora é mostrar a empresa ao Investidor.':'A próxima aula da empresa está sendo preparada.'):cursosTurma()?'Você concluiu todas as missões do curso. Parabéns! Peça a um responsável para abrir o "Relatório para os pais" no hangar.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
   if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da ${rotulo(A.n)} é sua. O professor vai ler o que você escreveu.`; }
   else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
@@ -4815,6 +4827,7 @@ async function entrar(user){
   S.livre=false; S.uid=user.id; S.key=(user.email||'').split('@')[0];
   S.aluno=ALUNOS[S.key]||{nome:S.key,grupo:'A'};
   await carregar();
+  if(!ALUNOS[S.key]){ if(!perfilOk(S.dados.perfil)) await pedirPerfil(); const pf=S.dados.perfil; if(perfilOk(pf)) S.aluno={nome:pf.nome.trim(),grupo:pf.grupo,turma:pf.turma||''}; }
   abrirSessao();
   $('ola').textContent='Hangar de '+S.aluno.nome;
   $('prof-h').innerHTML=prof().svg; $('prof-a').innerHTML=prof().svg;
@@ -4823,6 +4836,29 @@ async function entrar(user){
   if(!completo()) falar('fala-h',S.aluno.grupo==='B'?`${S.aluno.nome}, bem-vindo ao hangar. Monte um robô que preste e depois a gente conversa.`:`Oi, ${S.aluno.nome}! Este é o seu hangar. Vamos montar o seu robô?`);
 }
 function fecharPainel(){}
+/* Primeiro acesso de quem é de turma de fora: primeiro nome e código da turma. Sem código válido não entra. */
+function pedirPerfil(){
+  return new Promise(fim=>{
+    const d=document.createElement('div'); d.id='perfil-novo'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','pn-t');
+    d.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(5,10,30,.92);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML=`<form class="card" style="max-width:420px;width:100%" id="pn-form"><h2 id="pn-t">Primeiro acesso</h2>
+      <p>Antes de decolar, diga como você se chama e o código da turma que o seu responsável recebeu.</p>
+      <p><label for="pn-nome">Seu primeiro nome</label><br><input id="pn-nome" type="text" maxlength="30" required autocomplete="off" style="width:100%;padding:10px;font-size:16px"></p>
+      <p><label for="pn-cod">Código da turma</label><br><input id="pn-cod" type="text" maxlength="20" required autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;padding:10px;font-size:16px"></p>
+      <p id="pn-msg" role="status" style="color:var(--bad);min-height:1.2em"></p>
+      <button class="btn ok" type="submit">Entrar na turma</button></form>`;
+    document.body.appendChild(d); d.querySelector('#pn-nome').focus();
+    d.querySelector('#pn-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const bruto=d.querySelector('#pn-nome').value.trim().split(/\s+/)[0].slice(0,30), nome=bruto.charAt(0).toUpperCase()+bruto.slice(1), cod=d.querySelector('#pn-cod').value.trim().toLowerCase().replace(/\s+/g,''), t=TURMAS[cod];
+      if(!nome){ d.querySelector('#pn-msg').textContent='Escreva o seu primeiro nome.'; return; }
+      if(!t){ d.querySelector('#pn-msg').textContent='Código não encontrado. Confira com o seu responsável.'; return; }
+      S.dados.perfil={nome,grupo:t.grupo,turma:t.turma,codigo:cod,em:new Date().toISOString()};
+      if(S.online&&S.rowId){ try{ await sb.from('acessos_crianca').update({primeiro_nome:nome}).eq('id',S.rowId); }catch(err){} }
+      await salvar(true); d.remove(); fim();
+    });
+  });
+}
 
 /* ---------- Professor: menu, matérias e painel de alunos ---------- */
 async function ehProfessor(user){
@@ -4895,7 +4931,8 @@ function situacao(k,n){
   if(REGRA==='reforco'&&nota>=NOTA_REFORCO) return rf&&rf.concluida?'abaixo de 80% · fez o reforço e segue':'abaixo de 80% · falta a missão de reforço';
   return `abaixo de ${REGRA==='reforco'?50:80}% · refaz a aula`;
 }
-function grupoDe(r){ // o painel não tem o e-mail: acha o grupo pelo primeiro nome cadastrado em ALUNOS
+function grupoDe(r){ // o painel não tem o e-mail: usa o perfil da turma de fora ou acha o grupo pelo primeiro nome cadastrado em ALUNOS
+  const pf=(r.skin||{}).perfil; if(perfilOk(pf)) return pf.grupo;
   const pn=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
   const a=Object.values(ALUNOS).find(x=>pn(x.nome)===pn(r.primeiro_nome)); return a?a.grupo:null;
 }
@@ -4924,6 +4961,7 @@ function cartaoAluno(r){
     ${(a.abertas||[]).map(x=>`<p class="resp-ab"><b>${pesc(x.q)}</b><br>${pesc(x.r)}</p>`).join('')}
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
   return `<div class="card"><h2>${pesc(r.primeiro_nome)}<span class="bola ${feitas?'feito':'falta'}">${feitas} aula(s) concluída(s)</span></h2>
+    <div class="kv"><span>Turma</span><span>${pesc(turmaDe(r))}${grupoDe(r)?' · grupo '+grupoDe(r):''}</span></div>
     <div class="kv"><span>Robô</span><span>${pesc((k.robo&&k.robo.nome)||'sem robô')}</span></div>
     ${k.empresa&&k.empresa.nome?`<div class="kv"><span>Empresa (Fábrica)</span><span>${pesc(k.empresa.nome)} · força ${pesc(k.empresa.forca)}%</span></div><p class="resp-ab"><b>${pesc(k.empresa.produto)}</b><br>Cliente ideal: ${pesc(k.empresa.cliente)}<br>Diferenciais: ${pesc((k.empresa.difs||[]).join('; '))}</p>`:''}
     <div class="kv"><span>Estrelas das missões extras</span><span>${Object.values(k.extras||{}).filter(x=>x&&x.concluida).length}</span></div>
@@ -4931,12 +4969,23 @@ function cartaoAluno(r){
     <div class="kv"><span>Tempo de uso</span><span>${pmin(tempo)}</span></div>
     <div class="kv"><span>Último acesso</span><span>${pdata(ultima)}</span></div>${blocos||'<p class="resp-ab">Nenhuma aula iniciada.</p>'}</div>`;
 }
+const turmaDe=r=>{const pf=(r.skin||{}).perfil; return (pf&&pf.turma)||'Família';};
+let LISTA_ALUNOS=[];
+function pintarAlunos(){
+  let sel=$('p-turma');
+  if(!sel){ sel=document.createElement('select'); sel.id='p-turma'; sel.setAttribute('aria-label','Filtrar por turma'); sel.style.cssText='padding:8px;font-size:15px;margin-top:10px'; sel.onchange=pintarAlunos; $('p-lista').before(sel); }
+  const turmas=[...new Set(LISTA_ALUNOS.map(turmaDe))].sort(), atual=turmas.includes(sel.value)?sel.value:'';
+  sel.innerHTML='<option value="">Todas as turmas ('+LISTA_ALUNOS.length+')</option>'+turmas.map(t=>`<option value="${pesc(t)}">${pesc(t)} (${LISTA_ALUNOS.filter(r=>turmaDe(r)===t).length})</option>`).join('');
+  sel.value=atual; sel.hidden=turmas.length<2;
+  const lista=atual?LISTA_ALUNOS.filter(r=>turmaDe(r)===atual):LISTA_ALUNOS;
+  $('p-lista').innerHTML=lista.length?lista.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
+}
 async function carregarAlunos(){
   $('p-msg').textContent='Carregando…';
   const q=await sb.from('acessos_crianca').select('id,responsavel_id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
-  if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; return; }
-  const lista=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
-  $('p-lista').innerHTML=lista.length?lista.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
+  if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; LISTA_ALUNOS=[]; return; }
+  LISTA_ALUNOS=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
+  pintarAlunos();
   $('p-msg').textContent='Atualizado em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
 }
 /* ---------- Viagem depois do login: a nave sai da Lua, cruza o espaço e chega a Marte ----------
@@ -5031,6 +5080,32 @@ $('form-acesso').addEventListener('submit',async e=>{
 });
 $('sair').onclick=async()=>{ await salvar(true); if(S.livre){ S.livre=false; S.key=S.aluno=null; abrirMenuProf(); return; } try{await sb.auth.signOut();}catch(e){} S.key=S.aluno=S.uid=null; tela('v-entrada'); };
 $('salvar').onclick=()=>salvar(false);
+/* Relatório para os pais: resumo em linguagem simples, feito só com os dados da própria criança que já estão na tela dela. Dá para imprimir. */
+function relatorioPais(){
+  const k=S.dados||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
+  const ns=Object.keys(aulas).sort((a,b)=>a-b), feitas=ns.filter(n=>aulas[n].concluida);
+  const tempo=ses.reduce((s,x)=>s+(x.ativo||0),0)/1000, ultima=ses.length?ses[ses.length-1].ini:null;
+  const AUTO={entendi:'disse que entendeu tudo',parcial:'disse que entendeu uma parte',perdido:'disse que ficou perdido(a)'};
+  const linhas=ns.map(n=>{const a=aulas[n], nota=a.total?Math.round(a.acertos/a.total*100):null, conc=a.conceitos||{};
+    const fracos=Object.keys(conc).filter(c=>(conc[c]||[])[1]&&(conc[c][0]/conc[c][1])<0.6);
+    const dm=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000):null;
+    return `<tr><td><b>${pesc(Rotulo(n))}</b>${a.titulo?'<br>'+pesc(a.titulo):''}</td><td>${a.concluida?'Concluída':'Em andamento'}${dm!==null?'<br>'+dm+' min':''}</td><td>${nota===null?'—':nota+'%'}</td><td>${fracos.length?'Vale rever: '+pesc(fracos.join(', ')):(a.concluida?'Sem ponto fraco marcado':'—')}${a.auto?'<br>'+(AUTO[a.auto]||pesc(a.auto)):''}</td></tr>`;}).join('');
+  const media=feitas.filter(n=>aulas[n].total).length?Math.round(feitas.filter(n=>aulas[n].total).reduce((s,n)=>s+aulas[n].acertos/aulas[n].total,0)/feitas.filter(n=>aulas[n].total).length*100):null;
+  const d=document.createElement('div'); d.id='rel-pais'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','rp-t');
+  d.style.cssText='position:fixed;inset:0;z-index:50;background:#fff;color:#111;overflow:auto;padding:20px;font-size:16px';
+  d.innerHTML=`<style>#rel-pais table{border-collapse:collapse;width:100%;margin-top:12px}#rel-pais td,#rel-pais th{border:1px solid #bbb;padding:8px;text-align:left;vertical-align:top}#rel-pais th{background:#eef2f7}#rel-pais .rp-bt{padding:10px 16px;font-size:16px;margin-right:8px;cursor:pointer}@media print{body>*:not(#rel-pais){display:none!important}#rel-pais{position:static!important}#rel-pais .rp-acoes{display:none}}</style>
+    <div style="max-width:820px;margin:0 auto"><p class="rp-acoes"><button class="rp-bt" id="rp-imprimir" type="button">Imprimir ou salvar em PDF</button><button class="rp-bt" id="rp-fechar" type="button">Fechar</button></p>
+    <h1 id="rp-t" style="font-size:24px;margin:8px 0">Relatório para os pais: ${pesc(S.aluno.nome)}</h1>
+    <p>${S.aluno.turma?'Turma: '+pesc(S.aluno.turma)+'. ':''}Gerado em ${pesc(new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}))}.</p>
+    <p><b>${feitas.length}</b> aula(s) concluída(s) de <b>${ns.length}</b> iniciada(s). ${media===null?'':'Média de acertos de primeira nas aulas concluídas: <b>'+media+'%</b>. '}Tempo de uso: <b>${pesc(pmin(tempo))}</b>. Último acesso: ${pesc(pdata(ultima))}.</p>
+    <table><thead><tr><th>Aula</th><th>Situação</th><th>Acertos de primeira</th><th>Observações</th></tr></thead><tbody>${linhas||'<tr><td colspan="4">Nenhuma aula iniciada ainda.</td></tr>'}</tbody></table>
+    <p style="margin-top:14px;font-size:14px">Como ler: a nota conta só o que a criança acertou na primeira tentativa. Com 80% ou mais, a próxima aula abre. Entre 50% e 79%, ela faz uma missão curta de reforço. Abaixo de 50%, refaz a aula com outros exemplos.</p></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#rp-fechar').onclick=()=>{d.remove();$('relatorio').focus();};
+  d.querySelector('#rp-imprimir').onclick=()=>window.print();
+  d.querySelector('#rp-fechar').focus();
+}
+$('relatorio').onclick=relatorioPais;
 $('voltar').onclick=()=>{ tela('v-hangar'); aba('missoes'); };
 $('finalizar').onclick=finalizar;
 
