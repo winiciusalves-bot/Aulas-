@@ -54,6 +54,7 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 /* Hangar */
 .topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .topo h2{font-size:22px;margin:0}
+#v-hangar .topo .btn.sec{background:rgba(5,10,30,.78)} /* fundo escuro: no celular estes botões ficam por cima dos planetas do fundo */
 .fala{display:flex;gap:12px;align-items:flex-start}
 .fala svg{flex:0 0 58px;width:58px;height:72px}
 .balao{background:#0a1230;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;min-height:46px;flex:1}
@@ -383,6 +384,38 @@ a.btn.link{text-decoration:none;margin:0 0 14px}
 .certo{background:#3ddc97}.errado{background:#ff6b6b}
 #v-aula{background:linear-gradient(180deg,rgba(3,5,13,.78),rgba(3,5,13,.92)),url('imagens/nova-12.jpg') center/cover fixed no-repeat;border-radius:16px;padding:12px}
 #v-aula.fundo-b{background:linear-gradient(180deg,rgba(3,5,13,.78),rgba(3,5,13,.92)),url('imagens/nova-11.jpg') center/cover fixed no-repeat}
+/* Cadastro pelo responsável: janelas por cima da tela (criar conta, código do e-mail, quem vai entrar, área do responsável) e convites do professor */
+.cad{position:fixed;inset:0;z-index:50;background:rgba(5,10,30,.96);display:flex;padding:16px;overflow:auto}
+.cad-cx{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:18px;width:100%;max-width:440px;margin:auto}
+.cad-cx.largo{max-width:700px}
+.cad h2{font-size:21px;margin:0 0 8px}
+.cad h3{font-size:17px;margin:0 0 6px}
+.cad p{margin:8px 0;font-size:15px}
+.cad a{color:var(--cy)}
+.cad-f label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.cad-f input[type=text],.cad-f input[type=email],.cad-f input[type=password],.cad-f input[type=number],.cad-f input[type=date],.cad-f select{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#0a1230;color:var(--txt);font:inherit;font-size:16px}
+.cad-f input.cad-cod{font:700 22px/1.2 "Consolas","Courier New",monospace;letter-spacing:.18em;text-align:center}
+.cad-f fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}
+.cad-f legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}
+.cad-msg{min-height:1.4em;font-size:14px;color:var(--bad);margin:10px 0 0}
+.cad-msg.bom{color:var(--ok)}
+.cad-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cad-f label.cad-marca{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;color:var(--txt)}
+.cad-f label.cad-marca input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0}
+.cad-f label.cad-destaque{border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;background:rgba(255,209,102,.08)}
+.cad-termo{border:1px solid var(--line);border-radius:12px;padding:10px 12px 2px;margin-top:12px}
+.cad-termo p{font-size:13px;color:var(--mut);margin:0 0 8px}
+.cad-lista{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.cad-lista .btn{justify-content:flex-start;font-size:18px;min-height:56px;text-align:left}
+.cad-opcoes{display:flex;flex-direction:column;gap:8px}
+.cad-f .cad-opcoes label{display:flex;gap:10px;align-items:center;margin:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;color:var(--txt);font-size:15px}
+.cad-opcoes input{width:20px;height:20px;flex:0 0 20px}
+.cad-cx .card{margin:10px 0;padding:14px}
+.btn.perigo{background:linear-gradient(180deg,#ef5350,#c62828)}
+.cad code,#pc-lista code{font:700 16px/1.3 "Consolas","Courier New",monospace;letter-spacing:.06em;overflow-wrap:anywhere}
+#v-entrada #caixa .elos{display:flex;flex-direction:column;align-items:center;margin-top:8px}
+#v-entrada #caixa button.elo{margin:0;width:auto;min-height:36px;padding:8px 6px;background:none;box-shadow:none;border:0;color:#9fd9ff;font-size:13px;font-weight:500;letter-spacing:0;text-decoration:underline}
+#v-entrada #caixa button.elo:hover{transform:none;box-shadow:none;color:#fff}
 </style></head>
 <body>
 <canvas id="ceu" aria-hidden="true"></canvas>
@@ -403,14 +436,15 @@ a.btn.link{text-decoration:none;margin:0 0 14px}
       <button id="a-enviar" type="submit">Decolar 🚀</button>
       <div id="msgacesso" role="status"></div>
     </form>
-    <p class="nota">Acesso só para os tripulantes. O usuário e a senha são entregues pelo comandante.</p>
+    <div class="elos" id="a-elos" hidden><button type="button" class="elo" id="a-criar">Sou responsável: criar conta</button><button type="button" class="elo" id="a-esqueci">Esqueci a senha</button></div>
+    <p class="nota" id="a-nota">Acesso só para os tripulantes. O usuário e a senha são entregues pelo comandante.</p>
   </div>
   <p id="credito-entrada" style="position:fixed;left:0;right:0;bottom:6px;margin:0;font-size:11px;color:#9fb0d8;text-align:center;pointer-events:none;z-index:3">Fotos reais da NASA, em domínio público: a Terra (Apollo 17), a Lua (sonda LRO), Saturno (Cassini), Júpiter (Juno) e Marte (Viking).</p>
 </section>
 
 <!-- HANGAR -->
 <section id="v-hangar" hidden>
-  <div class="topo"><h2 id="ola"></h2><button id="sair" class="btn sec">Sair</button></div>
+  <div class="topo"><h2 id="ola"></h2><span><button id="relatorio" class="btn sec" type="button">Relatório para os pais</button> <button id="sair" class="btn sec">Sair</button></span></div>
   <div class="card fala"><span id="prof-h"></span><div class="balao" id="fala-h" aria-live="polite"></div></div>
   <div class="grade">
     <div class="card previa">
@@ -461,6 +495,7 @@ a.btn.link{text-decoration:none;margin:0 0 14px}
   <div id="prof-menu" class="prof-menu">
     <button class="btn" id="p-materias" type="button">Matérias e tarefas</button>
     <button class="btn sec" id="p-alunos" type="button">Painel de alunos</button>
+    <button class="btn sec" id="p-convites" type="button">Convites</button>
     <button class="btn sec" id="p-livre" type="button">Fazer todos os exercícios</button>
     <button class="btn sec" id="p-sair" type="button">Sair</button>
   </div>
@@ -484,6 +519,24 @@ a.btn.link{text-decoration:none;margin:0 0 14px}
     <div id="p-lista" class="grade-p"></div>
     <p id="p-msg" class="sub"></p>
   </div>
+  <div id="p-convites-box" hidden>
+    <div class="prof-bar"><button class="btn sec" data-voltar type="button">← Menu</button><button class="btn sec" id="pc-atualizar" type="button">Atualizar</button></div>
+    <p class="sub">Cada convite abre vagas numa turma. Entregue o código só ao responsável: sem convite válido ninguém cria conta nem cadastra criança.</p>
+    <form id="pc-form" class="card cad-f" novalidate style="max-width:460px">
+      <h2 style="font-size:18px;margin:0">Novo convite</h2>
+      <label for="pc-turma">Nome da turma</label><input id="pc-turma" type="text" maxlength="60" required autocomplete="off" placeholder="Ex.: Turma 2027">
+      <label for="pc-grupo">Nível</label><select id="pc-grupo"><option value="">Escolhido no cadastro</option><option value="A">De 8 a 12 anos (Byte)</option><option value="B">De 13 a 16 anos (Pixel)</option></select>
+      <fieldset><legend>Cursos liberados</legend><div class="cad-opcoes">
+        <label><input type="checkbox" id="pc-prog" checked> Programação (12 missões)</label>
+        <label><input type="checkbox" id="pc-emp"> Fábrica de Empresas</label></div></fieldset>
+      <label for="pc-vagas">Vagas (crianças)</label><input id="pc-vagas" type="number" min="1" max="500" value="1" required inputmode="numeric">
+      <label for="pc-val">Vale até (opcional)</label><input id="pc-val" type="date">
+      <div class="cad-acoes"><button class="btn" type="submit" id="pc-criar">Criar convite</button></div>
+      <p id="pc-msg" class="cad-msg" role="status"></p>
+    </form>
+    <div id="pc-lista" class="grade-p"></div>
+    <p id="pc-rodape" class="sub"></p>
+  </div>
 </section>
 
 <section id="v-aula" hidden>
@@ -506,6 +559,24 @@ const SB_KEY='sb_publishable_Ee1penIBv8waTVZHe4dSXg_dA98_hMz';
 const DOMINIO='@aulas.local';              // endereço interno, nunca recebe e-mail
 const ALUNOS={kaique:{nome:'Kaique',grupo:'B'},bernardo:{nome:'Bernardo',grupo:'B'},joaolucas:{nome:'João Lucas',grupo:'A'},myrella:{nome:'Myrella',grupo:'A'}};
 const $=id=>document.getElementById(id);
+/* Alunos novos (quem não está em ALUNOS) entram de dois jeitos, e nos dois a linha da criança nasce no banco, pela função criar_crianca, que confere o convite:
+   1) conta do responsável, com o e-mail e a senha dele e até MAX_CRIANCAS crianças; 2) login interno criado pelo professor (usuario@aulas.local), com uma criança.
+   A turma, o nível e os cursos vêm do convite e ficam nas colunas turma, grupo e cursos da linha. O site não escolhe nada disso.
+   Quem está em ALUNOS (turma atual) não passa por essas telas. */
+const VERSAO_FORA='login-criado-pelo-professor'; // marca que o banco grava na linha de login interno novo
+const MARCA_ATUAL='conta-criada-pelo-pai';        // marca das linhas da turma atual, as que já existiam antes dos convites
+const TERMO='responsavel-v1';                    // versão do termo que o responsável lê e aceita; o banco só cadastra a criança com a versão vigente
+const MAX_CRIANCAS=4;
+const CADASTRO_ABERTO=false;                     // false: a tela de entrada fica como sempre, e os atalhos de responsável só aparecem para quem chega pelo endereço de um convite
+const NOME_OK=/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'-]{1,29}$/; // só o primeiro nome, com letras (a mesma regra vale no banco)
+const EMAIL_OK=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CONVITE_OK=/^[a-z0-9-]{8,40}$/;
+const NIVEL={A:'De 8 a 12 anos',B:'De 13 a 16 anos'};
+const ehInterna=e=>String(e||'').toLowerCase().endsWith(DOMINIO);
+/* Cursos de quem entrou por convite: os da linha da criança. Sem a lista, só a programação.
+   A turma atual (ALUNOS) e o modo livre do professor veem tudo, como sempre. */
+const cursosTurma=()=>{ if(S.livre||!S.key||ALUNOS[S.key]) return null; return (Array.isArray(S.cursos)&&S.cursos.length)?S.cursos:['prog']; };
+const veCurso=c=>{ const l=cursosTurma(); return !l||l.includes(c||'prog'); };
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const S={key:null,aluno:null,uid:null,rowId:null,online:false,dados:{robo:null,aulas:{}}};
 
@@ -562,6 +633,7 @@ const ehProj=n=>+n>PROJ;
 const ehEmp=n=>+n>EMP&&!ehProj(n);
 const numAula=n=>ehProj(n)?+n-PROJ:ehEmp(n)?+n-EMP:+n;
 const primeira=n=>+n===1||+n===EMP+1||+n===PROJ+1;
+const cursoDe=n=>ehProj(n)?'projeto':ehEmp(n)?'empresa':'prog';
 const rotulo=n=>ehProj(n)?`etapa ${numAula(n)} do projeto`:ehEmp(n)?`aula ${numAula(n)} da empresa`:`aula ${+n}`;
 /* Projeto especial: só para quem o professor liberou em skin.projetos (ex.: ['empresa-py']). */
 const temProj=id=>{ const p=S.dados&&S.dados.projetos; return Array.isArray(p)&&p.includes(id); };
@@ -685,7 +757,7 @@ function pintarMapa(){
   const nums=Object.keys(AULAS).map(Number), prog=nums.filter(n=>!ehEmp(n)&&!ehProj(n)), emp=nums.filter(ehEmp);
   const prox=prog.find(n=>liberada(n)&&!seguiu(n));
   const espera=prog.find(n=>esperaData(n));
-  const proxE=emp.find(n=>liberada(n)&&!seguiu(n)); // o curso de empresa anda em paralelo com a programação
+  const proxE=veCurso('empresa')?emp.find(n=>liberada(n)&&!seguiu(n)):undefined; // o curso de empresa anda em paralelo com a programação
   const msgE=!ok||!proxE?'':precisaReforco(proxE)?` No curso de empresa, a aula ${numAula(proxE)} pede a missão de reforço.`
     :precisaRefazer(proxE)?` No curso de empresa, a aula ${numAula(proxE)} vai ser refeita com outros exemplos.`
     :` No curso de empresa, a próxima é a aula ${numAula(proxE)}: ${AULAS[proxE].titulo}.`;
@@ -696,11 +768,13 @@ function pintarMapa(){
     :prox&&precisaRefazer(prox)?`Aula ${prox}: você fez ${pct(prox)}%. Vamos refazer esta aula com outros exemplos.`
     :prox?`Sua próxima aula é a ${prox}: ${AULAS[prox].titulo}. Ela é feita no ${AULAS[prox].onde||AULAS[prox].ap.replace(/^\S+\s/,'').toLowerCase()}.`
     :espera?`A aula ${espera} (${AULAS[espera].titulo}) abre ${quando(abreEm(espera))}. Até lá, faça as missões extras ⭐ das aulas que você já fez.`
+    :cursosTurma()&&prog.length&&prog.every(n=>feitaAula(n))?`Você concluiu as ${prog.length} missões ${cursosTurma().length>1?'de programação':'do curso'}. Parabéns! Peça a um responsável para abrir o botão "Relatório para os pais", aqui em cima.`
     :`Você concluiu ${feitas} aula(s). A próxima ainda está sendo preparada.`)+msgE;
   const M=$('mapa'); M.textContent='';
-  const varios=new Set(PLANETAS.filter(p=>!p.proj||temProj(p.proj)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
+  const varios=new Set(PLANETAS.filter(p=>(!p.proj||temProj(p.proj))&&veCurso(p.curso)).map(p=>p.curso||'prog')).size>1; let cursoAnt=null;
   PLANETAS.forEach(p=>{
     if(p.proj&&!temProj(p.proj)) return;
+    if(!veCurso(p.curso)) return; // turma de fora: só os cursos da turma
     const cu=p.curso||'prog'; if(varios&&cu!==cursoAnt){ M.appendChild(el('h3','mapa-curso',CURSOS[cu]||cu)); cursoAnt=cu; }
     const b=document.createElement('button'); b.className='planeta';
     const prontas=p.aulas.filter(n=>AULAS[n]);
@@ -2772,7 +2846,7 @@ function abreEm(n,g){ g=g||(S.aluno&&S.aluno.grupo==='B'?'B':'A'); const d=LIBER
 function noPrazo(n){ const d=abreEm(n); return !!S.livre||!d||Date.now()>=d.getTime()||!!(S.dados.aulas||{})[n]; }
 function quando(d){ const p={}; new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=x.value;});
   return `${p.weekday}, ${p.day}/${p.month}, às ${+p.hour}h${p.minute&&p.minute!=='00'?p.minute:''}`; }
-function liberada(n){return completo()&&!!AULAS[n]&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
+function liberada(n){return completo()&&!!AULAS[n]&&veCurso(cursoDe(n))&&(!ehProj(n)||temProj('empresa-py'))&&(S.livre||primeira(n)||seguiu(n-1))&&noPrazo(n);}
 function esperaData(n){return completo()&&!!AULAS[n]&&!S.livre&&(primeira(n)||seguiu(n-1))&&!noPrazo(n);}
 
 /* ---------- Missão de reforço: só os conceitos com erro, com outros exemplos ---------- */
@@ -4732,7 +4806,7 @@ function telaFim(){
   const C=$('aula-corpo'); C.textContent='';
   const nota=A.total?A.acertos/A.total:0, pct=Math.round(nota*100), base=`Você acertou ${A.acertos} de ${A.total} exercícios na primeira tentativa`;
   const px=A.n+1, dx=AULAS[px]&&!noPrazo(px)?abreEm(px):null; // a aula seguinte pode estar esperando o dia da aula
-  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?(numAula(px)>10?'Você concluiu as 10 aulas da Fábrica de Empresas. Parabéns! Agora é mostrar a empresa ao Investidor.':'A próxima aula da empresa está sendo preparada.'):'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
+  const abre=!AULAS[px]?(ehProj(px)?'A próxima etapa do projeto está sendo preparada. Mostre esta ao investidor!':ehEmp(px)?(numAula(px)>10?'Você concluiu as 10 aulas da Fábrica de Empresas. Parabéns! Agora é mostrar a empresa ao Investidor.':'A próxima aula da empresa está sendo preparada.'):cursosTurma()?'Você concluiu todas as missões do curso. Parabéns! Peça a um responsável para abrir o "Relatório para os pais" no hangar.':'A próxima aula está sendo preparada.'):dx?`A ${rotulo(px)} abre ${quando(dx)}. Até lá, as missões extras ⭐ estão no mapa.`:`A ${rotulo(px)} já está liberada no mapa.`;
   let tit='🎉 Aula concluída!', msg;
   if(A.modo==='extra'){ tit='⭐ Missões extras concluídas!'; msg=`A estrela da ${rotulo(A.n)} é sua. O professor vai ler o que você escreveu.`; }
   else if(A.modo==='reforco'){ tit='🎉 Missão de reforço concluída!'; msg=`${base}. ${abre}`; }
@@ -4762,24 +4836,34 @@ async function finalizar(){
 
 /* ---------- Guardar ---------- */
 function local(v){try{ if(v===undefined){const x=localStorage.getItem('nave-'+S.key);return x?JSON.parse(x):null;} localStorage.setItem('nave-'+S.key,JSON.stringify(v)); }catch(e){} return null;}
-async function carregar(){
-  S.online=false; S.rowId=null; let dados=null;
-  try{
-    const r=await sb.from('acessos_crianca').select('id,skin').eq('responsavel_id',S.uid).limit(1);
-    if(r.error) throw r.error;
-    if(r.data&&r.data.length){S.rowId=r.data[0].id;dados=r.data[0].skin;}
-    else{
-      const n=await sb.from('acessos_crianca').insert({responsavel_id:S.uid,primeiro_nome:S.aluno.nome,skin:{},consentimento_em:new Date().toISOString(),consentimento_versao:'conta-criada-pelo-pai'}).select('id,skin');
-      if(n.error) throw n.error; S.rowId=n.data[0].id;
-    }
-    S.online=true;
-  }catch(e){ dados=null; }
+/* Junta o que veio da base com o que está guardado no aparelho e completa os campos que faltam. */
+function montarDados(dados){
   if(!dados||!dados.robo) dados=local()||dados||{};
   S.dados=Object.assign({},dados,{robo:Object.assign(roboPadrao(),dados.robo||{}),aulas:dados.aulas||{},tentativas:dados.tentativas||{},acessos:Array.isArray(dados.acessos)?dados.acessos:[],sessoes:Array.isArray(dados.sessoes)?dados.sessoes:[],antigas:dados.antigas||{},reforcos:dados.reforcos||{},revisoes:dados.revisoes||{},anteriores:dados.anteriores||{},extras:dados.extras||{}});
   if(!Array.isArray(S.dados.robo.poderes)) S.dados.robo.poderes=[];
   if(!Array.isArray(S.dados.robo.inventados)) S.dados.robo.inventados=[];
 }
+/* Login da turma (usuario@aulas.local): uma linha por conta. S.leitura guarda o que a base respondeu: 'ok' (linha lida), 'vazia' (conta sem linha) ou 'falhou'.
+   Para a turma atual (ALUNOS) nada muda: se a conta ainda não tem linha, o site pede para criar; se a base recusar, a criança segue só no aparelho.
+   Login novo sem linha passa pelo primeiro acesso, e a linha nasce no banco, pela função criar_crianca. */
+async function carregar(){
+  S.online=false; S.rowId=null; S.linha=null; S.leitura='falhou'; let dados=null;
+  try{
+    const r=await sb.from('acessos_crianca').select('*').eq('responsavel_id',S.uid).limit(1);
+    if(r.error) throw r.error;
+    if(r.data&&r.data.length){ S.linha=r.data[0]; S.rowId=S.linha.id; dados=S.linha.skin; S.leitura='ok'; S.online=true; }
+    else{
+      S.leitura='vazia';
+      if(ALUNOS[S.key]){
+        const n=await sb.from('acessos_crianca').insert({responsavel_id:S.uid,primeiro_nome:S.aluno.nome,skin:{},consentimento_em:new Date().toISOString(),consentimento_versao:MARCA_ATUAL}).select('id,skin');
+        if(n.error) throw n.error; S.rowId=n.data[0].id; S.online=true;
+      }
+    }
+  }catch(e){ dados=null; }
+  montarDados(dados);
+}
 async function salvar(silencio){
+  if(!S.key) return false; // ninguém dentro (tela de entrada ou "Quem vai entrar?"): nada a gravar
   local(S.dados); let ok=false;
   if(S.online&&S.rowId){ try{const r=await sb.from('acessos_crianca').update({skin:S.dados}).eq('id',S.rowId); ok=!r.error;}catch(e){} }
   if(!silencio) $('msgsalvar').textContent=S.livre?'Modo livre: salvo só neste aparelho.':ok?'Robô salvo na sua conta.':'Salvo só neste aparelho (sem conexão com a base agora).';
@@ -4805,16 +4889,85 @@ function retomarSessao(){
   if(!SESS||SESS.visivel)return;
   SESS.t0=Date.now(); SESS.visivel=true;
 }
-function encerrarSessao(){ if(!SESS)return; pausarSessao(); SESS.fim=new Date().toISOString(); salvar(true); }
+function encerrarSessao(){ if(!SESS)return; pausarSessao(); SESS.fim=new Date().toISOString(); return salvar(true); }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){pausarSessao();salvar(true);} else retomarSessao(); });
 addEventListener('pagehide',encerrarSessao);
 setInterval(()=>{ if(SESS&&SESS.visivel&&!document.hidden){ pausarSessao(); retomarSessao(); salvar(true); } },60000);
 
 /* ---------- Entrada e saída ---------- */
-async function entrar(user){
-  S.livre=false; S.uid=user.id; S.key=(user.email||'').split('@')[0];
-  S.aluno=ALUNOS[S.key]||{nome:S.key,grupo:'A'};
-  await carregar();
+function avisoEntrada(t,ok){ const m=$('msgacesso'); m.textContent=t; m.style.color=ok?'var(--ok)':'var(--bad)'; }
+function fecharPainel(){}
+// só o primeiro nome: fica a primeira palavra (nada de sobrenome); NOME TODO EM MAIÚSCULAS vira Nome
+const arrumarNome=v=>{ const b=String(v||'').trim().split(/\s+/)[0].slice(0,30), r=b.slice(1); return b.charAt(0).toUpperCase()+(r&&r===r.toUpperCase()?r.toLowerCase():r); };
+const arrumarConvite=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+// o professor pode mandar o endereço do site já com o convite (…/espaconave/?convite=codigo): o código aparece preenchido
+const conviteDoEndereco=()=>{ try{ const c=arrumarConvite(new URLSearchParams(location.search).get('convite')); return CONVITE_OK.test(c)?c:''; }catch(e){ return ''; } };
+
+/* Janelas do cadastro: uma por vez, por cima da tela. */
+function fecharCad(){ document.querySelectorAll('.cad').forEach(x=>x.remove()); }
+function focoCad(d){ const f=d.querySelector('input:not([type=checkbox]):not([type=radio]),button'); if(f){ try{f.focus({preventScroll:true});}catch(e){} } }
+function abrirCad(id,html,largo){
+  fecharCad();
+  const d=document.createElement('div'); d.className='cad'; d.id=id; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby',id+'-t');
+  d.innerHTML=`<div class="cad-cx${largo?' largo':''}">${html}</div>`; document.body.appendChild(d);
+  // quem anda pelo teclado fica dentro da janela: do último botão o Tab volta ao primeiro campo, e o contrário com Shift
+  d.addEventListener('keydown',e=>{
+    if(e.key!=='Tab') return;
+    const f=[...d.querySelectorAll('a[href],button,input,select')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length) return;
+    const pri=f[0], ult=f[f.length-1], aqui=document.activeElement;
+    if(e.shiftKey&&(aqui===pri||!d.contains(aqui))){ e.preventDefault(); ult.focus(); }
+    else if(!e.shiftKey&&(aqui===ult||!d.contains(aqui))){ e.preventDefault(); pri.focus(); }
+  });
+  focoCad(d); return d;
+}
+const verSenha=(d,caixa,campo)=>{ const c=d.querySelector(caixa); if(c) c.onchange=()=>{ d.querySelector(campo).type=c.checked?'text':'password'; }; };
+const opcoesNivel=nome=>`<div class="cad-opcoes">${['A','B'].map(g=>`<label><input type="radio" name="${nome}" value="${g}"> ${NIVEL[g]}</label>`).join('')}</div>`;
+const nivelMarcado=(d,nome)=>{ const x=d.querySelector(`input[name=${nome}]:checked`); return x?x.value:null; };
+/* Resumo do termo, lido antes de autorizar. O texto completo fica em termo.html.
+   São duas autorizações separadas: a segunda trata só de os dados ficarem fora do Brasil. */
+const blocoTermo=p=>`<div class="cad-termo" role="group" aria-label="Resumo do termo de autorização">
+    <p><b>O que o site guarda:</b> o seu e-mail, o primeiro nome e a faixa de idade da criança e o que ela faz nas aulas: respostas e textos das atividades, notas, o robô que montou e os dias, horários e tempo de uso.</p>
+    <p><b>Para quê:</b> para a criança continuar o curso de onde parou e para você e o professor acompanharem o aprendizado.</p>
+    <p><b>Quem vê:</b> você, a criança e o professor. O site não tem anúncios, não vende dados e não tem conversa com outras pessoas.</p>
+    <p><b>Onde fica:</b> num serviço de banco de dados (Supabase), em servidores nos Estados Unidos. As páginas do site são entregues pelo GitHub.</p>
+    <p><b>Seus direitos:</b> na área do responsável você vê o relatório, corrige o nome e apaga os dados da criança quando quiser.</p></div>
+  <p><a href="termo.html" target="_blank" rel="noopener">Ler o termo completo</a> (versão ${TERMO})</p>
+  <label class="cad-marca"><input type="checkbox" id="${p}-t1"> Sou mãe, pai ou responsável legal pelas crianças que eu cadastrar nesta conta. Li o termo e autorizo o uso dos dados delas para as aulas.</label>
+  <label class="cad-marca cad-destaque"><input type="checkbox" id="${p}-t2"> Sei que os dados ficam guardados nos Estados Unidos, fora do Brasil, e autorizo essa transferência.</label>`;
+const termoMarcado=(d,p)=>d.querySelector(`#${p}-t1`).checked&&d.querySelector(`#${p}-t2`).checked;
+
+/* Traduz a resposta do serviço de contas. As frases do porteiro do banco já vêm em português e passam direto. */
+function erroConta(e){
+  const c=String((e&&e.code)||''), m=String((e&&e.message)||'');
+  if(/convite|endereço não pode/i.test(m)) return m;
+  if(c==='user_already_exists'||c==='email_exists'||/already registered/i.test(m)) return 'Este e-mail já tem conta. Volte e entre com a senha, ou use "Esqueci a senha".';
+  if(c==='same_password'||/different from the old/i.test(m)) return 'A senha nova precisa ser diferente da atual.'; // antes da senha fraca: a mensagem do serviço também começa por "password should"
+  if(c==='weak_password'||/password should/i.test(m)) return 'Senha fraca. Use 8 caracteres ou mais, misturando letras e números.';
+  if(c==='signup_disabled'||/signups? not allowed/i.test(m)) return 'O cadastro ainda não está aberto. Fale com o professor.';
+  if(/rate.?limit|too many/i.test(c+' '+m)||(e&&e.status===429)) return 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.';
+  if(c==='otp_expired'||/expired|invalid.*(token|otp)|(token|otp).*invalid/i.test(m)) return 'Código errado ou vencido. Confira os números ou peça outro código.';
+  if(c==='email_not_confirmed'||/not confirmed/i.test(m)) return 'Falta confirmar o e-mail com o código.';
+  if(c==='email_address_invalid'||c==='validation_failed'||/invalid.*email|email.*invalid/i.test(m)) return 'Confira o e-mail.';
+  if(/fetch|network/i.test(m)) return 'Sem conexão com a base agora. Tente de novo em instantes.';
+  return 'Não deu certo agora. Tente de novo em instantes.';
+}
+/* Pede ao banco para cadastrar a criança. Quem confere o convite, o termo e o limite por conta é a função criar_crianca; o site só mostra a resposta. */
+async function criarCrianca(nome,convite,grupo,termo){
+  const falha='Não consegui cadastrar agora. Tente de novo em instantes.';
+  try{
+    const r=await sb.rpc('criar_crianca',{p_nome:nome,p_convite:convite,p_grupo:grupo||null,p_termo:termo||null});
+    if(r.error) return {chave:r.error.hint||'',msg:(r.error.code==='P0001'&&r.error.message)||falha};
+    const l=Array.isArray(r.data)?r.data[0]:r.data;
+    return l&&l.id?{linha:l}:{chave:'',msg:falha};
+  }catch(e){ return {chave:'',msg:'Sem conexão com a base agora. Tente de novo em instantes.'}; }
+}
+/* Põe a criança de uma linha no comando: nome, nível, turma e cursos vêm das colunas da linha, que o banco preencheu a partir do convite. */
+function adotarLinha(l){
+  S.linha=l; S.rowId=l.id; S.online=true;
+  S.aluno={nome:String(l.primeiro_nome||'').trim()||'Tripulante',grupo:l.grupo==='B'?'B':'A',turma:l.turma||''};
+  S.cursos=Array.isArray(l.cursos)?l.cursos:null;
+}
+function abrirHangar(){
   abrirSessao();
   $('ola').textContent='Hangar de '+S.aluno.nome;
   $('prof-h').innerHTML=prof().svg; $('prof-a').innerHTML=prof().svg;
@@ -4822,7 +4975,346 @@ async function entrar(user){
   pintar(); tela('v-hangar'); aba(completo()?'missoes':'modelo');
   if(!completo()) falar('fala-h',S.aluno.grupo==='B'?`${S.aluno.nome}, bem-vindo ao hangar. Monte um robô que preste e depois a gente conversa.`:`Oi, ${S.aluno.nome}! Este é o seu hangar. Vamos montar o seu robô?`);
 }
-function fecharPainel(){}
+/* Fecha a vez de quem está dentro: encerra a contagem de tempo, grava e limpa. Antes o relógio seguia contando na tela de entrada. */
+async function fecharTripulante(){
+  if(SESS){ pausarSessao(); SESS.fim=new Date().toISOString(); }
+  try{ await salvar(true); }catch(e){}
+  SESS=null; S.key=S.aluno=null; S.rowId=null; S.linha=null; S.cursos=null; S.online=false;
+}
+async function sairDaConta(){ fecharCad(); try{await sb.auth.signOut();}catch(e){} S.resp=null; S.uid=null; S.key=S.aluno=null; tela('v-entrada'); }
+/* Depois da senha conferida: professor vai para o menu dele, login da turma (usuario@aulas.local) para o hangar
+   e conta de responsável (e-mail próprio) para "Quem vai entrar?". */
+async function aposLogin(user){
+  if(await ehProfessor(user)){ S.uid=user.id; abrirMenuProf(); return; }
+  if(ehInterna(user.email)) return entrar(user);
+  return entrarResponsavel(user);
+}
+async function entrar(user){
+  S.livre=false; S.resp=null; S.cursos=null; S.uid=user.id; S.key=(user.email||'').split('@')[0];
+  S.aluno=ALUNOS[S.key]||{nome:S.key,grupo:'A'};
+  await carregar();
+  if(!ALUNOS[S.key]){
+    let l=S.linha;
+    if(!l&&S.leitura==='vazia') l=await primeiroAcesso(); // login novo: primeiro nome e convite
+    if(!l){ // tocou em "Sair" no primeiro acesso, ou a base não respondeu: volta para a tela de entrada, sem abrir o hangar
+      const falhou=S.leitura==='falhou'; await sairDaConta();
+      if(falhou) avisoEntrada('Não consegui falar com a base agora. Tente de novo em instantes.');
+      return;
+    }
+    adotarLinha(l);
+  }
+  abrirHangar();
+}
+/* Primeiro acesso de login novo criado pelo professor: primeiro nome e código do convite. A linha nasce no banco, que confere o convite.
+   Devolve a linha criada, ou null quando a pessoa toca em "Sair". */
+function primeiroAcesso(){
+  return new Promise(fim=>{
+    const d=abrirCad('primeiro-acesso',`<form class="cad-f" id="pa-form" novalidate><h2 id="primeiro-acesso-t">Primeiro acesso</h2>
+      <p>Antes de decolar, diga como você se chama e digite o código do convite que o seu responsável recebeu.</p>
+      <label for="pa-nome">Seu primeiro nome</label><input id="pa-nome" type="text" maxlength="30" required autocomplete="off">
+      <label for="pa-cod">Código do convite</label><input id="pa-cod" type="text" maxlength="40" required autocomplete="off" autocapitalize="off" spellcheck="false">
+      <fieldset id="pa-nivel" hidden><legend>Sua idade</legend>${opcoesNivel('pa-g')}</fieldset>
+      <p id="pa-msg" class="cad-msg" role="status"></p>
+      <div class="cad-acoes"><button class="btn ok" type="submit" id="pa-ok">Entrar na turma</button><button class="btn sec" type="button" id="pa-sair">Sair</button></div></form>`);
+    const q=s=>d.querySelector(s), diz=t=>{ q('#pa-msg').textContent=t; };
+    q('#pa-cod').value=conviteDoEndereco();
+    q('#pa-sair').onclick=()=>{ d.remove(); fim(null); };
+    q('#pa-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const nome=arrumarNome(q('#pa-nome').value), cod=arrumarConvite(q('#pa-cod').value);
+      if(!NOME_OK.test(nome)){ diz('Escreva só o seu primeiro nome, com letras.'); return; }
+      if(!CONVITE_OK.test(cod)){ diz('Código não encontrado. Confira com o seu responsável.'); return; }
+      const b=q('#pa-ok'); b.disabled=true; diz('');
+      const r=await criarCrianca(nome,cod,nivelMarcado(d,'pa-g'),null);
+      b.disabled=false;
+      if(r.linha){ d.remove(); fim(r.linha); return; }
+      if(r.chave==='grupo') q('#pa-nivel').hidden=false; // convite sem nível fixo: a criança diz a idade
+      diz(r.chave==='convite'?'Código não encontrado, vencido ou sem vagas. Confira com o seu responsável.':r.chave==='grupo'?'Marque a sua idade para continuar.':r.msg);
+    });
+  });
+}
+
+/* ---------- Conta do responsável ----------
+   O responsável entra com o próprio e-mail. A conta pode ter até MAX_CRIANCAS crianças, cada uma com a sua linha e o seu progresso.
+   Na conta aberta, a criança escolhe o próprio nome em "Quem vai entrar?". A área do responsável pede a senha de novo. */
+async function entrarResponsavel(user){
+  const md=user.user_metadata||{};
+  S.livre=false; S.uid=user.id; S.key=S.aluno=null;
+  S.resp={uid:user.id,email:user.email||'',convite:arrumarConvite(md.convite),termo:String(md.termo||''),linhas:[]};
+  tela('v-entrada');
+  await quemVaiEntrar();
+}
+async function lerCriancas(){
+  try{ const r=await sb.from('acessos_crianca').select('*').eq('responsavel_id',S.resp.uid).order('criado_em',{ascending:true}); if(r.error) throw r.error; S.resp.linhas=r.data||[]; return true; }
+  catch(e){ return false; }
+}
+async function quemVaiEntrar(aviso){
+  if(!S.resp) return;
+  const d=abrirCad('quem-entra',`<h2 id="quem-entra-t">Quem vai entrar?</h2><p class="mut">Carregando…</p>`), cx=d.querySelector('.cad-cx');
+  const ok=await lerCriancas();
+  if(!S.resp||!document.body.contains(d)) return; // saiu da conta ou abriu outra janela enquanto carregava
+  if(!ok){
+    cx.innerHTML=`<h2 id="quem-entra-t">Quem vai entrar?</h2><p class="cad-msg">Não consegui falar com a base agora.</p>
+      <div class="cad-acoes"><button class="btn" type="button" id="qe-de-novo">Tentar de novo</button><button class="btn sec" type="button" id="qe-sair">Sair da conta</button></div>`;
+    cx.querySelector('#qe-de-novo').onclick=()=>quemVaiEntrar(); cx.querySelector('#qe-sair').onclick=sairDaConta; focoCad(d); return;
+  }
+  const ls=S.resp.linhas;
+  if(!ls.length){ novaCrianca(true); return; }
+  cx.innerHTML=`<h2 id="quem-entra-t">Quem vai entrar?</h2>${aviso?`<p class="cad-msg bom" role="status">${pesc(aviso)}</p>`:''}
+    <div class="cad-lista">${ls.map((l,i)=>`<button class="btn" type="button" data-i="${i}">🚀 ${pesc(l.primeiro_nome)}</button>`).join('')}</div>
+    <div class="cad-acoes"><button class="btn sec" type="button" id="qe-area">Área do responsável</button><button class="btn sec" type="button" id="qe-sair">Sair da conta</button></div>`;
+  cx.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>entrarCrianca(ls[+b.dataset.i]));
+  cx.querySelector('#qe-area').onclick=pedirSenhaArea; cx.querySelector('#qe-sair').onclick=sairDaConta; focoCad(d);
+}
+/* Cada criança tem a sua chave (c-<id da linha>), para o que fica guardado no aparelho não se misturar entre irmãos. */
+function entrarCrianca(l){
+  fecharCad();
+  S.livre=false; S.uid=S.resp.uid; S.key='c-'+l.id;
+  adotarLinha(l); montarDados(l.skin);
+  abrirHangar();
+}
+/* Cadastro de criança pela conta do responsável: primeiro nome, faixa de idade e convite. Quem confere e grava é o banco. */
+function novaCrianca(primeira){
+  const comTermo=S.resp.termo!==TERMO; // a conta ainda não aceitou esta versão do termo (o termo mudou, ou a conta não nasceu pela tela de cadastro)
+  const d=abrirCad('nova-crianca',`<form class="cad-f" id="nc-form" novalidate><h2 id="nova-crianca-t">${primeira?'Cadastrar a criança':'Cadastrar outra criança'}</h2>
+    <p>${primeira?'Conta pronta. Agora diga quem vai usar o site.':'Cada conta pode ter até '+MAX_CRIANCAS+' crianças.'} O site guarda só o primeiro nome.</p>
+    <label for="nc-nome">Primeiro nome da criança</label><input id="nc-nome" type="text" maxlength="30" required autocomplete="off">
+    <fieldset><legend>Faixa de idade</legend>${opcoesNivel('nc-g')}</fieldset>
+    <label for="nc-cod">Código do convite</label><input id="nc-cod" type="text" maxlength="40" required autocomplete="off" autocapitalize="off" spellcheck="false">
+    ${comTermo?blocoTermo('nc'):`<p class="mut">Vale para esta criança o termo que você aceitou ao criar a conta (versão ${TERMO}). <a href="termo.html" target="_blank" rel="noopener">Ler o termo</a></p>`}
+    <p id="nc-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="nc-ok">Cadastrar</button><button class="btn sec" type="button" id="nc-voltar">${primeira?'Sair da conta':'Voltar'}</button></div></form>`);
+  const q=s=>d.querySelector(s), diz=(t,ok)=>{ const m=q('#nc-msg'); m.textContent=t; m.className='cad-msg'+(ok?' bom':''); };
+  q('#nc-cod').value=S.resp.convite||conviteDoEndereco();
+  q('#nc-voltar').onclick=primeira?sairDaConta:()=>areaResponsavel();
+  q('#nc-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const bruto=q('#nc-nome').value.trim(), nome=arrumarNome(bruto), g=nivelMarcado(d,'nc-g'), cod=arrumarConvite(q('#nc-cod').value);
+    if(/\s/.test(bruto)||!NOME_OK.test(nome)){ diz('Escreva só o primeiro nome, com letras, sem sobrenome e sem espaço.'); return; }
+    if(!g){ diz('Escolha a faixa de idade da criança.'); return; }
+    if(!CONVITE_OK.test(cod)){ diz('Confira o código do convite: são letras minúsculas, números e traço.'); return; }
+    if(comTermo&&!termoMarcado(d,'nc')){ diz('Para cadastrar, marque as duas autorizações.'); return; }
+    const b=q('#nc-ok'); b.disabled=true; diz('Cadastrando…',true);
+    if(S.resp.termo!==TERMO){ // guarda na conta a versão do termo que acabou de ser aceita
+      let t; try{ t=await sb.auth.updateUser({data:{termo:TERMO}}); }catch(err){ t={error:err}; }
+      if(t.error){ b.disabled=false; diz(erroConta(t.error)); return; }
+      S.resp.termo=TERMO;
+    }
+    const r=await criarCrianca(nome,cod,g,TERMO);
+    b.disabled=false;
+    if(!r.linha){ diz(r.msg); return; }
+    const outra=(r.linha.grupo==='A'||r.linha.grupo==='B')&&r.linha.grupo!==g;
+    quemVaiEntrar(`${r.linha.primeiro_nome} já tem cadastro.`+(outra?` O convite desta turma é da faixa “${NIVEL[r.linha.grupo]}”, e foi nela que o cadastro ficou.`:''));
+  });
+}
+/* Criar conta: e-mail, senha, convite e termo. O serviço de contas confere o convite antes de criar (o porteiro do banco) e manda um código por e-mail. */
+function criarConta(){
+  if(!sb){ avisoEntrada('Sem conexão com a base agora. Tente de novo em instantes.'); return; }
+  const d=abrirCad('criar-conta',`<form class="cad-f" id="cc-form" novalidate><h2 id="criar-conta-t">Criar conta de responsável</h2>
+    <p>Para mãe, pai ou responsável legal. Você precisa do código do convite entregue pelo professor.</p>
+    <label for="cc-email">Seu e-mail</label><input id="cc-email" type="email" maxlength="120" required autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+    <label for="cc-senha">Crie uma senha (8 caracteres ou mais)</label><input id="cc-senha" type="password" maxlength="72" required autocomplete="new-password">
+    <label class="cad-marca"><input type="checkbox" id="cc-ver"> Mostrar a senha</label>
+    <label for="cc-cod">Código do convite</label><input id="cc-cod" type="text" maxlength="40" required autocomplete="off" autocapitalize="off" spellcheck="false">
+    ${blocoTermo('cc')}
+    <p id="cc-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="cc-ok">Criar conta</button><button class="btn sec" type="button" id="cc-voltar">Voltar</button></div></form>`);
+  const q=s=>d.querySelector(s), diz=(t,ok)=>{ const m=q('#cc-msg'); m.textContent=t; m.className='cad-msg'+(ok?' bom':''); };
+  q('#cc-cod').value=conviteDoEndereco(); verSenha(d,'#cc-ver','#cc-senha');
+  q('#cc-voltar').onclick=fecharCad;
+  q('#cc-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=q('#cc-email').value.trim().toLowerCase(), senha=q('#cc-senha').value, cod=arrumarConvite(q('#cc-cod').value);
+    if(!EMAIL_OK.test(email)||ehInterna(email)){ diz('Confira o e-mail.'); return; }
+    if(senha.length<8){ diz('A senha precisa ter 8 caracteres ou mais.'); return; }
+    if(!CONVITE_OK.test(cod)){ diz('Confira o código do convite: são letras minúsculas, números e traço.'); return; }
+    if(!termoMarcado(d,'cc')){ diz('Para criar a conta, marque as duas autorizações.'); return; }
+    const b=q('#cc-ok'); b.disabled=true; diz('Criando a conta…',true);
+    let r; try{ r=await sb.auth.signUp({email,password:senha,options:{data:{convite:cod,termo:TERMO}}}); }catch(err){ r={error:err}; }
+    b.disabled=false;
+    if(r.error){ diz(erroConta(r.error)); return; }
+    const u=r.data&&r.data.user, s=r.data&&r.data.session;
+    if(u&&s){ fecharCad(); await entrarResponsavel(u); return; } // confirmação por e-mail desligada no serviço: a conta já entra
+    if(u&&Array.isArray(u.identities)&&!u.identities.length){ diz('Este e-mail já tem conta. Volte e entre com a senha, ou use "Esqueci a senha".'); return; }
+    pedirCodigo(email,'cadastro');
+  });
+}
+/* Código que chega por e-mail: confirma o cadastro ou, no modo 'senha', deixa escolher uma senha nova. */
+function pedirCodigo(email,modo){
+  const senha=modo==='senha';
+  const d=abrirCad('codigo-email',`<form class="cad-f" id="ce-form" novalidate><h2 id="codigo-email-t">${senha?'Escolher uma senha nova':'Confirme o seu e-mail'}</h2>
+    <p>${senha?'Se este e-mail tiver conta, um código chega em instantes em':'Um código foi enviado para'} <b>${pesc(email)}</b>. Digite os números aqui. Se não achar a mensagem, olhe a caixa de spam.</p>
+    <label for="ce-cod">Código que chegou por e-mail</label><input id="ce-cod" class="cad-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+    ${senha?`<label for="ce-senha">Senha nova (8 caracteres ou mais)</label><input id="ce-senha" type="password" maxlength="72" required autocomplete="new-password">
+    <label class="cad-marca"><input type="checkbox" id="ce-ver"> Mostrar a senha</label>`:''}
+    <p id="ce-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="ce-ok">${senha?'Trocar a senha':'Confirmar'}</button><button class="btn sec" type="button" id="ce-outro" disabled>Mandar outro código</button><button class="btn sec" type="button" id="ce-voltar">Voltar</button></div>
+    ${senha?'':'<p class="mut">Se o código não chegar em alguns minutos, pode ser que este e-mail já tenha conta: volte e use “Esqueci a senha”.</p>'}</form>`);
+  const q=s=>d.querySelector(s), diz=(t,ok)=>{ const m=q('#ce-msg'); m.textContent=t; m.className='cad-msg'+(ok?' bom':''); };
+  let conferido=null; // na troca de senha o código só vale uma vez: se a senha nova for recusada, não confere o código de novo
+  verSenha(d,'#ce-ver','#ce-senha');
+  // código já aceito e senha nova recusada: a conta ficou aberta pelo código. "Voltar" encerra a conta, para ela não entrar sozinha na próxima visita
+  q('#ce-voltar').onclick=async()=>{ if(conferido){ try{ await sb.auth.signOut(); }catch(e){} } fecharCad(); };
+  // o serviço só manda outro código para o mesmo e-mail depois de um intervalo: o botão espera um minuto
+  const outro=q('#ce-outro'); let ate=0, rel=null; // conta pelo relógio, e não por batidas: aba em segundo plano atrasa as batidas
+  const pinta=()=>{ const falta=Math.ceil((ate-Date.now())/1000); outro.disabled=falta>0; outro.textContent=falta>0?`Mandar outro código (${falta} s)`:'Mandar outro código'; return falta; };
+  const espera=()=>{ ate=Date.now()+60000; clearInterval(rel); pinta(); rel=setInterval(()=>{ if(!document.body.contains(d)||pinta()<=0) clearInterval(rel); },1000); };
+  espera();
+  outro.onclick=async()=>{
+    espera(); diz('Pedindo outro código…',true);
+    let r; try{ r=senha?await sb.auth.resetPasswordForEmail(email):await sb.auth.resend({type:'signup',email}); }catch(err){ r={error:err}; }
+    diz(r.error?erroConta(r.error):'Outro código a caminho. Vale o mais novo.',!r.error);
+  };
+  q('#ce-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const cod=q('#ce-cod').value.replace(/\D/g,''), nova=senha?q('#ce-senha').value:'';
+    if(!conferido&&(cod.length<6||cod.length>10)){ diz('O código tem de 6 a 10 números.'); return; }
+    if(senha&&nova.length<8){ diz('A senha precisa ter 8 caracteres ou mais.'); return; }
+    const b=q('#ce-ok'); b.disabled=true; diz('Conferindo…',true);
+    if(!conferido){
+      let r; try{ r=await sb.auth.verifyOtp({email,token:cod,type:senha?'recovery':'email'}); }catch(err){ r={error:err}; }
+      if(r.error||!(r.data&&r.data.user)){ b.disabled=false; diz(erroConta(r.error||{code:'otp_expired'})); return; }
+      conferido=r.data.user;
+      if(senha){ q('#ce-cod').readOnly=true; clearInterval(rel); outro.hidden=true; } // o código já valeu: daqui em diante só falta a senha
+    }
+    if(senha){
+      let t; try{ t=await sb.auth.updateUser({password:nova}); }catch(err){ t={error:err}; }
+      if(t.error){ b.disabled=false; diz(erroConta(t.error)); return; }
+    }
+    b.disabled=false; fecharCad(); await aposLogin(conferido);
+  });
+}
+function esqueciSenha(){
+  if(!sb){ avisoEntrada('Sem conexão com a base agora. Tente de novo em instantes.'); return; }
+  const d=abrirCad('esqueci-senha',`<form class="cad-f" id="es-form" novalidate><h2 id="esqueci-senha-t">Esqueci a senha</h2>
+    <p>Para conta de responsável. Digite o e-mail da conta: um código chega por e-mail para você escolher uma senha nova.</p>
+    <p class="mut">Tripulante que entra com usuário da turma pede a senha nova ao comandante.</p>
+    <label for="es-email">E-mail da conta</label><input id="es-email" type="email" maxlength="120" required autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+    <p id="es-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="es-ok">Mandar o código</button><button class="btn sec" type="button" id="es-voltar">Voltar</button></div></form>`);
+  const q=s=>d.querySelector(s), diz=(t,ok)=>{ const m=q('#es-msg'); m.textContent=t; m.className='cad-msg'+(ok?' bom':''); };
+  const ja=$('a-user').value.trim().toLowerCase(); if(ja.includes('@')) q('#es-email').value=ja;
+  q('#es-voltar').onclick=fecharCad;
+  q('#es-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=q('#es-email').value.trim().toLowerCase();
+    if(!EMAIL_OK.test(email)||ehInterna(email)){ diz('Confira o e-mail. Usuário da turma não tem e-mail: a senha nova vem do comandante.'); return; }
+    const b=q('#es-ok'); b.disabled=true; diz('Pedindo o código…',true);
+    let r; try{ r=await sb.auth.resetPasswordForEmail(email); }catch(err){ r={error:err}; }
+    b.disabled=false;
+    if(r.error){ diz(erroConta(r.error)); return; }
+    pedirCodigo(email,'senha');
+  });
+}
+/* Área do responsável: pede a senha de novo, porque a criança usa a mesma conta aberta. */
+function pedirSenhaArea(){
+  const d=abrirCad('senha-area',`<form class="cad-f" id="sa-form" novalidate><h2 id="senha-area-t">Área do responsável</h2>
+    <p>Aqui ficam o relatório, a correção do nome e a exclusão dos dados. Digite a senha da conta para continuar.</p>
+    <label for="sa-senha">Senha da conta</label><input id="sa-senha" type="password" maxlength="72" required autocomplete="current-password">
+    <p id="sa-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="sa-ok">Abrir</button><button class="btn sec" type="button" id="sa-voltar">Voltar</button></div></form>`);
+  const q=s=>d.querySelector(s);
+  q('#sa-voltar').onclick=()=>quemVaiEntrar();
+  q('#sa-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const b=q('#sa-ok'); b.disabled=true; q('#sa-msg').textContent='';
+    let r; try{ r=await sb.auth.signInWithPassword({email:S.resp.email,password:q('#sa-senha').value}); }catch(err){ r={error:err}; }
+    b.disabled=false;
+    if(r.error){ const errada=r.error.code==='invalid_credentials'||/invalid login|invalid.*credentials/i.test(String(r.error.message)); q('#sa-msg').textContent=errada?'Senha incorreta.':erroConta(r.error); return; }
+    areaResponsavel();
+  });
+}
+function cartaoResp(l,i){
+  const k=l.skin||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
+  const feitas=Object.keys(aulas).filter(n=>aulas[n]&&aulas[n].concluida).length, tempo=ses.reduce((s,x)=>s+(x.ativo||0),0)/1000, ultima=ses.length?ses[ses.length-1].ini:null;
+  return `<div class="card"><h3>${pesc(l.primeiro_nome)}</h3>
+    <div class="kv"><span>Faixa de idade</span><span>${pesc(NIVEL[l.grupo]||'—')}</span></div>
+    <div class="kv"><span>Turma</span><span>${pesc(l.turma||'—')}</span></div>
+    <div class="kv"><span>Aulas concluídas</span><span>${feitas}</span></div>
+    <div class="kv"><span>Tempo de uso</span><span>${pesc(pmin(tempo))}</span></div>
+    <div class="kv"><span>Último acesso</span><span>${pesc(pdata(ultima))}</span></div>
+    <div class="cad-acoes"><button class="btn sec" type="button" data-rel="${i}">Ver o relatório</button><button class="btn sec" type="button" data-nome="${i}">Corrigir o nome</button><button class="btn sec" type="button" data-apagar="${i}">Apagar os dados</button></div></div>`;
+}
+async function areaResponsavel(aviso){
+  if(!S.resp) return;
+  const d=abrirCad('area-resp',`<h2 id="area-resp-t">Área do responsável</h2><p class="mut">Carregando…</p>`,true), cx=d.querySelector('.cad-cx');
+  const ok=await lerCriancas();
+  if(!S.resp||!document.body.contains(d)) return;
+  const ls=S.resp.linhas;
+  cx.innerHTML=`<h2 id="area-resp-t">Área do responsável</h2>
+    <p class="mut">Conta: ${pesc(S.resp.email)}</p>
+    <p id="ar-msg" class="cad-msg${ok&&aviso?' bom':''}" role="status">${pesc(ok?(aviso||''):'Não consegui ler os dados agora. Volte e tente de novo.')}</p>
+    ${ls.map(cartaoResp).join('')}
+    <div class="cad-acoes">${ok&&ls.length<MAX_CRIANCAS?'<button class="btn" type="button" id="ar-nova">Cadastrar outra criança</button>':''}<button class="btn sec" type="button" id="ar-senha">Trocar a senha</button><button class="btn sec" type="button" id="ar-voltar">Voltar</button></div>
+    <div class="card"><h3>Apagar a conta inteira</h3>
+      <p>Os dados de cada criança você apaga aqui, na hora. Para apagar também o seu e-mail e a senha, peça ao professor que entregou o convite.</p>
+      <p><a href="termo.html" target="_blank" rel="noopener">Ler o termo de autorização</a></p></div>`;
+  cx.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>relatorioPais(ls[+b.dataset.rel]));
+  cx.querySelectorAll('[data-nome]').forEach(b=>b.onclick=()=>corrigirNome(ls[+b.dataset.nome]));
+  cx.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=()=>apagarCrianca(ls[+b.dataset.apagar]));
+  const nova=cx.querySelector('#ar-nova'); if(nova) nova.onclick=()=>novaCrianca(false);
+  cx.querySelector('#ar-senha').onclick=trocarSenha; cx.querySelector('#ar-voltar').onclick=()=>quemVaiEntrar(); focoCad(d);
+}
+function corrigirNome(l){
+  const d=abrirCad('corrigir-nome',`<form class="cad-f" id="cn-form" novalidate><h2 id="corrigir-nome-t">Corrigir o nome</h2>
+    <p>O site guarda só o primeiro nome. O progresso continua o mesmo.</p>
+    <label for="cn-nome">Primeiro nome da criança</label><input id="cn-nome" type="text" maxlength="30" required autocomplete="off">
+    <p id="cn-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="cn-ok">Gravar</button><button class="btn sec" type="button" id="cn-voltar">Voltar</button></div></form>`);
+  const q=s=>d.querySelector(s), diz=t=>{ q('#cn-msg').textContent=t; };
+  q('#cn-nome').value=l.primeiro_nome||''; q('#cn-voltar').onclick=()=>areaResponsavel();
+  q('#cn-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const bruto=q('#cn-nome').value.trim(), nome=arrumarNome(bruto);
+    if(/\s/.test(bruto)||!NOME_OK.test(nome)){ diz('Escreva só o primeiro nome, com letras, sem sobrenome e sem espaço.'); return; }
+    const b=q('#cn-ok'); b.disabled=true; diz('');
+    let r; try{ r=await sb.from('acessos_crianca').update({primeiro_nome:nome}).eq('id',l.id).select('id'); }catch(err){ r={error:err}; }
+    b.disabled=false;
+    if(r.error||!(r.data&&r.data.length)){ diz('Não consegui gravar agora. Tente de novo em instantes.'); return; }
+    areaResponsavel('Nome corrigido.');
+  });
+}
+// tira do aparelho o que ficou guardado de uma criança (progresso e códigos das aulas de Python)
+function limparAparelho(chave){ try{ localStorage.removeItem('nave-'+chave); Object.keys(localStorage).filter(k=>k.startsWith('nave-py-'+chave+'-')).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+function apagarCrianca(l){
+  const d=abrirCad('apagar-crianca',`<form class="cad-f" id="ap-form" novalidate><h2 id="apagar-crianca-t">Apagar os dados de ${pesc(l.primeiro_nome)}</h2>
+    <p>Isto apaga o cadastro, o robô, as respostas e todo o progresso de ${pesc(l.primeiro_nome)}. <b>Não dá para desfazer.</b></p>
+    <p class="mut">Fica guardado só o registro de que a autorização foi dada, sem nome. Para cadastrar de novo depois, o convite precisa ter vaga.</p>
+    <label for="ap-nome">Para confirmar, escreva o primeiro nome da criança</label><input id="ap-nome" type="text" maxlength="30" required autocomplete="off">
+    <p id="ap-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn perigo" type="submit" id="ap-ok">Apagar de vez</button><button class="btn sec" type="button" id="ap-voltar">Voltar</button></div></form>`);
+  const q=s=>d.querySelector(s), diz=t=>{ q('#ap-msg').textContent=t; };
+  q('#ap-voltar').onclick=()=>areaResponsavel();
+  q('#ap-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(pnome(q('#ap-nome').value)!==pnome(l.primeiro_nome)){ diz('O nome não confere. Nada foi apagado.'); return; }
+    const b=q('#ap-ok'); b.disabled=true; diz('');
+    let r; try{ r=await sb.from('acessos_crianca').delete().eq('id',l.id).select('id'); }catch(err){ r={error:err}; }
+    b.disabled=false;
+    if(r.error||!(r.data&&r.data.length)){ diz('Não consegui apagar agora. Tente de novo em instantes.'); return; }
+    limparAparelho('c-'+l.id);
+    areaResponsavel(`Dados de ${l.primeiro_nome} apagados.`);
+  });
+}
+function trocarSenha(){
+  const d=abrirCad('trocar-senha',`<form class="cad-f" id="ts-form" novalidate><h2 id="trocar-senha-t">Trocar a senha</h2>
+    <label for="ts-senha">Senha nova (8 caracteres ou mais)</label><input id="ts-senha" type="password" maxlength="72" required autocomplete="new-password">
+    <label class="cad-marca"><input type="checkbox" id="ts-ver"> Mostrar a senha</label>
+    <p id="ts-msg" class="cad-msg" role="status"></p>
+    <div class="cad-acoes"><button class="btn ok" type="submit" id="ts-ok">Trocar</button><button class="btn sec" type="button" id="ts-voltar">Voltar</button></div></form>`);
+  const q=s=>d.querySelector(s), diz=t=>{ q('#ts-msg').textContent=t; };
+  verSenha(d,'#ts-ver','#ts-senha'); q('#ts-voltar').onclick=()=>areaResponsavel();
+  q('#ts-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const nova=q('#ts-senha').value;
+    if(nova.length<8){ diz('A senha precisa ter 8 caracteres ou mais.'); return; }
+    const b=q('#ts-ok'); b.disabled=true; diz('');
+    let r; try{ r=await sb.auth.updateUser({password:nova}); }catch(err){ r={error:err}; }
+    b.disabled=false;
+    if(r.error){ diz(erroConta(r.error)); return; }
+    areaResponsavel('Senha trocada.');
+  });
+}
 
 /* ---------- Professor: menu, matérias e painel de alunos ---------- */
 async function ehProfessor(user){
@@ -4830,7 +5322,7 @@ async function ehProfessor(user){
   catch(e){ return false; }
 }
 function abrirMenuProf(){
-  $('v-prof').hidden=false; $('p-materias-box').hidden=true; $('p-alunos-box').hidden=true; $('p-livre-box').hidden=true; $('prof-menu').hidden=false;
+  $('v-prof').hidden=false; $('p-materias-box').hidden=true; $('p-alunos-box').hidden=true; $('p-livre-box').hidden=true; $('p-convites-box').hidden=true; $('prof-menu').hidden=false;
   ['v-entrada','v-hangar','v-aula'].forEach(x=>$(x).hidden=true); window.scrollTo(0,0);
 }
 document.getElementById('p-materias').onclick=()=>{$('prof-menu').hidden=true;$('p-materias-box').hidden=false;pintarMaterias();};
@@ -4895,10 +5387,16 @@ function situacao(k,n){
   if(REGRA==='reforco'&&nota>=NOTA_REFORCO) return rf&&rf.concluida?'abaixo de 80% · fez o reforço e segue':'abaixo de 80% · falta a missão de reforço';
   return `abaixo de ${REGRA==='reforco'?50:80}% · refaz a aula`;
 }
-function grupoDe(r){ // o painel não tem o e-mail: acha o grupo pelo primeiro nome cadastrado em ALUNOS
-  const pn=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
-  const a=Object.values(ALUNOS).find(x=>pn(x.nome)===pn(r.primeiro_nome)); return a?a.grupo:null;
+// o painel não tem o e-mail: a criança da turma atual é achada pelo primeiro nome cadastrado em ALUNOS
+const pnome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
+// linha que entrou por convite (tem turma, convite ou outra marca) nunca conta como turma atual, mesmo com o primeiro nome igual
+const daTurmaAtual=r=>(r.convite||r.turma||(r.consentimento_versao&&r.consentimento_versao!==MARCA_ATUAL))?undefined:Object.values(ALUNOS).find(x=>pnome(x.nome)===pnome(r.primeiro_nome));
+function grupoDe(r){ // o nível gravado na linha (veio do convite) ou o da criança da turma atual
+  if(r.grupo==='A'||r.grupo==='B') return r.grupo;
+  const a=daTurmaAtual(r); return a?a.grupo:null;
 }
+// por onde a criança entra: login da turma atual, login novo criado pelo professor ou conta de responsável (com a versão do termo aceito)
+const entradaDe=r=>daTurmaAtual(r)?'login da turma atual':r.consentimento_versao===VERSAO_FORA?'login criado pelo professor':r.convite?'conta de responsável · termo '+(r.consentimento_versao||'—'):'—';
 function cartaoAluno(r){
   const k=r.skin||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
   const tempo=ses.reduce((s,x)=>s+(x.ativo||0),0)/1000;
@@ -4924,6 +5422,8 @@ function cartaoAluno(r){
     ${(a.abertas||[]).map(x=>`<p class="resp-ab"><b>${pesc(x.q)}</b><br>${pesc(x.r)}</p>`).join('')}
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
   return `<div class="card"><h2>${pesc(r.primeiro_nome)}<span class="bola ${feitas?'feito':'falta'}">${feitas} aula(s) concluída(s)</span></h2>
+    <div class="kv"><span>Turma</span><span>${pesc(turmaDe(r))}${grupoDe(r)?' · grupo '+grupoDe(r):''}</span></div>
+    <div class="kv"><span>Entrada</span><span>${pesc(entradaDe(r))}${r.convite?' · convite <code>'+pesc(r.convite)+'</code>':''}</span></div>
     <div class="kv"><span>Robô</span><span>${pesc((k.robo&&k.robo.nome)||'sem robô')}</span></div>
     ${k.empresa&&k.empresa.nome?`<div class="kv"><span>Empresa (Fábrica)</span><span>${pesc(k.empresa.nome)} · força ${pesc(k.empresa.forca)}%</span></div><p class="resp-ab"><b>${pesc(k.empresa.produto)}</b><br>Cliente ideal: ${pesc(k.empresa.cliente)}<br>Diferenciais: ${pesc((k.empresa.difs||[]).join('; '))}</p>`:''}
     <div class="kv"><span>Estrelas das missões extras</span><span>${Object.values(k.extras||{}).filter(x=>x&&x.concluida).length}</span></div>
@@ -4931,14 +5431,87 @@ function cartaoAluno(r){
     <div class="kv"><span>Tempo de uso</span><span>${pmin(tempo)}</span></div>
     <div class="kv"><span>Último acesso</span><span>${pdata(ultima)}</span></div>${blocos||'<p class="resp-ab">Nenhuma aula iniciada.</p>'}</div>`;
 }
+/* Turma de cada linha: a gravada na linha (veio do convite). Sem ela, "Turma atual" para quem está em ALUNOS e "Sem turma" para o resto. */
+const SEM_TURMA='Sem turma', TURMA_ATUAL='Turma atual';
+const turmaDe=r=>r.turma||(daTurmaAtual(r)?TURMA_ATUAL:SEM_TURMA);
+let LISTA_ALUNOS=[];
+function pintarAlunos(){
+  let sel=$('p-turma');
+  if(!sel){ sel=document.createElement('select'); sel.id='p-turma'; sel.setAttribute('aria-label','Filtrar por turma'); sel.style.cssText='padding:8px;font-size:15px;margin-top:10px'; sel.onchange=pintarAlunos; $('p-lista').before(sel); }
+  const turmas=[...new Set(LISTA_ALUNOS.map(turmaDe))].sort(), atual=turmas.includes(sel.value)?sel.value:'';
+  sel.innerHTML='<option value="">Todas as turmas ('+LISTA_ALUNOS.length+')</option>'+turmas.map(t=>`<option value="${pesc(t)}">${pesc(t)} (${LISTA_ALUNOS.filter(r=>turmaDe(r)===t).length})</option>`).join('');
+  sel.value=atual; sel.hidden=turmas.length<2;
+  const lista=atual?LISTA_ALUNOS.filter(r=>turmaDe(r)===atual):LISTA_ALUNOS;
+  $('p-lista').innerHTML=lista.length?lista.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
+}
 async function carregarAlunos(){
   $('p-msg').textContent='Carregando…';
-  const q=await sb.from('acessos_crianca').select('id,responsavel_id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
-  if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; return; }
-  const lista=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
-  $('p-lista').innerHTML=lista.length?lista.map(cartaoAluno).join(''):'<p>Nenhum tripulante ainda.</p>';
+  const q=await sb.from('acessos_crianca').select('*').order('criado_em',{ascending:true}); // todas as colunas: turma, grupo, cursos e convite só existem depois das travas do banco
+  if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; LISTA_ALUNOS=[]; return; }
+  LISTA_ALUNOS=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
+  pintarAlunos();
   $('p-msg').textContent='Atualizado em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
 }
+/* ---------- Professor: convites ----------
+   Cada convite abre vagas numa turma e diz o nível e os cursos de quem entra por ele. Só o professor lê e cria convites; quem confere o convite no cadastro é o banco.
+   Convite não se apaga: desliga. Assim as crianças que entraram por ele continuam com a turma certa. */
+const NOME_CURSO={prog:'Programação',empresa:'Fábrica de Empresas'};
+const hojeSP=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}); // AAAA-MM-DD no horário de Brasília, o mesmo que o banco usa para a validade
+const enderecoConvite=c=>location.origin+location.pathname+'?convite='+encodeURIComponent(c);
+function codigoNovo(){ // dez letras e números fáceis de ditar (sem 0, o, 1, l, i), em dois blocos: abcde-fgh23
+  const A='abcdefghjkmnpqrstuvwxyz23456789', v=new Uint8Array(10); crypto.getRandomValues(v);
+  const s=[...v].map(n=>A[n%A.length]).join(''); return s.slice(0,5)+'-'+s.slice(5);
+}
+let LISTA_CONVITES=[];
+function cartaoConvite(c){
+  const vencido=!!(c.valido_ate&&c.valido_ate<hojeSP()), cheio=(c.usadas||0)>=(c.vagas||0);
+  const estado=!c.ativo?'desligado':vencido?'vencido':cheio?'sem vagas':'valendo';
+  return `<div class="card"><h2><code>${pesc(c.codigo)}</code><span class="bola ${estado==='valendo'?'feito':'falta'}">${estado}</span></h2>
+    <div class="kv"><span>Turma</span><span>${pesc(c.turma)}</span></div>
+    <div class="kv"><span>Nível</span><span>${c.grupo?pesc(NIVEL[c.grupo]||c.grupo)+' · grupo '+pesc(c.grupo):'o responsável escolhe pela idade'}</span></div>
+    <div class="kv"><span>Cursos</span><span>${pesc((Array.isArray(c.cursos)?c.cursos:[]).map(x=>NOME_CURSO[x]||x).join(' e ')||'—')}</span></div>
+    <div class="kv"><span>Vagas usadas</span><span>${pesc(c.usadas||0)} de ${pesc(c.vagas||0)}</span></div>
+    <div class="kv"><span>Vale até</span><span>${c.valido_ate?pesc(String(c.valido_ate).split('-').reverse().join('/')):'sem data'}</span></div>
+    <p class="resp-ab">Endereço para mandar ao responsável:<br><code>${pesc(enderecoConvite(c.codigo))}</code></p>
+    <div class="cad-acoes"><button class="btn sec" type="button" data-copiar="${pesc(c.codigo)}">Copiar o endereço</button><button class="btn sec" type="button" data-liga="${pesc(c.codigo)}">${c.ativo?'Desligar':'Ligar de novo'}</button></div></div>`;
+}
+function pintarConvites(){
+  const cx=$('pc-lista');
+  cx.innerHTML=LISTA_CONVITES.length?LISTA_CONVITES.map(cartaoConvite).join(''):'<p>Nenhum convite ainda.</p>';
+  cx.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=async()=>{
+    try{ await navigator.clipboard.writeText(enderecoConvite(b.dataset.copiar)); $('pc-rodape').textContent='Endereço copiado.'; }
+    catch(e){ $('pc-rodape').textContent='Não consegui copiar daqui. Selecione o endereço no cartão e copie.'; } });
+  cx.querySelectorAll('[data-liga]').forEach(b=>b.onclick=async()=>{
+    const c=LISTA_CONVITES.find(x=>x.codigo===b.dataset.liga); if(!c) return; b.disabled=true;
+    let r; try{ r=await sb.from('convites').update({ativo:!c.ativo}).eq('codigo',c.codigo).select('codigo'); }catch(e){ r={error:e}; }
+    if(r.error||!(r.data&&r.data.length)){ b.disabled=false; $('pc-rodape').textContent='Não consegui mudar o convite agora.'; return; }
+    carregarConvites();
+  });
+}
+async function carregarConvites(){
+  $('pc-rodape').textContent='Carregando…';
+  let q; try{ q=await sb.from('convites').select('*').order('criado_em',{ascending:false}); }catch(e){ q={error:e}; }
+  if(q.error){ LISTA_CONVITES=[]; $('pc-lista').innerHTML=''; $('pc-rodape').textContent='Não consegui ler os convites. Eles só existem depois que as travas do banco forem aplicadas.'; return; }
+  LISTA_CONVITES=q.data||[]; pintarConvites();
+  $('pc-rodape').textContent='Atualizado em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
+}
+document.getElementById('p-convites').onclick=()=>{$('prof-menu').hidden=true;$('p-convites-box').hidden=false;$('pc-msg').textContent='';carregarConvites();};
+document.getElementById('pc-atualizar').onclick=carregarConvites;
+document.getElementById('pc-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const m=$('pc-msg'), diz=(t,ok)=>{ m.textContent=t; m.className='cad-msg'+(ok?' bom':''); };
+  const turma=$('pc-turma').value.trim().replace(/\s+/g,' '), grupo=$('pc-grupo').value||null, vagas=parseInt($('pc-vagas').value,10), val=$('pc-val').value||null;
+  const cursos=[$('pc-prog').checked&&'prog',$('pc-emp').checked&&'empresa'].filter(Boolean);
+  if(!turma||turma.length>60){ diz('Dê um nome à turma, com até 60 letras.'); return; }
+  if(!cursos.length){ diz('Marque pelo menos um curso.'); return; }
+  if(!(vagas>=1&&vagas<=500)){ diz('Vagas: de 1 a 500.'); return; }
+  if(val&&val<hojeSP()){ diz('Essa data já passou.'); return; }
+  const b=$('pc-criar'); b.disabled=true; diz('Criando…',true);
+  let r; try{ r=await sb.from('convites').insert({codigo:codigoNovo(),turma,grupo,cursos,vagas,valido_ate:val}).select('codigo'); }catch(err){ r={error:err}; }
+  b.disabled=false;
+  if(r.error||!(r.data&&r.data.length)){ diz('Não consegui criar o convite. Os convites só funcionam depois que as travas do banco forem aplicadas.'); return; }
+  $('pc-turma').value=''; diz('Convite criado: '+r.data[0].codigo,true); carregarConvites();
+});
 /* ---------- Viagem depois do login: a nave sai da Lua, cruza o espaço e chega a Marte ----------
    Camada própria por cima de tudo. As telas de baixo carregam enquanto ela toca. Toque ou tecla pula.
    Terra = foto real da Apollo 17; Marte = mosaico real das sondas Viking; chão = foto real da Lua (LRO). */
@@ -5014,28 +5587,78 @@ function viagem(){
 }
 $('form-acesso').addEventListener('submit',async e=>{
   e.preventDefault();
-  const m=$('msgacesso'), diz=(t,ok)=>{m.textContent=t;m.style.color=ok?'var(--ok)':'var(--bad)';};
-  if(!sb){diz('Sem conexão com a base agora. Tente de novo em instantes.');return;}
-  const u=$('a-user').value.trim().toLowerCase().replace(/\s+/g,'');
-  if(!/^[a-z0-9._-]{2,30}$/.test(u)){diz('Usuário ou senha incorretos.');return;}
-  const b=$('a-enviar'); b.disabled=true; diz('Conferindo...',true);
+  if(!sb){avisoEntrada('Sem conexão com a base agora. Tente de novo em instantes.');return;}
+  // com "@" é o e-mail de uma conta de responsável; sem "@" é usuário da turma, e o site completa com o domínio interno
+  const u=$('a-user').value.trim().toLowerCase().replace(/\s+/g,''), comEmail=u.includes('@');
+  if(comEmail?!EMAIL_OK.test(u):!/^[a-z0-9._-]{2,30}$/.test(u)){avisoEntrada('Usuário ou senha incorretos.');return;}
+  const b=$('a-enviar'), email=comEmail?u:u+DOMINIO; b.disabled=true; avisoEntrada('Conferindo...',true);
   try{
-    const r=await sb.auth.signInWithPassword({email:u+DOMINIO,password:$('a-senha').value});
+    const r=await sb.auth.signInWithPassword({email,password:$('a-senha').value});
     if(r.error) throw r.error;
-    $('a-senha').value=''; diz('',true); fecharPainel();
+    $('a-senha').value=''; avisoEntrada('',true); fecharPainel();
     const vg=viagem();
-    if(await ehProfessor(r.data.user)){ S.uid=r.data.user.id; abrirMenuProf(); } else { await entrar(r.data.user); }
+    await aposLogin(r.data.user);
     await vg;
-  }catch(err){diz('Usuário ou senha incorretos.');}
+  }catch(err){
+    if(comEmail&&err&&(err.code==='email_not_confirmed'||/not confirmed/i.test(String(err.message)))){ // conta criada, e-mail ainda não confirmado: manda outro código e abre a tela dele
+      avisoEntrada('',true); try{ await sb.auth.resend({type:'signup',email}); }catch(e2){} pedirCodigo(email,'cadastro');
+    } else avisoEntrada('Usuário ou senha incorretos.');
+  }
   b.disabled=false;
 });
-$('sair').onclick=async()=>{ await salvar(true); if(S.livre){ S.livre=false; S.key=S.aluno=null; abrirMenuProf(); return; } try{await sb.auth.signOut();}catch(e){} S.key=S.aluno=S.uid=null; tela('v-entrada'); };
+$('a-criar').onclick=criarConta;
+$('a-esqueci').onclick=esqueciSenha;
+/* Atalhos de responsável na tela de entrada. Com CADASTRO_ABERTO em false eles ficam guardados, e a tela é a de sempre para a turma atual.
+   Quem chega pelo endereço de um convite (…/?convite=código) vê os atalhos mesmo assim: é como o professor testa o cadastro antes de abrir.
+   A chave só muda o que a tela mostra: as regras de quem cria conta e de quem cadastra criança ficam no banco. */
+function mostrarEntradaResponsavel(){
+  document.querySelector('label[for=a-user]').textContent='Usuário ou e-mail'; $('a-user').setAttribute('inputmode','email');
+  $('a-elos').hidden=false;
+  $('a-nota').textContent='Tripulante da turma entra com o usuário e a senha entregues pelo comandante. Responsável entra com o e-mail.';
+}
+if(CADASTRO_ABERTO||conviteDoEndereco()) mostrarEntradaResponsavel();
+/* "Sair" do hangar: quem entrou por conta de responsável volta para "Quem vai entrar?"; login da turma encerra a conta, como sempre. */
+$('sair').onclick=async()=>{
+  const livre=S.livre, resp=S.resp;
+  await fecharTripulante();
+  if(livre){ S.livre=false; abrirMenuProf(); return; }
+  if(resp){ tela('v-entrada'); quemVaiEntrar(); return; }
+  try{await sb.auth.signOut();}catch(e){} S.uid=null; tela('v-entrada');
+};
 $('salvar').onclick=()=>salvar(false);
+/* Relatório para os pais: resumo em linguagem simples, feito só com os dados da própria criança que já estão na tela dela. Dá para imprimir.
+   Em tela estreita (celular) cada aula vira um bloco, porque a tabela de quatro colunas não cabe na largura; na impressão continua tabela. */
+function relatorioPais(linha){ // sem linha: a criança que está no hangar; com linha: a escolhida na área do responsável
+  const fonte=linha&&linha.id?linha:null, quem=fonte?{nome:fonte.primeiro_nome,turma:fonte.turma||''}:S.aluno, volta=fonte?document.activeElement:$('relatorio');
+  const k=(fonte?fonte.skin:S.dados)||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
+  const ns=Object.keys(aulas).sort((a,b)=>a-b), feitas=ns.filter(n=>aulas[n].concluida);
+  const tempo=ses.reduce((s,x)=>s+(x.ativo||0),0)/1000, ultima=ses.length?ses[ses.length-1].ini:null;
+  const AUTO={entendi:'disse que entendeu tudo',parcial:'disse que entendeu uma parte',perdido:'disse que ficou perdido(a)'};
+  const linhas=ns.map(n=>{const a=aulas[n], nota=a.total?Math.round(a.acertos/a.total*100):null, conc=a.conceitos||{};
+    const fracos=Object.keys(conc).filter(c=>(conc[c]||[])[1]&&(conc[c][0]/conc[c][1])<0.6);
+    const dm=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000):null;
+    return `<tr><td><b>${pesc(Rotulo(n))}</b>${a.titulo?'<br>'+pesc(a.titulo):''}</td><td data-l="Situação">${a.concluida?'Concluída':'Em andamento'}${dm!==null?'<br>'+dm+' min':''}</td><td data-l="Acertos de primeira">${nota===null?'—':nota+'%'}</td><td data-l="Observações">${fracos.length?'Vale rever: '+pesc(fracos.join(', ')):(a.concluida?'Sem ponto fraco marcado':'—')}${a.auto?'<br>'+(AUTO[a.auto]||pesc(a.auto)):''}</td></tr>`;}).join('');
+  const media=feitas.filter(n=>aulas[n].total).length?Math.round(feitas.filter(n=>aulas[n].total).reduce((s,n)=>s+aulas[n].acertos/aulas[n].total,0)/feitas.filter(n=>aulas[n].total).length*100):null;
+  const d=document.createElement('div'); d.id='rel-pais'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','rp-t');
+  d.style.cssText='position:fixed;inset:0;z-index:50;background:#fff;color:#111;overflow:auto;padding:20px;font-size:16px';
+  d.innerHTML=`<style>#rel-pais table{border-collapse:collapse;width:100%;margin-top:12px}#rel-pais td,#rel-pais th{border:1px solid #bbb;padding:8px;text-align:left;vertical-align:top}#rel-pais th{background:#eef2f7}#rel-pais .rp-bt{padding:10px 16px;font-size:16px;margin:0 8px 8px 0;cursor:pointer}@media screen and (max-width:600px){#rel-pais{padding:14px!important}#rel-pais thead{display:none}#rel-pais table,#rel-pais tbody,#rel-pais tr,#rel-pais td{display:block}#rel-pais tr{border:1px solid #bbb;margin-top:10px}#rel-pais td{border:0;border-top:1px solid #ddd}#rel-pais td:first-child{border-top:0;background:#eef2f7}#rel-pais td[data-l]::before{content:attr(data-l)": ";font-weight:bold}}@media print{body>*:not(#rel-pais){display:none!important}#rel-pais{position:static!important}#rel-pais .rp-acoes{display:none}}</style>
+    <div style="max-width:820px;margin:0 auto"><p class="rp-acoes"><button class="rp-bt" id="rp-imprimir" type="button">Imprimir ou salvar em PDF</button><button class="rp-bt" id="rp-fechar" type="button">Fechar</button></p>
+    <h1 id="rp-t" style="font-size:24px;margin:8px 0">Relatório para os pais: ${pesc(quem.nome)}</h1>
+    <p>${quem.turma?'Turma: '+pesc(quem.turma)+'. ':''}Gerado em ${pesc(new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}))}.</p>
+    <p><b>${feitas.length}</b> aula(s) concluída(s) de <b>${ns.length}</b> iniciada(s). ${media===null?'':'Média de acertos de primeira nas aulas concluídas: <b>'+media+'%</b>. '}Tempo de uso: <b>${pesc(pmin(tempo))}</b>. Último acesso: ${pesc(pdata(ultima))}.</p>
+    <table><thead><tr><th>Aula</th><th>Situação</th><th>Acertos de primeira</th><th>Observações</th></tr></thead><tbody>${linhas||'<tr><td colspan="4">Nenhuma aula iniciada ainda.</td></tr>'}</tbody></table>
+    <p style="margin-top:14px;font-size:14px">Como ler: a nota conta só o que a criança acertou na primeira tentativa. Com 80% ou mais, a próxima aula abre. Entre 50% e 79%, ela faz uma missão curta de reforço. Abaixo de 50%, refaz a aula com outros exemplos.</p></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#rp-fechar').onclick=()=>{d.remove(); if(volta&&document.body.contains(volta)) volta.focus();};
+  d.querySelector('#rp-imprimir').onclick=()=>window.print();
+  d.querySelector('#rp-fechar').focus();
+}
+$('relatorio').onclick=()=>relatorioPais();
 $('voltar').onclick=()=>{ tela('v-hangar'); aba('missoes'); };
 $('finalizar').onclick=finalizar;
 
 montarHangar();
-if(sb) sb.auth.getSession().then(async r=>{ const u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; if(await ehProfessor(u)){ S.uid=u.id; abrirMenuProf(); } else await entrar(u); }).catch(()=>{});
+if(sb) sb.auth.getSession().then(async r=>{ const u=r&&r.data&&r.data.session&&r.data.session.user; if(!u) return; await aposLogin(u); }).catch(()=>{});
 
 /* ---------- Céu ---------- */
 (function(){
