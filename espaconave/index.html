@@ -54,6 +54,7 @@ input[type=text],input[type=password]{width:100%;min-height:48px;padding:10px 14
 /* Hangar */
 .topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .topo h2{font-size:22px;margin:0}
+#v-hangar .topo .btn.sec{background:rgba(5,10,30,.78)} /* fundo escuro: no celular estes botões ficam por cima dos planetas do fundo */
 .fala{display:flex;gap:12px;align-items:flex-start}
 .fala svg{flex:0 0 58px;width:58px;height:72px}
 .balao{background:#0a1230;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;min-height:46px;flex:1}
@@ -512,6 +513,9 @@ const $=id=>document.getElementById(id);
 const TURMAS={'turma-a':{turma:'Turma 2027',grupo:'A',cursos:['prog','empresa']},'turma-b':{turma:'Turma 2027',grupo:'B',cursos:['prog','empresa']},
   'ferias-a':{turma:'Férias jan/2027',grupo:'A'},'ferias-b':{turma:'Férias jan/2027',grupo:'B'}};
 const perfilOk=p=>!!(p&&typeof p.nome==='string'&&p.nome.trim()&&(p.grupo==='A'||p.grupo==='B'));
+/* Marca gravada na linha de quem é de fora. O login é criado pelo professor e a autorização do responsável é colhida fora do site,
+   então a linha não recebe a marca da família ("conta-criada-pelo-pai"); a data gravada ao lado é só a do primeiro acesso. */
+const VERSAO_FORA='login-criado-pelo-professor';
 /* Cursos de cada turma de fora. Sem "cursos" na linha da turma, ela vê só a programação (as 12 missões da página de venda);
    para abrir também a Fábrica de Empresas, acrescente cursos:['prog','empresa'] na linha da turma em TURMAS.
    A família (ALUNOS) e o modo livre do professor veem tudo, como sempre. */
@@ -4783,7 +4787,7 @@ async function carregar(){
     if(r.error) throw r.error;
     if(r.data&&r.data.length){S.rowId=r.data[0].id;dados=r.data[0].skin;}
     else{
-      const n=await sb.from('acessos_crianca').insert({responsavel_id:S.uid,primeiro_nome:S.aluno.nome,skin:{},consentimento_em:new Date().toISOString(),consentimento_versao:'conta-criada-pelo-pai'}).select('id,skin');
+      const n=await sb.from('acessos_crianca').insert({responsavel_id:S.uid,primeiro_nome:S.aluno.nome,skin:{},consentimento_em:new Date().toISOString(),consentimento_versao:ALUNOS[S.key]?'conta-criada-pelo-pai':VERSAO_FORA}).select('id,skin');
       if(n.error) throw n.error; S.rowId=n.data[0].id;
     }
     S.online=true;
@@ -4829,7 +4833,10 @@ async function entrar(user){
   S.livre=false; S.uid=user.id; S.key=(user.email||'').split('@')[0];
   S.aluno=ALUNOS[S.key]||{nome:S.key,grupo:'A'};
   await carregar();
-  if(!ALUNOS[S.key]){ if(!perfilOk(S.dados.perfil)) await pedirPerfil(); const pf=S.dados.perfil; if(perfilOk(pf)) S.aluno={nome:pf.nome.trim(),grupo:pf.grupo,turma:pf.turma||''}; }
+  if(!ALUNOS[S.key]){
+    if(!perfilOk(S.dados.perfil)&&!(await pedirPerfil())){ // saiu sem informar nome e código: volta para a tela de entrada, sem abrir o hangar
+      try{await sb.auth.signOut();}catch(e){} S.key=S.aluno=S.uid=null; tela('v-entrada'); return; }
+    const pf=S.dados.perfil; if(perfilOk(pf)) S.aluno={nome:pf.nome.trim(),grupo:pf.grupo,turma:pf.turma||''}; }
   abrirSessao();
   $('ola').textContent='Hangar de '+S.aluno.nome;
   $('prof-h').innerHTML=prof().svg; $('prof-a').innerHTML=prof().svg;
@@ -4838,7 +4845,8 @@ async function entrar(user){
   if(!completo()) falar('fala-h',S.aluno.grupo==='B'?`${S.aluno.nome}, bem-vindo ao hangar. Monte um robô que preste e depois a gente conversa.`:`Oi, ${S.aluno.nome}! Este é o seu hangar. Vamos montar o seu robô?`);
 }
 function fecharPainel(){}
-/* Primeiro acesso de quem é de turma de fora: primeiro nome e código da turma. Sem código válido não entra. */
+/* Primeiro acesso de quem é de turma de fora: primeiro nome e código da turma. Sem código válido não entra.
+   Devolve true quando o perfil foi gravado e false quando a pessoa tocou em "Sair" (a conta volta para a tela de entrada). */
 function pedirPerfil(){
   return new Promise(fim=>{
     const d=document.createElement('div'); d.id='perfil-novo'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','pn-t');
@@ -4848,8 +4856,9 @@ function pedirPerfil(){
       <p><label for="pn-nome">Seu primeiro nome</label><br><input id="pn-nome" type="text" maxlength="30" required autocomplete="off" style="width:100%;padding:10px;font-size:16px;margin-top:6px"></p>
       <p><label for="pn-cod">Código da turma</label><br><input id="pn-cod" type="text" maxlength="20" required autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;padding:10px;font-size:16px;margin-top:6px"></p>
       <p id="pn-msg" role="status" style="color:var(--bad);min-height:1.2em"></p>
-      <button class="btn ok" type="submit">Entrar na turma</button></form>`;
+      <button class="btn ok" type="submit">Entrar na turma</button> <button class="btn sec" type="button" id="pn-sair">Sair</button></form>`;
     document.body.appendChild(d); d.querySelector('#pn-nome').focus();
+    d.querySelector('#pn-sair').onclick=()=>{ d.remove(); fim(false); };
     d.querySelector('#pn-form').addEventListener('submit',async e=>{
       e.preventDefault();
       // só o primeiro nome: fica a primeira palavra, só com letras (nada de sobrenome, e-mail ou telefone)
@@ -4858,7 +4867,7 @@ function pedirPerfil(){
       if(!t){ d.querySelector('#pn-msg').textContent='Código não encontrado. Confira com o seu responsável.'; return; }
       S.dados.perfil={nome,grupo:t.grupo,turma:t.turma,codigo:cod,em:new Date().toISOString()};
       if(S.online&&S.rowId){ try{ await sb.from('acessos_crianca').update({primeiro_nome:nome}).eq('id',S.rowId); }catch(err){} }
-      await salvar(true); d.remove(); fim();
+      await salvar(true); d.remove(); fim(true);
     });
   });
 }
@@ -4936,7 +4945,7 @@ function situacao(k,n){
 }
 // o painel não tem o e-mail: a criança da família é achada pelo primeiro nome cadastrado em ALUNOS
 const pnome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
-const daFamilia=r=>Object.values(ALUNOS).find(x=>pnome(x.nome)===pnome(r.primeiro_nome));
+const daFamilia=r=>r.consentimento_versao===VERSAO_FORA?undefined:Object.values(ALUNOS).find(x=>pnome(x.nome)===pnome(r.primeiro_nome)); // linha marcada como de fora nunca é da família
 function grupoDe(r){ // usa o perfil da turma de fora ou o grupo da criança da família
   const pf=(r.skin||{}).perfil; if(perfilOk(pf)) return pf.grupo;
   const a=daFamilia(r); return a?a.grupo:null;
@@ -4989,7 +4998,7 @@ function pintarAlunos(){
 }
 async function carregarAlunos(){
   $('p-msg').textContent='Carregando…';
-  const q=await sb.from('acessos_crianca').select('id,responsavel_id,primeiro_nome,skin,criado_em').order('criado_em',{ascending:true});
+  const q=await sb.from('acessos_crianca').select('id,responsavel_id,primeiro_nome,skin,criado_em,consentimento_versao').order('criado_em',{ascending:true});
   if(q.error){ $('p-msg').textContent='Não foi possível ler os dados agora.'; $('p-lista').innerHTML=''; LISTA_ALUNOS=[]; return; }
   LISTA_ALUNOS=q.data.filter(r=>r.responsavel_id!==S.uid); // registro criado pela própria conta do professor não é aluno
   pintarAlunos();
@@ -5087,7 +5096,8 @@ $('form-acesso').addEventListener('submit',async e=>{
 });
 $('sair').onclick=async()=>{ await salvar(true); if(S.livre){ S.livre=false; S.key=S.aluno=null; abrirMenuProf(); return; } try{await sb.auth.signOut();}catch(e){} S.key=S.aluno=S.uid=null; tela('v-entrada'); };
 $('salvar').onclick=()=>salvar(false);
-/* Relatório para os pais: resumo em linguagem simples, feito só com os dados da própria criança que já estão na tela dela. Dá para imprimir. */
+/* Relatório para os pais: resumo em linguagem simples, feito só com os dados da própria criança que já estão na tela dela. Dá para imprimir.
+   Em tela estreita (celular) cada aula vira um bloco, porque a tabela de quatro colunas não cabe na largura; na impressão continua tabela. */
 function relatorioPais(){
   const k=S.dados||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
   const ns=Object.keys(aulas).sort((a,b)=>a-b), feitas=ns.filter(n=>aulas[n].concluida);
@@ -5096,11 +5106,11 @@ function relatorioPais(){
   const linhas=ns.map(n=>{const a=aulas[n], nota=a.total?Math.round(a.acertos/a.total*100):null, conc=a.conceitos||{};
     const fracos=Object.keys(conc).filter(c=>(conc[c]||[])[1]&&(conc[c][0]/conc[c][1])<0.6);
     const dm=(a.inicio&&a.fim)?Math.round((new Date(a.fim)-new Date(a.inicio))/60000):null;
-    return `<tr><td><b>${pesc(Rotulo(n))}</b>${a.titulo?'<br>'+pesc(a.titulo):''}</td><td>${a.concluida?'Concluída':'Em andamento'}${dm!==null?'<br>'+dm+' min':''}</td><td>${nota===null?'—':nota+'%'}</td><td>${fracos.length?'Vale rever: '+pesc(fracos.join(', ')):(a.concluida?'Sem ponto fraco marcado':'—')}${a.auto?'<br>'+(AUTO[a.auto]||pesc(a.auto)):''}</td></tr>`;}).join('');
+    return `<tr><td><b>${pesc(Rotulo(n))}</b>${a.titulo?'<br>'+pesc(a.titulo):''}</td><td data-l="Situação">${a.concluida?'Concluída':'Em andamento'}${dm!==null?'<br>'+dm+' min':''}</td><td data-l="Acertos de primeira">${nota===null?'—':nota+'%'}</td><td data-l="Observações">${fracos.length?'Vale rever: '+pesc(fracos.join(', ')):(a.concluida?'Sem ponto fraco marcado':'—')}${a.auto?'<br>'+(AUTO[a.auto]||pesc(a.auto)):''}</td></tr>`;}).join('');
   const media=feitas.filter(n=>aulas[n].total).length?Math.round(feitas.filter(n=>aulas[n].total).reduce((s,n)=>s+aulas[n].acertos/aulas[n].total,0)/feitas.filter(n=>aulas[n].total).length*100):null;
   const d=document.createElement('div'); d.id='rel-pais'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','rp-t');
   d.style.cssText='position:fixed;inset:0;z-index:50;background:#fff;color:#111;overflow:auto;padding:20px;font-size:16px';
-  d.innerHTML=`<style>#rel-pais table{border-collapse:collapse;width:100%;margin-top:12px}#rel-pais td,#rel-pais th{border:1px solid #bbb;padding:8px;text-align:left;vertical-align:top}#rel-pais th{background:#eef2f7}#rel-pais .rp-bt{padding:10px 16px;font-size:16px;margin-right:8px;cursor:pointer}@media print{body>*:not(#rel-pais){display:none!important}#rel-pais{position:static!important}#rel-pais .rp-acoes{display:none}}</style>
+  d.innerHTML=`<style>#rel-pais table{border-collapse:collapse;width:100%;margin-top:12px}#rel-pais td,#rel-pais th{border:1px solid #bbb;padding:8px;text-align:left;vertical-align:top}#rel-pais th{background:#eef2f7}#rel-pais .rp-bt{padding:10px 16px;font-size:16px;margin:0 8px 8px 0;cursor:pointer}@media screen and (max-width:600px){#rel-pais{padding:14px!important}#rel-pais thead{display:none}#rel-pais table,#rel-pais tbody,#rel-pais tr,#rel-pais td{display:block}#rel-pais tr{border:1px solid #bbb;margin-top:10px}#rel-pais td{border:0;border-top:1px solid #ddd}#rel-pais td:first-child{border-top:0;background:#eef2f7}#rel-pais td[data-l]::before{content:attr(data-l)": ";font-weight:bold}}@media print{body>*:not(#rel-pais){display:none!important}#rel-pais{position:static!important}#rel-pais .rp-acoes{display:none}}</style>
     <div style="max-width:820px;margin:0 auto"><p class="rp-acoes"><button class="rp-bt" id="rp-imprimir" type="button">Imprimir ou salvar em PDF</button><button class="rp-bt" id="rp-fechar" type="button">Fechar</button></p>
     <h1 id="rp-t" style="font-size:24px;margin:8px 0">Relatório para os pais: ${pesc(S.aluno.nome)}</h1>
     <p>${S.aluno.turma?'Turma: '+pesc(S.aluno.turma)+'. ':''}Gerado em ${pesc(new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}))}.</p>
