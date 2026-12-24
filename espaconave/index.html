@@ -4934,10 +4934,12 @@ function situacao(k,n){
   if(REGRA==='reforco'&&nota>=NOTA_REFORCO) return rf&&rf.concluida?'abaixo de 80% · fez o reforço e segue':'abaixo de 80% · falta a missão de reforço';
   return `abaixo de ${REGRA==='reforco'?50:80}% · refaz a aula`;
 }
-function grupoDe(r){ // o painel não tem o e-mail: usa o perfil da turma de fora ou acha o grupo pelo primeiro nome cadastrado em ALUNOS
+// o painel não tem o e-mail: a criança da família é achada pelo primeiro nome cadastrado em ALUNOS
+const pnome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
+const daFamilia=r=>Object.values(ALUNOS).find(x=>pnome(x.nome)===pnome(r.primeiro_nome));
+function grupoDe(r){ // usa o perfil da turma de fora ou o grupo da criança da família
   const pf=(r.skin||{}).perfil; if(perfilOk(pf)) return pf.grupo;
-  const pn=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
-  const a=Object.values(ALUNOS).find(x=>pn(x.nome)===pn(r.primeiro_nome)); return a?a.grupo:null;
+  const a=daFamilia(r); return a?a.grupo:null;
 }
 function cartaoAluno(r){
   const k=r.skin||{}, aulas=k.aulas||{}, ses=Array.isArray(k.sessoes)?k.sessoes:[];
@@ -4964,7 +4966,7 @@ function cartaoAluno(r){
     ${(a.abertas||[]).map(x=>`<p class="resp-ab"><b>${pesc(x.q)}</b><br>${pesc(x.r)}</p>`).join('')}
     <div class="marcas" title="cada quadrinho é uma resposta: verde acerto, vermelho erro">${marcas.map(m=>`<i class="${m.acerto?'certo':'errado'}" title="${pdata(m.em)}"></i>`).join('')}</div></div>`;}).join('');
   return `<div class="card"><h2>${pesc(r.primeiro_nome)}<span class="bola ${feitas?'feito':'falta'}">${feitas} aula(s) concluída(s)</span></h2>
-    <div class="kv"><span>Turma</span><span>${pesc(turmaDe(r))}${grupoDe(r)?' · grupo '+grupoDe(r):''}</span></div>
+    <div class="kv"><span>Turma</span><span>${pesc(turmaDe(r))}${grupoDe(r)?' · grupo '+grupoDe(r):(turmaDe(r)===SEM_TURMA?' · primeiro acesso não concluído':'')}</span></div>
     <div class="kv"><span>Robô</span><span>${pesc((k.robo&&k.robo.nome)||'sem robô')}</span></div>
     ${k.empresa&&k.empresa.nome?`<div class="kv"><span>Empresa (Fábrica)</span><span>${pesc(k.empresa.nome)} · força ${pesc(k.empresa.forca)}%</span></div><p class="resp-ab"><b>${pesc(k.empresa.produto)}</b><br>Cliente ideal: ${pesc(k.empresa.cliente)}<br>Diferenciais: ${pesc((k.empresa.difs||[]).join('; '))}</p>`:''}
     <div class="kv"><span>Estrelas das missões extras</span><span>${Object.values(k.extras||{}).filter(x=>x&&x.concluida).length}</span></div>
@@ -4972,7 +4974,9 @@ function cartaoAluno(r){
     <div class="kv"><span>Tempo de uso</span><span>${pmin(tempo)}</span></div>
     <div class="kv"><span>Último acesso</span><span>${pdata(ultima)}</span></div>${blocos||'<p class="resp-ab">Nenhuma aula iniciada.</p>'}</div>`;
 }
-const turmaDe=r=>{const pf=(r.skin||{}).perfil; return (pf&&pf.turma)||'Família';};
+/* Turma de cada linha: a do perfil; sem perfil, "Família" só para quem está em ALUNOS. Conta de fora que ainda não informou nome e código aparece como "Sem turma". */
+const SEM_TURMA='Sem turma';
+const turmaDe=r=>{const pf=(r.skin||{}).perfil; return (pf&&pf.turma)||(daFamilia(r)?'Família':SEM_TURMA);};
 let LISTA_ALUNOS=[];
 function pintarAlunos(){
   let sel=$('p-turma');
