@@ -1,6 +1,6 @@
 # Créditos das imagens do site
 
-Conferido na página de cada arquivo no Wikimedia Commons (17/11/2026). Atualizado em 30/11/2026.
+Conferido na página de cada arquivo no Wikimedia Commons (17/11/2026). Atualizado em 27/12/2026, com o visual de 2027: as fotos marcadas como "fundo" agora aparecem no fim da tela de cada aula, com o crédito embaixo.
 
 | Arquivo | Uso no site | Autor / origem | Licença | Página original |
 |---|---|---|---|---|
@@ -19,6 +19,12 @@ Conferido na página de cada arquivo no Wikimedia Commons (17/11/2026). Atualiza
 | nova-14-web.jpg | viagem e decoração | A Lua, face visível (sonda LRO). NASA/GSFC/Universidade Estadual do Arizona | Domínio público | https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg |
 | nova-15-web.jpg | fundo e decoração | Saturno visto pela Cassini (06/10/2004). NASA/JPL/Space Science Institute. Cópia redimensionada | Domínio público | https://commons.wikimedia.org/wiki/File:Saturn_from_Cassini_Orbiter_(2004-10-06).jpg |
 | nova-16-web.jpg | decoração (o Sol) | NASA/SDO (AIA 304) | Domínio público | https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg |
+| mundos/maquina.webp | planeta Máquina no mapa | Recorte redondo de nova-13-web.jpg (A Terra, The Blue Marble). Harrison Schmitt / Apollo 17, NASA | Domínio público | https://commons.wikimedia.org/wiki/File:The_Blue_Marble,_AS17-148-22727.jpg |
+| mundos/marte.webp | "Espaço por explorar", no fim do mapa | Recorte de nova-11-web.jpg (Marte, mosaico Viking). NASA/JPL/USGS | Domínio público | https://commons.wikimedia.org/wiki/File:MARS-Viking.jpg |
+| mundos/saturno.webp | "Espaço por explorar", no fim do mapa | Recorte de nova-15-web.jpg (Saturno, Cassini). NASA/JPL/Space Science Institute | Domínio público | https://commons.wikimedia.org/wiki/File:Saturn_from_Cassini_Orbiter_(2004-10-06).jpg |
+| mundos/jupiter.webp | "Espaço por explorar", no fim do mapa | Recorte de nova-12.jpg (Júpiter, Juno). NASA/JPL-Caltech/ASU, composição de Kevin M. Gill | Domínio público | https://commons.wikimedia.org/wiki/File:Jupiter_-_Juno.jpg |
+| mundos/dados.webp, internet.webp, logica.webp, codigo.webp, robotica.webp, criacao.webp, empresa.webp, empresa-luzes.webp, projeto.webp, lua.webp e nebulosa.webp | planetas inventados, luas e céu | Desenhos feitos por programa para este site. Não são fotos nem corpos reais | Trabalho próprio do projeto | não se aplica |
 | robonaut-2.jpg | card do robô humanoide | NASA / Robert Markowitz (JSC2009-E-155300). Logos da NASA e da GM aparecem na foto; o uso não indica apoio dessas instituições | Domínio público | https://commons.wikimedia.org/wiki/File:Robonaut_2.jpg |
 
 Em 30/11/2026 saíram do site as imagens terra.jpg e saturno.jpg, que não tinham a origem confirmada.
+Em 27/12/2026 a foto nova-11.jpg (o original de Marte, 3,6 MB) deixou de ser usada pela página; fica guardada como fonte da nova-11-web.jpg.
