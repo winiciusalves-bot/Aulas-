@@ -1,0 +1,49 @@
+# Mantém o banco do site em uso.
+#
+# No plano gratuito, o Supabase pausa o projeto que passa 7 dias com pouco uso:
+# https://supabase.com/docs/guides/platform/free-project-pausing
+# Com o banco pausado, ninguém entra no site até o projeto ser reativado no painel.
+#
+# Duas vezes por dia, esta tarefa faz seis consultas pequenas ao banco, com o
+# mesmo endereço e a mesma chave pública que o site usa, sem login. Sem login, o
+# banco devolve uma lista vazia: nenhum dado de aluno é lido nem gravado. No
+# registro aparece só o código de cada resposta.
+#
+# Se nenhuma consulta voltar com 200, a execução termina em falha.
+# Para desligar: aba Actions, "Manter o banco em uso", "Disable workflow".
+
+name: Manter o banco em uso
+
+on:
+  schedule:
+    - cron: "17 10 * * *" # 7h17 em Brasília
+    - cron: "43 21 * * *" # 18h43 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: manter-banco-em-uso
+
+jobs:
+  consultas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fazer as consultas
+        env:
+          BANCO: https://damgyslmdexmkkhojtmj.supabase.co
+          CHAVE_PUBLICA: sb_publishable_Ee1penIBv8waTVZHe4dSXg_dA98_hMz
+        run: |
+          respondidas=0
+          for rodada in 1 2 3; do
+            for endereco in "rest/v1/professores?limit=1" "storage/v1/bucket"; do
+              codigo=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+                --max-time 20 --header "apikey: $CHAVE_PUBLICA" "$BANCO/$endereco") || true
+              echo "Rodada $rodada, ${endereco%%\?*}: resposta $codigo"
+              if [ "$codigo" = "200" ]; then respondidas=$((respondidas + 1)); fi
+            done
+            sleep 10
+          done
+          echo "Consultas respondidas com 200: $respondidas de 6"
+          [ "$respondidas" -gt 0 ]
